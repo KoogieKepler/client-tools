@@ -1030,19 +1030,19 @@ void UdpManager::ProcessRawPacket(const PacketHistoryEntry *e)
 					ptr += 4;
 					int encryptCode = UdpMisc::GetValue32(ptr);
 
-					UdpConnection *con = ConnectCodeGetConnection(connectCode);
-					if (con != NULL)
+					UdpConnection *remapCon = ConnectCodeGetConnection(connectCode);
+					if (remapCon != NULL)
 					{
-						if (mParams.allowAddressRemapping || con->mIp == e->mIp)
+						if (mParams.allowAddressRemapping || remapCon->mIp == e->mIp)
 						{
 								// one final security check to ensure these are really the same connection, compare encryption codes
-							if (con->mConnectionConfig.encryptCode == encryptCode)
+							if (remapCon->mConnectionConfig.encryptCode == encryptCode)
 							{
 									// remapping is allowed, remap ourselves to the address of the incoming request
-								mAddressHashTable->Remove(con, AddressHashValue(con->mIp, con->mPort));
-								con->mIp = e->mIp;
-								con->mPort = e->mPort;
-								mAddressHashTable->Insert(con, AddressHashValue(con->mIp, con->mPort));
+								mAddressHashTable->Remove(remapCon, AddressHashValue(remapCon->mIp, remapCon->mPort));
+								remapCon->mIp = e->mIp;
+								remapCon->mPort = e->mPort;
+								mAddressHashTable->Insert(remapCon, AddressHashValue(remapCon->mIp, remapCon->mPort));
 								return;
 							}
 						}
@@ -1776,7 +1776,7 @@ void UdpConnection::ProcessRawPacket(const UdpManager::PacketHistoryEntry *e)
 				}
 
 				finalStart = tempDecryptBuffer[j % 2];
-				finalLen = decryptPtr - finalStart;
+				finalLen = static_cast<int>(decryptPtr - finalStart);
 			}
 		}
 
@@ -2397,6 +2397,14 @@ void UdpConnection::RawSend(const uchar *data, int dataLen)
 	ScheduleTimeNow();
 }
 
+void UdpConnection::RawSend(const uchar* data, udp_int64 dataLen)
+{
+	// 64 Bit Implementation that validate that the length is not exceeding 32 Bit value
+	assert(dataLen <= 0x7FFFFFFF);
+
+	RawSend(data, static_cast<int>(dataLen));
+}
+
 int UdpConnection::ExpireSendBin()
 {
 	int curBin = abs((int)(UdpMisc::Clock() / cBinResolution));
@@ -2497,7 +2505,7 @@ void UdpConnection::PhysicalSend(const uchar *data, int dataLen, bool appendAllo
 			}
 
 			finalStart = destStart;
-			finalLen = destPtr - finalStart;
+			finalLen = static_cast<int>(destPtr - finalStart);
 			appendAllowed = true;
 		}
 	}
@@ -2535,13 +2543,20 @@ void UdpConnection::PhysicalSend(const uchar *data, int dataLen, bool appendAllo
 	RawSend(finalStart, finalLen);
 }
 
+void UdpConnection::PhysicalSend(const uchar* data, udp_int64 dataLen, bool appendAllowed)
+{
+	// 64 Bit Implementation that validate that the length is not exceeding 32 Bit value
+	assert(dataLen <= 0x7FFFFFFF);
+	PhysicalSend(data, static_cast<int>(dataLen), appendAllowed);
+}
+
 	// returns where it placed the data in the buffer (if it ended up in the buffer), such that the InternalAckSend
 	// function can do its job
 uchar *UdpConnection::BufferedSend(const uchar *data, int dataLen, const uchar *data2, int dataLen2, bool appendAllowed)
 {
 	if (mUdpManager == NULL)
 		return(NULL);
-	int used = mMultiBufferPtr - mMultiBufferData;
+	udp_int64 used = mMultiBufferPtr - mMultiBufferData;
 
 	int actualMaxDataHoldSize = udpMin(mUdpManager->mParams.maxDataHoldSize, mConnectionConfig.maxRawPacketSize);
 		
@@ -2605,6 +2620,13 @@ uchar *UdpConnection::BufferedSend(const uchar *data, int dataLen, const uchar *
 	return(placementPtr);
 }
 
+uchar* UdpConnection::BufferedSend(const uchar* data, udp_int64 dataLen, const uchar* data2, udp_int64 dataLen2, bool appendAllowed)
+{
+	assert(dataLen <= 0x7FFFFFFF);
+	assert(dataLen2 <= 0x7FFFFFFF);
+	return BufferedSend(data, static_cast<int>(dataLen), data2, static_cast<int>(dataLen2), appendAllowed);
+}
+
 uchar *UdpConnection::InternalAckSend(uchar *bufferedAckPtr, const uchar *ackPtr, int ackLen)
 {
 	if (bufferedAckPtr != NULL)
@@ -2619,7 +2641,7 @@ uchar *UdpConnection::InternalAckSend(uchar *bufferedAckPtr, const uchar *ackPtr
 
 void UdpConnection::FlushMultiBuffer()
 {
-	int len = mMultiBufferPtr - mMultiBufferData;
+	const udp_int64 len = mMultiBufferPtr - mMultiBufferData;
 	if (len > 2)
 	{
 		if ((int)((uchar)mMultiBufferData[2]) + 3 == len)
@@ -3056,7 +3078,7 @@ void UdpReliableChannel::FlushCoalesce()
 		if (mCoalesceCount == 1)
 		{
 			int firstLen;
-			int skipLen = UdpMisc::GetVariableValue(mCoalesceStartPtr + 2, (uint *)&firstLen);
+			const udp_int64 skipLen = UdpMisc::GetVariableValue(mCoalesceStartPtr + 2, (uint *)&firstLen);
 			LogicalPacket *lp = mUdpConnection->mUdpManager->CreatePacket(mCoalesceStartPtr + 2 + skipLen, firstLen);
 			QueueLogicalPacket(lp);
 			lp->Release();
@@ -3085,7 +3107,7 @@ void UdpReliableChannel::SendCoalesce(const uchar *data, int dataLen, const ucha
 	}
 	else
 	{
-		int spaceLeft = mMaxDataBytes - (mCoalesceEndPtr - mCoalesceStartPtr);
+		int spaceLeft = mMaxDataBytes - static_cast<int>(mCoalesceEndPtr - mCoalesceStartPtr);
 		if (totalLen + 3 > spaceLeft)		// 3 bytes to ensure PutVariableValue has room for the length indicator (this limits us to 64k coalescing, which is ok, since fragments can't get that big)
 		{
 			FlushCoalesce();
@@ -3096,7 +3118,7 @@ void UdpReliableChannel::SendCoalesce(const uchar *data, int dataLen, const ucha
 
 		// append on end of coalesce
 	mCoalesceCount++;
-	mCoalesceEndPtr += UdpMisc::PutVariableValue(mCoalesceEndPtr, totalLen);
+	mCoalesceEndPtr += UdpMisc::PutVariableValue(mCoalesceEndPtr, static_cast<uint>(totalLen));
 	if (data != NULL)
 		memcpy(mCoalesceEndPtr, data, dataLen);
 	mCoalesceEndPtr += dataLen;
@@ -3334,7 +3356,7 @@ int UdpReliableChannel::GiveTime()
 			bufPtr += UdpMisc::PutValue16(bufPtr, (ushort)(reliableId & 0xffff));
 			if (fragment && entry->mDataPtr == parentBase)
 				bufPtr += UdpMisc::PutValue32(bufPtr, entry->mParent->GetDataLen());		// first fragment has a total-length byte after the reliable header
-			mUdpConnection->BufferedSend(buf, bufPtr - buf, entry->mDataPtr, entry->mDataLen, false);
+			mUdpConnection->BufferedSend(buf, bufPtr - buf, entry->mDataPtr, static_cast<udp_int64>(entry->mDataLen), false);
 
 				// update state information
 			if (entry->mFirstTimeStamp == 0)
@@ -3436,7 +3458,7 @@ void UdpReliableChannel::GetChannelStatus(UdpConnection::ChannelStatus *channelS
 {
 	int coalesceBytes = 0;
 	if (mCoalescePacket != NULL)
-		coalesceBytes = mCoalesceEndPtr - mCoalesceStartPtr;
+		coalesceBytes = static_cast<int>(mCoalesceEndPtr - mCoalesceStartPtr);
 
 	channelStatus->totalPendingBytes = mLogicalBytesQueued + mReliableOutgoingBytes + coalesceBytes;
 	channelStatus->queuedPackets = mLogicalPacketsQueued;
@@ -3564,7 +3586,7 @@ void UdpReliableChannel::ReliablePacket(const uchar *data, int dataLen)
 	}
 	else
 	{
-		mBufferedAckPtr = mUdpConnection->BufferedSend(buf, bufPtr - buf, NULL, 0, true);	// safe to append on our data, it is stack data
+		mBufferedAckPtr = mUdpConnection->BufferedSend(buf, bufPtr - buf, nullptr, static_cast<udp_int64>(0), true);	// safe to append on our data, it is stack data
 	}
 }
 
@@ -3780,6 +3802,13 @@ int LogicalPacket::GetRefCount() const
 	return(mRefCount);
 }
 
+void LogicalPacket::SetDataLen(udp_int64 len)
+{
+	// Assert that len fits in an 32 bit value
+	assert(len <= 0x7fffffff);
+	SetDataLen(static_cast<int>(len));
+}
+
 bool LogicalPacket::IsInternalPacket() const
 {
 	return(false);
@@ -3863,15 +3892,15 @@ void GroupLogicalPacket::AddPacketInternal(const void *data, int dataLen, bool i
 	uchar *ptr = mData + mDataLen;
 	if (!isInternalPacket && *(const uchar *)data == 0)
 	{
-		ptr += UdpMisc::PutVariableValue(ptr, dataLen + 1);
+		ptr += UdpMisc::PutVariableValue(ptr, static_cast<uint>(dataLen + 1));
 		*ptr++ = 0;	// packet is not internal and starts with 0, so we need to zero-escape it so it knows it's an application packet
 	}
 	else
-		ptr += UdpMisc::PutVariableValue(ptr, dataLen);
+		ptr += UdpMisc::PutVariableValue(ptr, static_cast<uint>(dataLen));
 
 	memcpy(ptr, data, dataLen);
 	ptr += dataLen;
-	mDataLen = ptr - mData;
+	mDataLen = static_cast<int>(ptr - mData);
 }
 
 void *GroupLogicalPacket::GetDataPtr()
@@ -4232,52 +4261,130 @@ void *UdpMisc::SmartResize(void *ptr, int bytes, int round)
 	return(ptr2 + cAlignment);
 }
 
-uint UdpMisc::PutVariableValue(void *buffer, uint value)
+// Encodes an unsigned integer into buffer using a variable-length format.
+	//
+	// Format (big-endian payload):
+	//   [0..253]                    -> 1 byte  : B1
+	//   [254..65534]                -> 3 bytes : FF B2 B1
+	//   [65535..0xFFFFFFFF]         -> 7 bytes : FF FF FF B4 B3 B2 B1
+	//   [0x1'0000'0000..0xFFFFFFFFFFFFFFFF] -> 12 bytes: FF FF FF FF B8 B7 B6 B5 B4 B3 B2 B1
+	//
+	// Returns number of bytes written.
+inline size_t PutVariableValue64(void* buffer, udp_int64 value) noexcept
 {
-	uchar *bufptr = (uchar *)buffer;
-	uint store = (uint)value;
-	if (store < 254)
+	uchar* out = static_cast<uchar*>(buffer);
+
+	if (value < 254u)
 	{
-		*bufptr = (uchar)store;
-		return(1);
+		out[0] = static_cast<uchar>(value);
+		return 1;
 	}
-	else if (store < 0xffff)
+
+	if (value < 0xFFFFu) // up to 65534; 65535 goes to the larger encoding
 	{
-		*bufptr = 0xff;
-		*(bufptr + 1) = (uchar)(store >> 8);
-		*(bufptr + 2) = (uchar)(store & 0xff);
-		return(3);
+		out[0] = 0xFF;
+		out[1] = static_cast<uchar>((value >> 8) & 0xFF);
+		out[2] = static_cast<uchar>(value & 0xFF);
+		return 3;
 	}
-	else
+
+	if (value <= 0xFFFFFFFFull)
 	{
-		*bufptr = 0xff;
-		*(bufptr + 1) = 0xff;
-		*(bufptr + 2) = 0xff;
-		*(bufptr + 3) = (uchar)(store >> 24);
-		*(bufptr + 4) = (uchar)((store >> 16) & 0xff);
-		*(bufptr + 5) = (uchar)((store >> 8) & 0xff);
-		*(bufptr + 6) = (uchar)(store & 0xff);
-		return(7);
+		out[0] = 0xFF;
+		out[1] = 0xFF;
+		out[2] = 0xFF;
+		out[3] = static_cast<uchar>((value >> 24) & 0xFF);
+		out[4] = static_cast<uchar>((value >> 16) & 0xFF);
+		out[5] = static_cast<uchar>((value >> 8) & 0xFF);
+		out[6] = static_cast<uchar>(value & 0xFF);
+		return 7;
 	}
+
+	// 64-bit extended form
+	out[0] = 0xFF;
+	out[1] = 0xFF;
+	out[2] = 0xFF;
+	out[3] = 0xFF;
+	out[4] = static_cast<uchar>((value >> 56) & 0xFF);
+	out[5] = static_cast<uchar>((value >> 48) & 0xFF);
+	out[6] = static_cast<uchar>((value >> 40) & 0xFF);
+	out[7] = static_cast<uchar>((value >> 32) & 0xFF);
+	out[8] = static_cast<uchar>((value >> 24) & 0xFF);
+	out[9] = static_cast<uchar>((value >> 16) & 0xFF);
+	out[10] = static_cast<uchar>((value >> 8) & 0xFF);
+	out[11] = static_cast<uchar>(value & 0xFF);
+	return 12;
 }
 
-uint UdpMisc::GetVariableValue(const void *buffer, uint *value)
+// Decodes a variable-length unsigned integer from buffer.
+// Writes the value to *value and returns number of bytes consumed.
+//
+// Returns 0 on invalid encoding (defensive).
+inline size_t GetVariableValue64(const void* buffer, udp_int64* value) noexcept
 {
-	const uchar *bufptr = (const uchar *)buffer;
-	if (*bufptr == 0xff)
-	{
-		if (*(bufptr + 1) == 0xff && *(bufptr + 2) == 0xff)
-		{
-			*value = (uint)((*(bufptr + 3) << 24) | (*(bufptr + 4) << 16) | (*(bufptr + 5) << 8) | *(bufptr + 6));
-			return(7);
-		}
+	if (!value)
+		return 0;
 
-		*value = (uint)((*(bufptr + 1) << 8) | *(bufptr + 2));
-		return(3);
+	const uchar* in = static_cast<const uchar*>(buffer);
+
+	// 1-byte fast path
+	if (in[0] != 0xFF)
+	{
+		*value = static_cast<udp_int64>(in[0]);
+		return 1;
 	}
 
-	*value = (uint)*bufptr;
-	return(1);
+	// If it starts with FF, determine which extended form it is.
+	// 3-byte form: FF xx yy where NOT (xx==FF && yy==FF)
+	if (!(in[1] == 0xFF && in[2] == 0xFF))
+	{
+		*value = (static_cast<udp_int64>(in[1]) << 8) |
+			static_cast<udp_int64>(in[2]);
+		return 3;
+	}
+
+	// Now we have FF FF FF ... either 7-byte (32-bit) or 12-byte (64-bit)
+	// 12-byte form begins with FF FF FF FF
+	if (in[3] == 0xFF)
+	{
+		*value =
+			(static_cast<udp_int64>(in[4]) << 56) |
+			(static_cast<udp_int64>(in[5]) << 48) |
+			(static_cast<udp_int64>(in[6]) << 40) |
+			(static_cast<udp_int64>(in[7]) << 32) |
+			(static_cast<udp_int64>(in[8]) << 24) |
+			(static_cast<udp_int64>(in[9]) << 16) |
+			(static_cast<udp_int64>(in[10]) << 8) |
+			static_cast<udp_int64>(in[11]);
+		return 12;
+	}
+
+	// 7-byte (32-bit) form
+	*value =
+		(static_cast<udp_int64>(in[3]) << 24) |
+		(static_cast<udp_int64>(in[4]) << 16) |
+		(static_cast<udp_int64>(in[5]) << 8) |
+		static_cast<udp_int64>(in[6]);
+	return 7;
+}
+
+size_t PutVariableValue32(void* buffer, uint value) noexcept
+{
+	return PutVariableValue64(buffer, static_cast<udp_int64>(value));
+}
+
+size_t GetVariableValue32(const void* buffer, uint* value) noexcept
+{
+	if (!value)
+		return 0;
+
+	udp_int64 tmp = 0;
+	const size_t consumed = GetVariableValue64(buffer, &tmp);
+	if (consumed == 0 || tmp > 0xFFFFFFFFull)
+		return 0;
+
+	*value = static_cast<unsigned int>(tmp);
+	return consumed;
 }
 
 LogicalPacket *UdpMisc::CreateQuickLogicalPacket(const void *data, int dataLen, const void *data2, int dataLen2)

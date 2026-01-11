@@ -7,7 +7,11 @@
 #include "hashtable.hpp"
 
 #if defined(WIN32)
+	#ifdef _WIN64
+	typedef unsigned __int64 SOCKET;	// avoids us having to include winsock.h just for this
+	#else
 	typedef unsigned int SOCKET;	// avoids us having to include winsock.h just for this
+	#endif // WIN64
 	typedef __int64 udp_int64;
 #else
 	typedef int SOCKET;
@@ -151,10 +155,19 @@ class UdpMisc
 			// initial allocations are done by passing in ptr==NULL, freeing is done by passing in bytes==0
 		static void *SmartResize(void *ptr, int bytes, int round = 1);
 
-			// the following two functions store values in the buffer as a variable length (B1, 0xffB2B1, 0xffffffB4B3B2B1)
-			// such that values under 254 take one byte, values under 65535 take three bytes, and larger values take seven bytes
-		static uint PutVariableValue(void *buffer, uint value);			// returns the number of bytes it took to store the value in the buffer
-		static uint GetVariableValue(const void *buffer, uint *value);	// returns the number of bytes it took to get the value from the buffer
+		// Encodes an unsigned integer into buffer using a variable-length format.
+		//
+		// Format (big-endian payload):
+		//   [0..253]                    -> 1 byte  : B1
+		//   [254..65534]                -> 3 bytes : FF B2 B1
+		//   [65535..0xFFFFFFFF]         -> 7 bytes : FF FF FF B4 B3 B2 B1
+		//   [0x1'0000'0000..0xFFFFFFFFFFFFFFFF] -> 12 bytes: FF FF FF FF B8 B7 B6 B5 B4 B3 B2 B1
+		//
+		// Returns number of bytes written.
+		static size_t PutVariableValue(void *buffer, uint value);			// returns the number of bytes it took to store the value in the buffer
+		static size_t GetVariableValue(const void *buffer, uint* value);	// returns the number of bytes it took to get the value from the buffer
+		static size_t PutVariableValue(void* buffer, udp_int64 value);
+		static size_t GetVariableValue(void* buffer, udp_int64* value);
 
 			// these functions are used to aid in portability and serve to ensure that the packet-headers are interpretted in the same
 			// manner on all platforms
@@ -222,6 +235,7 @@ class LogicalPacket
 		virtual const void *GetDataPtr() const = 0;
 		virtual int GetDataLen() const = 0;
 		virtual void SetDataLen(int len) = 0;
+		void SetDataLen(udp_int64 len);
 
 			// returns true if this logical packet is an internal packet
 			// by default this returns false, and applications should not override this function to do
@@ -1260,9 +1274,12 @@ class UdpConnection : public PriorityQueueMember, public AddressHashTableMember,
 			// we don't bother extending this down to the PhysicalSend (in case the BufferedSend does a pass through due to size) because the encryption code
 			// is incapable of sourcing from two different chunks and outputting to one chunk.  It's not possible to change that either, since the encyption
 			// takes place 32 bits at a time and you could end up straddling boundaries between chunks.
-		void RawSend(const uchar *data, int dataLen);				// nothing happens to the data here, it is given to the udpmanager and sent out the port
-		void PhysicalSend(const uchar *data, int dataLen, bool appendAllowed);		// sends a physical packet (encrypts and adds crc bytes)
-		uchar *BufferedSend(const uchar *data, int dataLen, const uchar *data2, int dataLen2, bool appendAllowed);		// buffers logical packets waiting til we have more data (makes multi-packets)
+		void RawSend(const uchar* data, int dataLen);				// nothing happens to the data here, it is given to the udpmanager and sent out the port
+		void RawSend(const uchar *data, udp_int64 dataLen);				// nothing happens to the data here, it is given to the udpmanager and sent out the port
+		void PhysicalSend(const uchar* data, int dataLen, bool appendAllowed);		// sends a physical packet (encrypts and adds crc bytes)
+		void PhysicalSend(const uchar *data, udp_int64 dataLen, bool appendAllowed);		// sends a physical packet (encrypts and adds crc bytes)
+		uchar* BufferedSend(const uchar* data, int dataLen, const uchar* data2, int dataLen2, bool appendAllowed);		// buffers logical packets waiting til we have more data (makes multi-packets)
+		uchar *BufferedSend(const uchar *data, udp_int64 dataLen, const uchar *data2, udp_int64 dataLen2, bool appendAllowed);		// buffers logical packets waiting til we have more data (makes multi-packets)
 		bool InternalSend(UdpChannel channel, const LogicalPacket *packet);
 		bool InternalSend(UdpChannel channel, const uchar *data, int dataLen, const uchar *data2 = NULL, int dataLen2 = 0);
 
