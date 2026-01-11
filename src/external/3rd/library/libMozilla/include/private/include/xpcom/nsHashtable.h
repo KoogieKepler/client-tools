@@ -258,9 +258,20 @@ class NS_COM nsISupportsKey : public nsHashKey {
         NS_IF_RELEASE(mKey);
     }
     
-    PRUint32 HashCode(void) const {
-        return NS_PTR_TO_INT32(mKey);
+    // Closer to a Murmur/xxhash-style finalizer; excellent for hash tables.
+    PRUint32 HashCode() const
+    {
+        uintptr_t v = reinterpret_cast<uintptr_t>(mKey);
+
+#if INTPTR_MAX > INT32_MAX
+        v ^= (v >> 33);
+        v *= 0xff51afd7ed558ccdULL;
+        v ^= (v >> 33);
+#endif
+    
+        return static_cast<PRUint32>(v);
     }
+
 
     PRBool Equals(const nsHashKey *aKey) const {
         NS_ASSERTION(aKey->GetKeyType() == SupportsKey, "mismatched key types");
@@ -321,8 +332,18 @@ class nsVoidKey : public nsHashKey {
         mKey = key;
     }
     
-    PRUint32 HashCode(void) const {
-        return NS_PTR_TO_INT32(mKey);
+    // Closer to a Murmur/xxhash-style finalizer; excellent for hash tables.
+    PRUint32 HashCode() const
+    {
+        uintptr_t v = reinterpret_cast<uintptr_t>(mKey);
+
+#if INTPTR_MAX > INT32_MAX
+        v ^= (v >> 33);
+        v *= 0xff51afd7ed558ccdULL;
+        v ^= (v >> 33);
+#endif
+
+        return static_cast<PRUint32>(v);
     }
 
     PRBool Equals(const nsHashKey *aKey) const {
