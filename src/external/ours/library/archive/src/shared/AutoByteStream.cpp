@@ -70,7 +70,7 @@ void AutoByteStream::addVariable(AutoVariableBase & newVariable)
 
 const unsigned int AutoByteStream::getItemCount() const
 {
-	return members.size();
+	return static_cast<unsigned int>(members.size());
 }
 
 //---------------------------------------------------------------------
