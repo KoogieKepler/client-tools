@@ -45,12 +45,13 @@
 #define STDC_HEADERS 1
 #define WIN32 1
 #define WIN32_LEAN_AND_MEAN 1
-#define WINVER 0x400
+#define WINVER 0x0502
 #define XP_WIN 1
 #define XP_WIN32 1
 #define X_DISPLAY_MISSING 1
 #define _WIN32 1
-#define _WIN32_WINNT 0x400
+#define _WIN64 1
+#define _WIN32_WINNT 0x0502
 #define _WINDOWS 1
 #define _X86_ 1
 

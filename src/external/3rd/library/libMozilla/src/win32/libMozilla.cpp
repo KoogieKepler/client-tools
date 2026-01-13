@@ -19,7 +19,9 @@
 
 #include <mozilla-config.h>
 #undef WINVER
-#define WINVER 0x500
+#define WINVER 0x0502
+
+#include <windows.h>
 
 #define MOZILLA_INTERNAL_API 1
 
