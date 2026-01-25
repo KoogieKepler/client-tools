@@ -60,19 +60,20 @@ namespace UITreeViewNamespace
 
 	//----------------------------------------------------------------------
 
-	void populateData (UITreeView::DataNode * parent, const UIDataSourceContainer & dsc)
+	void populateData(UITreeView::DataNode* parent,	const UIDataSourceContainer& container)
 	{
-		const UIDataSourceContainer::DataSourceBaseList & dsbs = dsc.GetDataSourceBaseList();
-		for (UIDataSourceContainer::DataSourceBaseList::const_iterator it = dsbs.begin (); it != dsbs.end (); ++it)
+		const UIDataSourceContainer::DataSourceBaseList& sources = container.GetDataSourceBaseList();
+
+		for (UIDataSourceContainer::DataSourceBaseList::const_iterator it = sources.begin(); it != sources.end(); ++it)
 		{
-			UIDataSourceBase * const dsb = *it;
+			UIDataSourceBase* const source = *it;
 
-			if (dsb->IsA (TUIDataSourceContainer))
+			if (source->IsA(TUIDataSourceContainer))
 			{
-				UIDataSourceContainer * const dsc = static_cast<UIDataSourceContainer *>(dsb);
+				UIDataSourceContainer* const childContainer = static_cast<UIDataSourceContainer*>(source);
+				UITreeView::DataNode* const node = new UITreeView::DataNode(childContainer, parent);
 
-				UITreeView::DataNode * const node = new UITreeView::DataNode (dsc, parent);
-				populateData (node, *dsc);
+				populateData(node, *childContainer);
 			}
 		}
 	}
