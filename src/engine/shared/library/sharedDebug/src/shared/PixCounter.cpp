@@ -154,6 +154,13 @@ void PixCounter::bindToCounter(char const * name, __int64 * value)
 
 // ----------------------------------------------------------------------
 
+void PixCounter::bindToCounter(char const * name, uint64_t * value)
+{
+	bindToCounter(name, reinterpret_cast<__int64 *>(value));
+}
+
+// ----------------------------------------------------------------------
+
 void PixCounter::bindToCounter(char const * name, char const * const * value)
 {
 	if (ms_setCounterString && (*ms_setCounterString)(name, value) == false)

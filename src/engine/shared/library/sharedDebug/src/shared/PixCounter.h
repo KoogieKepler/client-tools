@@ -174,6 +174,7 @@ public:
 	static void bindToCounter(char const * name, int * value);
 	static void bindToCounter(char const * name, float * value);
 	static void bindToCounter(char const * name, __int64 * value);
+	static void bindToCounter(char const * name, uint64_t * value);
 	static void bindToCounter(char const * name, char const * const * value);
 };
 
