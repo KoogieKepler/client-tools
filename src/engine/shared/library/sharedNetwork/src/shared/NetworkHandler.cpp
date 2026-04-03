@@ -275,8 +275,8 @@ void NetworkHandler::onReceive(Connection * c, const unsigned char * d, int s)
 				{
 					if(isalpha(*uc))
 					{
-						char s = *uc;
-						output += s;
+						const char character = *uc;
+						output += character;
 					}
 					else
 					{
