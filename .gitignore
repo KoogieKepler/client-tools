@@ -66,6 +66,7 @@ libs/
 .*.swp
 src/build/win32/UpgradeLog.htm
 src/build/win32/ipch/
+src/build/win32/x64/
 src/build/win32/swg.VC.VC.opendb
 src/build/win32/swg.VC.db
 src/engine/shared/application/Turf/build/win32/FirstTurf.i
@@ -79,3 +80,5 @@ src/external/3rd/library/udplibrary/UdpLibrary.cpp~RF869406.TMP
 src/external/3rd/library/wolfssl/
 src/build/win32/.vs/*
 *.unrealvs
+*.tlog
+**/build/win32/x64/Debug/**
