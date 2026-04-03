@@ -265,7 +265,7 @@ bool UIBaseObject::IsName( const char * const In ) const
 
 //-----------------------------------------------------------------
 
-bool UIBaseObject::IsName( const char * const In, const unsigned long l ) const
+bool UIBaseObject::IsName( const char * const In, const size_t l ) const
 {
 	DEBUG_DESTROYED();
 
@@ -506,13 +506,11 @@ bool UIBaseObject::GetProperty( const UILowerString & Name, UIString &Value ) co
 			UIObjectList olist;
 			GetChildren (olist);
 
-			const int len = pSeparator;
-
 			for( UIObjectList::const_iterator o = olist.begin(); o != olist.end(); ++o )
 			{
 				UIBaseObject * const obj = *o;
 
-				if( obj->IsName( Name.c_str (), len ) )
+				if( obj->IsName( Name.c_str (), pSeparator) )
 					return obj->GetProperty( UILowerString (Name.get ().substr (pSeparator + 1)), Value );
 			}
 		}
@@ -876,7 +874,7 @@ void UIBaseObject::GetChildren( UIObjectList & ) const
 
 //-----------------------------------------------------------------
 
-unsigned long UIBaseObject::GetChildCount( void ) const
+size_t UIBaseObject::GetChildCount( void ) const
 {
 	DEBUG_DESTROYED();
 	

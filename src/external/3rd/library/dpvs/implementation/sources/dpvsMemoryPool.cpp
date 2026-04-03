@@ -27,6 +27,8 @@ TODO: add some internal counters that determine _when_ to create fixed-size pool
       and what size they should be (don't always use the 4kB pools).
 */
 
+#include <limits>
+
 #include "dpvsMemoryPool.hpp"
 #include "dpvsBitMath.hpp"
 #include "dpvsStatistics.hpp"
@@ -363,10 +365,10 @@ DPVS_FORCE_INLINE void MemoryPool::releaseFixed (Header* header)
  *
  *****************************************************************************/
 
-DPVS_FORCE_INLINE int MemoryPool::getBlockSize (const Header* h)	// returns size of block (including sizeof(Header))
+DPVS_FORCE_INLINE size_t MemoryPool::getBlockSize (const Header* h)	// returns size of block (including sizeof(Header))
 {
 	DPVS_ASSERT(h && h->getNext());
-	return (INT32)(reinterpret_cast<const char*>(h->getNext()) - reinterpret_cast<const char*>(h));
+	return reinterpret_cast<const char*>(h->getNext()) - reinterpret_cast<const char*>(h);
 }
 
 /*****************************************************************************
@@ -377,21 +379,21 @@ DPVS_FORCE_INLINE int MemoryPool::getBlockSize (const Header* h)	// returns size
  *
  * Parameters:		f = pointer to free header
  *
- * Returns:			index (in range [0,31])
+ * Returns:			index (in range [0,64])
  *
  *****************************************************************************/
 
 DPVS_FORCE_INLINE int MemoryPool::getFreeListIndex	(FreeHeader* f)
 {
-	int size  = getBlockSize(f);
+	size_t size  = getBlockSize(f);
 	DPVS_ASSERT(size>0);
-	return 31-getHighestSetBit(size);								// give these in reverse order
+	return static_cast<int>((sizeof(size_t) * 8 - 1) - getHighestSetBit(size));
 }
 
-DPVS_FORCE_INLINE int MemoryPool::getFreeListIndex	(int size)
+DPVS_FORCE_INLINE int MemoryPool::getFreeListIndex	(size_t size)
 {
 	DPVS_ASSERT(size>0);
-	return 31-getHighestSetBit(size);								// give these in reverse order
+	return static_cast<int>((sizeof(size_t) * 8 - 1) - getHighestSetBit(size));
 }
 
 DPVS_FORCE_INLINE void MemoryPool::unlinkBlock (FreeHeader* f)
@@ -436,8 +438,8 @@ DPVS_FORCE_INLINE void MemoryPool::linkBlock (FreeHeader* f)
 DPVS_FORCE_INLINE void MemoryPool::validateFreeList (void) const
 {
 	int cnt		= 0;
-	int size	= 0;
-	int largest = 0;
+	size_t size	= 0;
+	size_t largest = 0;
 	
 	for (int i = 0; i < 32; i++)
 	for (const FreeHeader* h = m_freeList[i]; h; h = h->m_nextFree)
@@ -474,7 +476,7 @@ DPVS_FORCE_INLINE void MemoryPool::validateFreeList (void) const
  *
  *****************************************************************************/
 
-int MemoryPool::msize (void* p) const
+size_t MemoryPool::msize (void* p) const
 {
 	if (!p)
 		return 0;
@@ -526,8 +528,8 @@ void MemoryPool::destroyPool (FreeHeader* f)
 	if (p->m_next)
 		p->m_next->m_prev = p->m_prev;
 
+	DPVS_ASSERT(m_totalSize >= p->m_allocationSize);				// HUH?
 	m_totalSize -= p->m_allocationSize;			// release..
-	DPVS_ASSERT(m_totalSize >= 0);				// HUH?
 	DPVS_PROFILE(Statistics::incStatistic(Library::STAT_MEMORYEXTERNALOPERATIONS,1));
 	releaseMemoryBlock (p->m_allocation);		// release the memory block back to the OS
 }
@@ -545,7 +547,7 @@ void MemoryPool::destroyPool (FreeHeader* f)
  *
  *****************************************************************************/
 
-DPVS_FORCE_INLINE void MemoryPool::createPool (void* data, int size)
+DPVS_FORCE_INLINE void MemoryPool::createPool (void* data, size_t size)
 {
 	DPVS_ASSERT (data);
 
@@ -668,7 +670,7 @@ void* MemoryPool::allocateInternal (size_t bytes)
 	// we may end up in trouble later).
 	//--------------------------------------------------------------------
 	
-	int allocSize = (int)bytes + (int)sizeof(Header);
+	size_t allocSize = bytes + sizeof(Header);
 
 	if (needAlignment())									// if we need to clamp it
 		if (allocSize < (int)sizeof(FreeHeader))			// clamp to FreeHeader size
@@ -687,15 +689,15 @@ void* MemoryPool::allocateInternal (size_t bytes)
 	FreeHeader* h = null;
 
 	{
-		int			bestSize	= 0x7fffffff;
-		UINT32		searchMask	= ((1<<(getFreeListIndex(allocSize)+1))-1) & m_freeListMask;	// index
+		size_t bestSize = (std::numeric_limits<size_t>::max)();
+		size_t searchMask = ((size_t(1) << (getFreeListIndex(allocSize) + 1)) - 1) & m_freeListMask;
 
 		PROFILE_CODE(m_statAllocs++);
 
 		while (searchMask)
 		{
 			UINT32 index = getHighestSetBit(searchMask);		// first free slot
-			searchMask &= ~(1<<index);							// remove the bit from the search mask
+			searchMask &= ~(size_t(1) << index);				// remove the bit from the search mask
 			DPVS_ASSERT(m_freeList[index]);						// WASS??
 
 			for (FreeHeader* f= m_freeList[index]; f; f = f->m_nextFree)
@@ -704,7 +706,7 @@ void* MemoryPool::allocateInternal (size_t bytes)
 
 				DPVS_ASSERT(f->isFree());
 
-				int blockSize = getBlockSize(f);
+				size_t blockSize = getBlockSize(f);
 				if (blockSize >= allocSize && blockSize < bestSize) 
 				{
 					h			= f;
@@ -733,8 +735,8 @@ void* MemoryPool::allocateInternal (size_t bytes)
 	// memory).
 	//--------------------------------------------------------------------
 
-	int remainder = getBlockSize(h) - allocSize;			// size of the block
-	if (remainder < (int)sizeof(FreeHeader))				// if we would consume the entire block...
+	size_t remainder = getBlockSize(h) - allocSize;			// size of the block
+	if (remainder < sizeof(FreeHeader))				// if we would consume the entire block...
 	{
 		unlinkBlock(h);
 		m_memUsed+=getBlockSize(h);

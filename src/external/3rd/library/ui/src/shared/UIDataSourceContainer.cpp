@@ -108,7 +108,7 @@ UIBaseObject   *   UIDataSourceContainer::GetChild      ( const char * name) con
 	}
 
 	const char *pSeparator = strchr( name, '.' );
-	int					len;
+	size_t					len;
 
 	if( pSeparator )
 		len = pSeparator - name;
@@ -160,7 +160,7 @@ void               UIDataSourceContainer::GetChildren   ( UIObjectList & objectL
 
 //-----------------------------------------------------------------
 
-unsigned long      UIDataSourceContainer::GetChildCount ( void ) const
+size_t      UIDataSourceContainer::GetChildCount ( void ) const
 {
 	return mDataSourceBaseList->size ();
 }
@@ -279,7 +279,7 @@ void UIDataSourceContainer::Clear( void )
 
 //-----------------------------------------------------------------
 
-UIDataSourceBase  *UIDataSourceContainer::GetChildByPositionLinear( unsigned long pos ) const
+UIDataSourceBase  *UIDataSourceContainer::GetChildByPositionLinear( size_t pos ) const
 {
 	if (pos >= mDataSourceBaseList->size ())
 		return 0;
@@ -341,13 +341,11 @@ bool UIDataSourceContainer::SetProperty( const UILowerString & Name, const UIStr
 	
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;		
-
 		for( DataSourceBaseList::iterator o = mDataSourceBaseList->begin(); o != mDataSourceBaseList->end(); ++o )
 		{
 			UIDataSourceBase *theObject = *o;
 
-			if( theObject->IsName( Name.c_str (), len ) )
+			if( theObject->IsName( Name.c_str (), pSeparator) )
 				return theObject->SetProperty( UILowerString (Name.c_str () + pSeparator + 1), Value );
 		}
 		// Fall through

@@ -345,7 +345,7 @@ SilhouetteCache::Node* SilhouetteCache::createNode (Client* c, const Vector4& ce
     DPVS_ASSERT(c && c->m_derived);
     DPVS_PROFILE(Statistics::incStatistic(Library::STAT_SILHOUETTECACHEINSERTIONS,1));
 
-    Client::Derived* d = c->m_derived;
+    Client::Derived* derived = c->m_derived;
 
     //--------------------------------------------------------------------
     // Allocate memory for the node and copy some input parameters..
@@ -388,10 +388,10 @@ SilhouetteCache::Node* SilhouetteCache::createNode (Client* c, const Vector4& ce
     // First, calculate distances to each plane
     //--------------------------------------------------------------------
 
-    int                     numPlanes   = d->m_numPlanes;
-    const Vector4*          plEq        = d->m_plEq;
-    const Client::Edge*     edges       = d->m_edges;                   // input edges
-    int                     edgeCount   = d->m_numSilhouetteEdges;      // number of input edges (that may be potentially silhouette edges)
+    int                     numPlanes   = derived->m_numPlanes;
+    const Vector4*          plEq        = derived->m_plEq;
+    const Client::Edge*     edges       = derived->m_edges;                   // input edges
+    int                     edgeCount   = derived->m_numSilhouetteEdges;      // number of input edges (that may be potentially silhouette edges)
 
     DPVS_ASSERT( edgeCount <= Node::Edge::MAX_EDGE_INDEX);              // Cannot handle larger meshes due to the encoding used
 
@@ -401,7 +401,7 @@ SilhouetteCache::Node* SilhouetteCache::createNode (Client* c, const Vector4& ce
     // in + out edges...
     //--------------------------------------------------------------------
 
-    TempArray<float,false>              dist(d->m_numPlanes);           // distances to planes
+    TempArray<float,false>              dist(derived->m_numPlanes);           // distances to planes
     TempArray<Node::SetupEdge,false>    inEdges(edgeCount+1);           // edges..
 
     //--------------------------------------------------------------------
@@ -751,7 +751,7 @@ DPVS_FORCE_INLINE void SilhouetteCache::refineSilhouette (EdgeSilhouetteInfo& in
     // output edge indices
     //--------------------------------------------------------------------
 
-    int         outEdgeCount        = pOutEdges - outEdges;                     // number of output edges
+    ptrdiff_t   outEdgeCount        = pOutEdges - outEdges;                     // number of output edges
     int         outVertexCount      = 0;                                        // number of output vertices
     Vector3*    outVertices         = reinterpret_cast<Vector3*>(outEdges + outEdgeCount + 1);  // store immediately after the edge data..
 
@@ -763,9 +763,9 @@ DPVS_FORCE_INLINE void SilhouetteCache::refineSilhouette (EdgeSilhouetteInfo& in
         UINT32              curTimeStamp        = m_nodeVertexCacheTimeStamp;
         const Vector3*      vertices            = client->getVertices();        // vertex positions
         int*                intEdges            = reinterpret_cast<int*>(outEdges);     // cast to ints..
-        int                 N                   = outEdgeCount*2;
+        ptrdiff_t           N                   = outEdgeCount*2;
 
-        for (int i = 0; i < N; i++)                                             
+        for (ptrdiff_t i = 0; i < N; i++)
         {
             register int v = intEdges[i];                                       // get vertex index
 
@@ -789,7 +789,7 @@ DPVS_FORCE_INLINE void SilhouetteCache::refineSilhouette (EdgeSilhouetteInfo& in
 
     info.m_edges        = outEdges;
     info.m_loc          = outVertices;
-    info.m_numEdges     = outEdgeCount;
+    info.m_numEdges     = static_cast<int>(outEdgeCount);
     info.m_numVertices  = outVertexCount;
 }
 

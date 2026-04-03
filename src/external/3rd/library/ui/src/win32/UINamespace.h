@@ -22,7 +22,7 @@ public:
 	virtual bool             RemoveChild( UIBaseObject * );
 	virtual UIBaseObject    *GetChild( const char *ChildName ) const;
 	virtual void             GetChildren( UIObjectList & ) const;		
-	virtual unsigned long    GetChildCount () const;
+	virtual size_t			 GetChildCount () const;
 	virtual UIBaseObject *   GetChildByPositionLinear (int pos);
 	const   UIObjectList &     GetChildrenRef () const;
 

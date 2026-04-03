@@ -32,12 +32,12 @@ public:
 	virtual bool               RemoveChild   ( UIBaseObject * );
 	virtual UIBaseObject   *   GetChild      ( const char * ) const;
 	virtual void               GetChildren   ( UIObjectList & ) const;
-	virtual unsigned long      GetChildCount () const;
+	virtual size_t				GetChildCount () const;
 	virtual bool               CanChildMove  ( UIBaseObject *, ChildMovementDirection );
 	virtual bool               MoveChild     ( UIBaseObject *, ChildMovementDirection );
 
 	        void               Clear( void );
-	        UIDataSourceBase  *GetChildByPositionLinear ( unsigned long thePosition ) const;
+	        UIDataSourceBase  *GetChildByPositionLinear ( size_t thePosition ) const;
 	        bool               SetChildPositionByGUID( long GUID, long Position );
 	        void               AddChildByPosition( UIDataSourceBase * child, long thePosition );
 

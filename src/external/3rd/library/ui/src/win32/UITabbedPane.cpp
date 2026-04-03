@@ -416,7 +416,7 @@ void UITabbedPane::OnButtonPressed(UIWidget * context)
 
 //-----------------------------------------------------------------
 
-long UITabbedPane::GetTabCount(void) const
+size_t UITabbedPane::GetTabCount(void) const
 {
 	if (!mDataSource)
 		return 0;
@@ -834,9 +834,9 @@ void UITabbedPane::SetActiveTab(const std::string & name)
 {
 	std::string tabName;
 
-	const int count = GetTabCount();
+	const size_t count = GetTabCount();
 
-	for (int i = 0; i < count; ++i)
+	for (size_t i = 0; i < count; ++i)
 	{
 		GetTabName(i, tabName);
 		if (!_stricmp(name.c_str(), tabName.c_str()))
@@ -849,18 +849,18 @@ void UITabbedPane::SetActiveTab(const std::string & name)
 
 //----------------------------------------------------------------------
 
-void UITabbedPane::SetActiveTab(long index)
+void UITabbedPane::SetActiveTab(size_t index)
 {
 	if (!mDataSource)
 		return;
 
-	index = std::min(index, static_cast<long>(mDataSource->GetChildCount()) - 1L);
+	index = std::min(index, mDataSource->GetChildCount() - 1);
 
 	if (!mDirtySemaphore && index == mActiveTab)
 		return;
 
 	mDirtySemaphore = false;
-	mActiveTab = index;
+	mActiveTab =  static_cast<long>(index);
 
 	long count = 0;
 	const UIBaseObject::UIObjectList & olist = GetChildrenRef();
@@ -957,11 +957,6 @@ void UITabbedPane::SetSize(const UISize &NewSize)
 
 long UITabbedPane::GetTabFromPoint(const UIPoint & point) const
 {
-	if (mTabObject) 
-	{
-		_asm nop;
-	}
-
 	UIWidget * const widget = GetWidgetFromPoint(point, false);
 
 	if (widget)
@@ -972,7 +967,7 @@ long UITabbedPane::GetTabFromPoint(const UIPoint & point) const
 
 //----------------------------------------------------------------------
 
-UIData * UITabbedPane::GetTabData(long index) const
+UIData * UITabbedPane::GetTabData(size_t index) const
 {
 	if (!mDataSource)
 		return 0;
@@ -982,7 +977,7 @@ UIData * UITabbedPane::GetTabData(long index) const
 
 //----------------------------------------------------------------------
 
-bool UITabbedPane::GetTabName(long index, UINarrowString & name) const
+bool UITabbedPane::GetTabName(size_t index, UINarrowString & name) const
 {
 	const UIData * const data = GetTabData(index);
 	if (data)

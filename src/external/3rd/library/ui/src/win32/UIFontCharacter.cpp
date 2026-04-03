@@ -194,7 +194,7 @@ bool UIFontCharacter::SetProperty( const UILowerString & Name, const UIString &V
 bool UIFontCharacter::GetProperty( const UILowerString & Name, UIString &Value ) const
 {
 	if( Name == PropertyName::Code )
-		return UIUtils::FormatLong( Value, mCode );
+		return UIUtils::FormatInteger( Value, mCode );
 	else if( Name == PropertyName::Advance )
 		return UIUtils::FormatLong( Value, mAdvance );
 	else if( Name == PropertyName::AdvancePre )

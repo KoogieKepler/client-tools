@@ -134,9 +134,9 @@ template <class T> inline int WeldHash<T>::getIndex (const T& src)
 	const Entry*	base  = &m_entries[0];
 	while (entry)
 	{
-		int index = entry - base;				// calculate offset
+		ptrdiff_t index = entry - base;				// calculate offset
 		if (m_output[index] == src)
-			return index;						// found it
+			return static_cast<int>(index);						// found it
 		entry = entry->m_next;					// next in hash table
 	}
 	DPVS_ASSERT(m_offset < m_maxSize);			// WASS? OVERWRITE?

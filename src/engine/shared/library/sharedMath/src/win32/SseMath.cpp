@@ -12,6 +12,8 @@
 #include "sharedMath/Transform.h"
 #include "sharedMath/Vector.h"
 
+#include <immintrin.h> // SSE intrinsics
+
 // ======================================================================
 
 #define SSE_ALIGN  __declspec(align(16))
@@ -30,401 +32,201 @@ namespace
  *
  * @return  true if SSE math processing is available; false otherwise.
  */
+#include <intrin.h>
+#include <cstdint>
 
 bool SseMath::canDoSseMath()
 {
-#if 0
-	return false;
+#if defined(_M_X64) || defined(__x86_64__)
+    return true; // x64 Windows requires SSE2; OS saves XMM state.
+#elif defined(_MSC_VER) && defined(_M_IX86)
+    int cpuInfo[4] = {0,0,0,0};
+    __cpuid(cpuInfo, 1);
+    const uint32_t edx = static_cast<uint32_t>(cpuInfo[3]);
+    return (edx & (1u << 25)) && (edx & (1u << 24)); // SSE + FXSR
 #else
-	//-- First check the CPUID instruction.  If it raises an exception,
-	//   the CPUID instruction doesn't exist and SSE math support is not available.
-	bool    cpuHasSse              = false;
-	bool    cpuHasSaveRestore      = false;
-
-	uint32  featureBits;
-
-#if 0
-	bool    osSupportsSaveRestore  = false;
-	bool    osSimdExceptionSupport = false;
-	bool    x87EmulationDisabled   = false;
-
-	uint32  controlRegister4;
-	uint32  controlRegister0;
-#endif
-
-	try
-	{
-		__asm {
-			//-- Get features bits.
-			mov    eax, 1
-			cpuid
-
-			mov    featureBits, edx
-
-#if 0
-			//-- Get control registers.
-			mov    ecx, CR4
-			mov    controlRegister4, ecx
-
-			mov    ecx, CR0
-			mov    controlRegister0, ecx
-#endif
-		}
-
-		cpuHasSse              = ((featureBits      & 0x02000000) != 0);    //lint !e530 // featureBits not initialized - yes it is, in the asm
-		cpuHasSaveRestore      = ((featureBits      & 0x01000000) != 0);
-
-#if 0
-		osSupportsSaveRestore  = ((controlRegister4 & 0x00000200) != 0);
-		osSimdExceptionSupport = ((controlRegister4 & 0x00000400) != 0);
-		x87EmulationDisabled   = ((controlRegister0 & 0x00000004) == 0);
-#endif
-	}
-	catch (...)
-    { //lint !e1775 // catch block does not catch any declared exceptions
-	}
-	
-#if 1
-	return cpuHasSse && cpuHasSaveRestore;
-#else
-	return cpuHasSse && cpuHasSaveRestore && osSupportsSaveRestore && osSimdExceptionSupport && x87EmulationDisabled;
-#endif
+    return false;
 #endif
 }
 
 // ----------------------------------------------------------------------
 
-Vector SseMath::rotateTranslateScale_l2p(const Transform &transform, const Vector &vector, float scale)
+static inline float hsum4_ps(__m128 v)
 {
-	// NOTE: technically, my xmm register data contents comments are listing items in reverse order from how INTEL docs list them, left most val is really least significant value.
+	// Horizontal sum of 4 floats: ((v0+v1) + (v2+v3))
+	__m128 shuf = _mm_movehdup_ps(v);        // (v1, v1, v3, v3)
+	__m128 sums = _mm_add_ps(v, shuf);       // (v0+v1, v1+v1, v2+v3, v3+v3)
+	shuf = _mm_movehl_ps(shuf, sums); // (v2+v3, v3+v3, ?, ?)
+	sums = _mm_add_ss(sums, shuf);    // low = (v0+v1) + (v2+v3)
+	return _mm_cvtss_f32(sums);
+}
 
-	__asm {
-		//-- Keep track of ebx.  Client is crashing if I trash this.
-		push    ebx
+Vector SseMath::rotateTranslateScale_l2p(const Transform& transform,
+	const Vector& vector,
+	float scale)
+{
+	// Load transform rows (aligned like your movaps)
+	const __m128 rowA = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 0);  // a1 a2 a3 a4
+	const __m128 rowB = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 4);  // b1 b2 b3 b4
+	const __m128 rowC = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 8);  // c1 c2 c3 c4
 
-		//-- Load up matrix.
-		mov     ebx, transform
+	// Build [x y z 1]
+	const __m128 v = _mm_set_ps(1.0f, vector.z, vector.y, vector.x);
 
-		movaps  xmm0, [ebx + 0]  // xmm0 = a1 a2 a3 a4
-		movaps  xmm1, [ebx + 16] // xmm1 = b1 b2 b3 b4
-		movaps  xmm2, [ebx + 32] // xmm2 = c1 c2 c3 c4
-	}
+	// Elementwise multiply (same as your asm), then scale ALL lanes (including translation lane)
+	const __m128 s = _mm_set1_ps(scale);
 
-	//-- Prepare source vector.
-	sseVariable[0][0] = vector.x;
-	sseVariable[0][1] = vector.y;
-	sseVariable[0][2] = vector.z;
-	sseVariable[0][3] = 1.0f;
+	const __m128 ax = _mm_mul_ps(_mm_mul_ps(v, rowA), s);
+	const __m128 by = _mm_mul_ps(_mm_mul_ps(v, rowB), s);
+	const __m128 cz = _mm_mul_ps(_mm_mul_ps(v, rowC), s);
 
-	__asm {
-		//-- Load up the source vector.
-		mov     ebx, offset sseVariable
+	// Your original code stores the products then scalar-sums 4 lanes.
+	const float outX = hsum4_ps(ax);
+	const float outY = hsum4_ps(by);
+	const float outZ = hsum4_ps(cz);
 
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
-
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
-	}
-
-	//-- Prepare the scale vector.
-	__asm {
-		movss   xmm6, scale                 // xmm6 = scale  ?      ?      ?
-		shufps  xmm6, xmm6, 0x00            // xmm6 = scale  scale  
-		movlhps xmm6, xmm6                  // xmm6 = scale  scale  scale  scale
-
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  a4
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  b4
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  c4
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale a4*scale
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale b4*scale
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale c4*scale
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-
-		//-- Restore EBX
-		pop     ebx
-	}
-
-	// @todo consider twizzling/detwizzling to be able to perform add in sse.
-	return Vector(
-		sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2] + sseVariable[2][3],
-		sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2] + sseVariable[3][3],
-		sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2] + sseVariable[4][3]);
-} //lint !e715 // scale/transform not referenced - it's in the asm
+	return Vector(outX, outY, outZ);
+}
 
 // ----------------------------------------------------------------------
 
-Vector SseMath::rotateScale_l2p(const Transform &transform, const Vector &vector, float scale)
+static inline float hsum3_ps(__m128 v)
 {
-#if 0
-	// @todo do the real thing.
-	return transform.rotate_l2p(vector) * scale;
-#else
+	// Sum x+y+z (ignore w)
+	// v = [x y z w]
+	__m128 shuf = _mm_movehdup_ps(v);        // [y y w w]  (SSE3)
+	__m128 sums = _mm_add_ps(v, shuf);       // [x+y, y+y, z+w, w+w]
+	shuf = _mm_movehl_ps(shuf, sums); // [z+w, w+w, ?, ?]
+	sums = _mm_add_ss(sums, shuf);    // low = (x+y) + (z+w)
+	return _mm_cvtss_f32(sums);              // since w==0, low == x+y+z
+}
 
-	// NOTE: technically, my xmm register data contents comments are listing items in reverse order from how INTEL docs list them, left most val is really least significant value.
+Vector SseMath::rotateScale_l2p(const Transform& transform,
+	const Vector& vector,
+	float scale)
+{
+	// Matches your movaps assumptions: 3 rows of 4 floats at +0/+16/+32, aligned.
+	const __m128 rowA = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 0);
+	const __m128 rowB = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 4);
+	const __m128 rowC = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 8);
 
-	__asm {
-		//-- Keep track of ebx.  Client is crashing if I trash this.
-		push    ebx
+	// v = [x y z 0]
+	const __m128 v = _mm_set_ps(0.0f, vector.z, vector.y, vector.x);
 
-		//-- Load up matrix.
-		mov     ebx, transform
+	// Elementwise multiply per row (same as mulps xmm3,xmm0 etc.)
+	__m128 ax = _mm_mul_ps(v, rowA);
+	__m128 by = _mm_mul_ps(v, rowB);
+	__m128 cz = _mm_mul_ps(v, rowC);
 
-		movaps  xmm0, [ebx + 0]  // xmm0 = a1 a2 a3 a4
-		movaps  xmm1, [ebx + 16] // xmm1 = b1 b2 b3 b4
-		movaps  xmm2, [ebx + 32] // xmm2 = c1 c2 c3 c4
-	}
+	// Scale (your asm scales lanes before summing)
+	const __m128 s = _mm_set1_ps(scale);
+	ax = _mm_mul_ps(ax, s);
+	by = _mm_mul_ps(by, s);
+	cz = _mm_mul_ps(cz, s);
 
-	//-- Prepare source vector.
-	sseVariable[0][0] = vector.x;
-	sseVariable[0][1] = vector.y;
-	sseVariable[0][2] = vector.z;
-	sseVariable[0][3] = 0.0f;
+	// Sum x+y+z lanes
+	const float outX = hsum3_ps(ax);
+	const float outY = hsum3_ps(by);
+	const float outZ = hsum3_ps(cz);
 
-	__asm {
-		//-- Load up the source vector.
-		mov     ebx, offset sseVariable
-
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
-
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
-	}
-
-	//-- Prepare the scale vector.
-	__asm {
-		movss   xmm6, scale                 // xmm6 = scale  ?      ?      ?
-		shufps  xmm6, xmm6, 0x00            // xmm6 = scale  scale  
-		movlhps xmm6, xmm6                  // xmm6 = scale  scale  scale  scale
-
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  0
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  0
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  0
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale 0
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale 0
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale 0
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-
-		//-- Restore EBX
-		pop     ebx
-	}
-
-	// @todo consider twizzling/detwizzling to be able to perform add in sse.
-	return Vector(
-		sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2],
-		sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2],
-		sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2]);
-
-#endif
-} //lint !e715 // scale/transform not referenced - it's in the asm
+	return Vector(outX, outY, outZ);
+}
 
 // ----------------------------------------------------------------------
 
-void SseMath::skinPositionNormal_l2p(const Transform &transform, const Vector &sourcePosition, const Vector &sourceNormal, float scale, Vector &destPosition, Vector &destNormal)
+static inline float hsum3_ps_w0(__m128 v)
 {
-	// NOTE: technically, my xmm register data contents comments are listing items in reverse order from how INTEL docs list them, left most val is really least significant value.
+	// Sum x+y+z assuming w is 0 (or ignored)
+	// Implemented via hsum4 but with w masked to 0 for safety.
+	const __m128 maskXYZ = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
+	v = _mm_and_ps(v, maskXYZ);
+	return hsum4_ps(v);
+}
 
-	__asm {
-		//-- Keep track of ebx.  Client is crashing if I trash this.
-		push    ebx
+void SseMath::skinPositionNormal_l2p(const Transform& transform,
+	const Vector& sourcePosition,
+	const Vector& sourceNormal,
+	float scale,
+	Vector& destPosition,
+	Vector& destNormal)
+{
+	// Load transform rows (aligned like movaps; switch to loadu if not guaranteed aligned)
+	const __m128 rowA = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 0);
+	const __m128 rowB = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 4);
+	const __m128 rowC = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 8);
 
-		//-- Load up matrix.
-		mov     ebx, transform
+	const __m128 s = _mm_set1_ps(scale);
 
-		movaps  xmm0, [ebx + 0]  // xmm0 = a1 a2 a3 a4
-		movaps  xmm1, [ebx + 16] // xmm1 = b1 b2 b3 b4
-		movaps  xmm2, [ebx + 32] // xmm2 = c1 c2 c3 c4
-	}
+	// ---- Position path: v = [x y z 1], sum 4 lanes (translation included, and scaled like your asm)
+	const __m128 vp = _mm_set_ps(1.0f, sourcePosition.z, sourcePosition.y, sourcePosition.x);
 
-	//-- Prepare source position.
-	sseVariable[0][0] = sourcePosition.x;
-	sseVariable[0][1] = sourcePosition.y;
-	sseVariable[0][2] = sourcePosition.z;
-	sseVariable[0][3] = 1.0f;
+	const __m128 px = _mm_mul_ps(_mm_mul_ps(vp, rowA), s);
+	const __m128 py = _mm_mul_ps(_mm_mul_ps(vp, rowB), s);
+	const __m128 pz = _mm_mul_ps(_mm_mul_ps(vp, rowC), s);
 
-	__asm {
-		//-- Load up the source vector.
-		mov     ebx, offset sseVariable
+	destPosition.x = hsum4_ps(px);
+	destPosition.y = hsum4_ps(py);
+	destPosition.z = hsum4_ps(pz);
 
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
+	// ---- Normal path: your original code sets w=1, but only sums xyz.
+	// Preserve that by keeping w=1 in the multiply, then ignore w in the sum.
+	const __m128 vn = _mm_set_ps(1.0f, sourceNormal.z, sourceNormal.y, sourceNormal.x);
 
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
+	const __m128 nx = _mm_mul_ps(_mm_mul_ps(vn, rowA), s);
+	const __m128 ny = _mm_mul_ps(_mm_mul_ps(vn, rowB), s);
+	const __m128 nz = _mm_mul_ps(_mm_mul_ps(vn, rowC), s);
 
-		//-- Prepare the scale vector.
-		movss   xmm6, scale                 // xmm6 = scale  ?      ?      ?
-		shufps  xmm6, xmm6, 0x00            // xmm6 = scale  scale  
-		movlhps xmm6, xmm6                  // xmm6 = scale  scale  scale  scale
-
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  a4
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  b4
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  c4
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale a4*scale
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale b4*scale
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale c4*scale
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-	}
-
-	destPosition.x = sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2] + sseVariable[2][3];
-	destPosition.y = sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2] + sseVariable[3][3];
-	destPosition.z = sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2] + sseVariable[4][3];
-
-	//-- Prepare source normal.
-	sseVariable[0][0] = sourceNormal.x;
-	sseVariable[0][1] = sourceNormal.y;
-	sseVariable[0][2] = sourceNormal.z;
-	sseVariable[0][3] = 1.0f;
-
-	__asm {
-		//-- Load up the source vector.
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
-
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
-
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  a4
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  b4
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  c4
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale a4*scale
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale b4*scale
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale c4*scale
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-
-		//-- Restore EBX
-		pop     ebx
-	}
-
-	destNormal.x = sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2];
-	destNormal.y = sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2];
-	destNormal.z = sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2];
-} //lint !e715 // scale/transform not referenced - it's in the asm
+	destNormal.x = hsum3_ps_w0(nx);
+	destNormal.y = hsum3_ps_w0(ny);
+	destNormal.z = hsum3_ps_w0(nz);
+}
 
 // ----------------------------------------------------------------------
 
-void SseMath::skinPositionNormalAdd_l2p(const Transform &transform, const Vector &sourcePosition, const Vector &sourceNormal, float scale, Vector &destPosition, Vector &destNormal)
+static inline float hsum3_ps_ignore_w(__m128 v)
 {
-	// NOTE: technically, my xmm register data contents comments are listing items in reverse order from how INTEL docs list them, left most val is really least significant value.
+	// Sum x+y+z, ignore w by masking it to 0 then summing 4 lanes.
+	const __m128 maskXYZ = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
+	v = _mm_and_ps(v, maskXYZ);
+	return hsum4_ps(v);
+}
 
-	__asm {
-		//-- Keep track of ebx.  Client is crashing if I trash this.
-		push    ebx
+void SseMath::skinPositionNormalAdd_l2p(const Transform& transform,
+	const Vector& sourcePosition,
+	const Vector& sourceNormal,
+	float scale,
+	Vector& destPosition,
+	Vector& destNormal)
+{
+	// Load transform rows (aligned like movaps; use loadu if Transform isn't 16B aligned)
+	const __m128 rowA = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 0);
+	const __m128 rowB = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 4);
+	const __m128 rowC = _mm_load_ps(reinterpret_cast<const float*>(&transform) + 8);
 
-		//-- Load up matrix.
-		mov     ebx, transform
+	const __m128 s = _mm_set1_ps(scale);
 
-		movaps  xmm0, [ebx + 0]  // xmm0 = a1 a2 a3 a4
-		movaps  xmm1, [ebx + 16] // xmm1 = b1 b2 b3 b4
-		movaps  xmm2, [ebx + 32] // xmm2 = c1 c2 c3 c4
-	}
+	// ---- Position: v = [x y z 1], sum 4 lanes (translation included; translation is scaled like your asm)
+	const __m128 vp = _mm_set_ps(1.0f, sourcePosition.z, sourcePosition.y, sourcePosition.x);
 
-	//-- Prepare source position.
-	sseVariable[0][0] = sourcePosition.x;
-	sseVariable[0][1] = sourcePosition.y;
-	sseVariable[0][2] = sourcePosition.z;
-	sseVariable[0][3] = 1.0f;
+	const __m128 px = _mm_mul_ps(_mm_mul_ps(vp, rowA), s);
+	const __m128 py = _mm_mul_ps(_mm_mul_ps(vp, rowB), s);
+	const __m128 pz = _mm_mul_ps(_mm_mul_ps(vp, rowC), s);
 
-	__asm {
-		//-- Load up the source vector.
-		mov     ebx, offset sseVariable
+	destPosition.x += hsum4_ps(px);
+	destPosition.y += hsum4_ps(py);
+	destPosition.z += hsum4_ps(pz);
 
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
+	// ---- Normal: your asm sets w=1 but only sums xyz. Preserve that.
+	const __m128 vn = _mm_set_ps(1.0f, sourceNormal.z, sourceNormal.y, sourceNormal.x);
 
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
+	const __m128 nx = _mm_mul_ps(_mm_mul_ps(vn, rowA), s);
+	const __m128 ny = _mm_mul_ps(_mm_mul_ps(vn, rowB), s);
+	const __m128 nz = _mm_mul_ps(_mm_mul_ps(vn, rowC), s);
 
-		//-- Prepare the scale vector.
-		movss   xmm6, scale                 // xmm6 = scale  ?      ?      ?
-		shufps  xmm6, xmm6, 0x00            // xmm6 = scale  scale  
-		movlhps xmm6, xmm6                  // xmm6 = scale  scale  scale  scale
+	destNormal.x += hsum3_ps_ignore_w(nx);
+	destNormal.y += hsum3_ps_ignore_w(ny);
+	destNormal.z += hsum3_ps_ignore_w(nz);
+}
 
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  a4
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  b4
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  c4
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale a4*scale
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale b4*scale
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale c4*scale
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-	}
-
-	destPosition.x += sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2] + sseVariable[2][3];
-	destPosition.y += sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2] + sseVariable[3][3];
-	destPosition.z += sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2] + sseVariable[4][3];
-
-	//-- Prepare source normal.
-	sseVariable[0][0] = sourceNormal.x;
-	sseVariable[0][1] = sourceNormal.y;
-	sseVariable[0][2] = sourceNormal.z;
-	sseVariable[0][3] = 1.0f;
-
-	__asm {
-		//-- Load up the source vector.
-		movaps  xmm3, [ebx]                 // xmm3 = sx sy sz 1
-
-		//-- Copy source to workspaces.
-		movaps  xmm4, xmm3                  // xmm4 = sx sy sz 1
-		movaps  xmm5, xmm3                  // xmm5 = sx sy sz 1
-
-		//-- Do the transform multiplies.
-		mulps   xmm3, xmm0                  // xmm3 = a1*sx  a2*sy  a3*sz  a4
-		mulps   xmm4, xmm1                  // xmm4 = b1*sx  b2*sy  b3*sz  b4
-		mulps   xmm5, xmm2                  // xmm5 = c1*sx  c2*sy  c3*sz  c4
-
-		//-- Do the scale multiplies.
-		mulps   xmm3, xmm6                  // xmm3 = a1*sx*scale a2*sy*scale a3*sz*scale a4*scale
-		mulps   xmm4, xmm6                  // xmm4 = b1*sx*scale b2*sy*scale b3*sz*scale b4*scale
-		mulps   xmm5, xmm6                  // xmm5 = c1*sx*scale c2*sy*scale c3*sz*scale c4*scale
-
-		//-- Save out data.
-		movaps  [ebx + 32], xmm3
-		movaps  [ebx + 48], xmm4
-		movaps  [ebx + 64], xmm5
-
-		//-- Restore EBX
-		pop     ebx
-	}
-
-	destNormal.x += sseVariable[2][0] + sseVariable[2][1] + sseVariable[2][2];
-	destNormal.y += sseVariable[3][0] + sseVariable[3][1] + sseVariable[3][2];
-	destNormal.z += sseVariable[4][0] + sseVariable[4][1] + sseVariable[4][2];
-} //lint !e715 // scale/transform not referenced - it's in the asm
 
 // ======================================================================

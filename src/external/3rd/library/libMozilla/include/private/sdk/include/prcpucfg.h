@@ -144,6 +144,39 @@
 #define PR_ALIGN_OF_DOUBLE  8
 #define PR_ALIGN_OF_POINTER 4
 
+#elif defined(_M_X64) || defined(_M_AMD64) || defined(_AMD64_)
+
+/* x64 config */
+#define IS_LITTLE_ENDIAN 1
+#define IS_BIG_ENDIAN    0
+
+#define PR_BYTES_PER_BYTE   1
+#define PR_BITS_PER_BYTE    8
+
+#define PR_BYTES_PER_SHORT  2
+#define PR_BITS_PER_SHORT   16
+
+#define PR_BYTES_PER_INT    4
+#define PR_BITS_PER_INT     32
+
+#define PR_BYTES_PER_LONG   4   // Windows LLP64: long is 32-bit on x64
+#define PR_BITS_PER_LONG    32
+
+#define PR_BYTES_PER_LONG_LONG 8
+#define PR_BITS_PER_LONG_LONG  64
+
+#define PR_BYTES_PER_FLOAT  4
+#define PR_BITS_PER_FLOAT   32
+
+#define PR_BYTES_PER_DOUBLE 8
+#define PR_BITS_PER_DOUBLE  64
+
+#define PR_BYTES_PER_WORD   8   // pointer size / native word
+#define PR_BITS_PER_WORD    64
+
+#define PR_BYTES_PER_DWORD  8
+#define PR_BITS_PER_DWORD   64
+
 #else /* defined(_M_IX86) || defined(_X86_) */
 
 #error unknown processor architecture

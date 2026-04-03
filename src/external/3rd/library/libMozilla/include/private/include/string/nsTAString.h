@@ -123,8 +123,8 @@ class nsTAString_CharT
 
       typedef nsTStringComparator_CharT              comparator_type;
 
-      typedef PRUint32                               size_type;
-      typedef PRUint32                               index_type;
+      typedef PRInt64                               size_type;
+      typedef PRInt64                               index_type;
 
 #ifdef MOZ_V1_STRING_ABI
     public:

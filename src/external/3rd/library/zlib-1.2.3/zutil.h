@@ -170,8 +170,25 @@ extern const char * const z_errmsg[10]; /* indexed by 2-zlib_error */
 #endif
 
 #ifndef F_OPEN
+#ifdef _MSC_VER
+#  include <stdio.h>
+
+static __inline FILE* z_fopen(const char* name, const char* mode)
+{
+    FILE* fp = NULL;
+    if (fopen_s(&fp, name, mode) != 0)
+        return NULL;
+    return fp;
+}
+
+#  define F_OPEN(name, mode) z_fopen((name), (mode))
+
+#else // _MSC_VER
+
 #  define F_OPEN(name, mode) fopen((name), (mode))
-#endif
+
+#endif // _MSC_VER
+#endif // F_OPEN
 
          /* functions */
 

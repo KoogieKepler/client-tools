@@ -166,7 +166,7 @@ private:
 	};
 #endif
 
-	unsigned int	size;						// size of hash table
+	size_t			size;						// size of hash table
 	Handle*			hash;						// hash pointers
 	Entry*			table;						// allocation table
 	Handle			first;						// handle of first free entry
@@ -179,7 +179,7 @@ private:
 	Handle			sHash[MIN_SIZE];
 	Entry			sTable[MIN_SIZE];
 
-	DPVS_FORCE_INLINE unsigned int	getHashVal		(const S& s, const unsigned int hashArraySize) const;
+	DPVS_FORCE_INLINE size_t	getHashVal		(const S& s, const size_t hashArraySize) const;
 	void			rehash		    (size_t newSize);
 	void			cleanup			(void);
 };
@@ -188,7 +188,7 @@ private:
 // Implementation
 //------------------------------------------------------------------------
 
-template <class S> DPVS_FORCE_INLINE unsigned int Set<S>::getHashVal	(const S& s, const unsigned int hashArraySize) const
+template <class S> DPVS_FORCE_INLINE size_t Set<S>::getHashVal	(const S& s, const size_t hashArraySize) const
 {
 	return HashKey<S>::getHashValue (s) & (hashArraySize-1);
 }
@@ -269,7 +269,7 @@ template <class S> inline void Set<S>::rehash	(size_t newSize)
 	for (i = 0; i < size; i++)						// step through each old hash set
 	for (Handle h = hash[i]; h != NIL; h = table[h].next)
 	{
-		unsigned int hVal		= getHashVal(table[h].s, newSize);
+		size_t hVal		= getHashVal(table[h].s, newSize);
 		newTable[cnt].s		= table[h].s;
 		newTable[cnt].next	= newHash[hVal];
 		newHash[hVal]		= (int)cnt;
@@ -295,7 +295,7 @@ template <class S> inline void Set<S>::rehash	(size_t newSize)
 template <class S> inline void Set<S>::remove (const S& s)
 {
 	Handle			prev = NIL;
-	unsigned int	hval = getHashVal(s,size);
+	size_t			hval = getHashVal(s,size);
 	Handle			h	 = hash[hval];
 
 	while (h != NIL)
@@ -471,7 +471,7 @@ template <class S> inline void Set<S>::insert (const S& s)
 		rehash((size_t)(size*2));						
 
 	Handle	h;
-	unsigned int	hval    = getHashVal(s,size);
+	size_t	hval    = getHashVal(s,size);
 
 	DPVS_ASSERT (hash);
 	for (h = hash[hval]; h!=NIL; h = table[h].next)

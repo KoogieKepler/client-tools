@@ -385,7 +385,7 @@ void UIDropdownbox::CreatePopup( void )
 
 	if( mTemplate && mDataSource )
 	{
-		DataSize = DropBy = mTemplate->GetHeight() * mDataSource->GetChildCount();
+		DataSize = DropBy = mTemplate->GetHeight() * static_cast<long>(mDataSource->GetChildCount());
 
 		if( DropBy > MaxDropBy )
 			DropBy = MaxDropBy;
@@ -536,7 +536,7 @@ bool UIDropdownbox::SetProperty( const UILowerString & Name, const UIString &Val
 
 	if( pSeparator )
 	{
-		int len = pSeparator - NamePtr;
+		ptrdiff_t len = pSeparator - NamePtr;
 
 		if( !_strnicmp( NamePtr, PropertyName::SelectedItem.c_str (), len ) )
 		{
@@ -598,7 +598,7 @@ bool UIDropdownbox::GetProperty( const UILowerString & Name, UIString &Value ) c
 
 	if( pSeparator )
 	{
-		int len = pSeparator - NamePtr;
+		ptrdiff_t len = pSeparator - NamePtr;
 
 		if( !_strnicmp( NamePtr, PropertyName::SelectedItem.c_str (), len ) )
 		{

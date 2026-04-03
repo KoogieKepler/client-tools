@@ -55,12 +55,12 @@ private:
 
 #ifdef _DEBUG
 	typedef std::unordered_set<void * /*data*/, HashPointer<void *> > MemorySet;
-	int m_bytesAllocated;
+	size_t m_bytesAllocated;
 	MemorySet * m_allAllocations;
 #endif
 
 	// convert to hash multi-map.
-	typedef std::unordered_multimap<int /*elementSize*/, void * /*data*/> MemoryMap;
+	typedef std::unordered_multimap<size_t /*elementSize*/, void * /*data*/> MemoryMap;
 	MemoryMap * m_memoryMap;
 
 	// Memory pool.

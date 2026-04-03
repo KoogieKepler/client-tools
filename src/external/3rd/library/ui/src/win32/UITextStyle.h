@@ -70,7 +70,7 @@ public:
 	virtual bool           RemoveChild( UIBaseObject * );
 	virtual UIBaseObject  *GetChild( const char * ) const;
 	virtual void           GetChildren( UIObjectList & ) const;
-	virtual unsigned long  GetChildCount( void ) const;
+	virtual size_t			GetChildCount(void) const;
 
 	//-- wide string methods
 
@@ -174,7 +174,7 @@ public:
 
 	long RenderPrewrappedLine(RenderLineData const & rld, UIRectangleStyle const * const textMaskStyle = NULL) const;
 
-	int                  FindCharacterFromLocation ( Alignment align, const UIStringConstIteratorVector & LinePointers,
+	size_t               FindCharacterFromLocation ( Alignment align, const UIStringConstIteratorVector & LinePointers,
 	                                                    const LongVector & LineWidths, const UIPoint & loc, const UISize & size, long maxLines, const UIPoint & pt) const;
 
 	const UIPoint        FindLocationFromCharacter ( Alignment align, const UIStringConstIteratorVector & LinePointers,

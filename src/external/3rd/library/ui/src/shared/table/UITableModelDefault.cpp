@@ -189,12 +189,12 @@ void UITableModelDefault::Notify( UINotificationServer *NotifyingObject, UIBaseO
 
 //----------------------------------------------------------------------
 
-UIDataSource * UITableModelDefault::GetColumnDataSource (int col)
+UIDataSource * UITableModelDefault::GetColumnDataSource (size_t col)
 {
-	if (!mDataContainer || col < 0 || col >= static_cast<int>(mDataContainer->GetChildCount ()))
+	if (!mDataContainer || col < 0 || col >= mDataContainer->GetChildCount())
 		return 0;
 
-	UIBaseObject * const object = mDataContainer->GetChildByPositionLinear (col);
+	UIBaseObject * const object = mDataContainer->GetChildByPositionLinear(col);
 	if (!object)
 		return 0;
 
@@ -206,7 +206,7 @@ UIDataSource * UITableModelDefault::GetColumnDataSource (int col)
 
 //----------------------------------------------------------------------
 
-const UIDataSource * UITableModelDefault::GetColumnDataSource (int col) const
+const UIDataSource* UITableModelDefault::GetColumnDataSource(size_t col) const
 {
 	return const_cast<UITableModelDefault *>(this)->GetColumnDataSource (col);
 }
@@ -461,13 +461,13 @@ bool UITableModelDefault::GetLocalizedColumnTooltip (int col, UIString & str) co
 
 //----------------------------------------------------------------------
 
-int UITableModelDefault::FindRowCount () const
+size_t UITableModelDefault::FindRowCount () const
 {
-	int max = 0;
+	size_t max = 0;
 	for(int i = 0; i < FindColumnCount(); ++i)
 	{
 		const UIDataSource * const ds = GetColumnDataSource (i);
-		int colCount = ds ? ds->GetChildCount () : 0;
+		size_t colCount = ds ? ds->GetChildCount () : 0;
 		if(colCount > max)
 			max = colCount;
 	}
@@ -478,7 +478,7 @@ int UITableModelDefault::FindRowCount () const
 
 //----------------------------------------------------------------------
 
-UITableTypes::CellType UITableModelDefault::FindColumnCellType (int col) const
+UITableTypes::CellType UITableModelDefault::FindColumnCellType (size_t col) const
 {
 	const UIDataSource * const ds = GetColumnDataSource (col);
 	if (ds)
@@ -499,7 +499,7 @@ UITableTypes::CellType UITableModelDefault::FindColumnCellType (int col) const
 
 //----------------------------------------------------------------------
 
-int UITableModelDefault::FindColumnCellFlags (int col) const
+int UITableModelDefault::FindColumnCellFlags (size_t col) const
 {
 	int result = 0;
 	const UIDataSource * const ds = GetColumnDataSource (col);
@@ -517,7 +517,7 @@ int UITableModelDefault::FindColumnCellFlags (int col) const
 
 //----------------------------------------------------------------------
 
-int UITableModelDefault::FindColumnCount () const
+size_t UITableModelDefault::FindColumnCount () const
 {
 	return mDataContainer ? mDataContainer->GetChildCount () : 0;
 }

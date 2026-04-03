@@ -250,7 +250,7 @@ unsigned long BufferedTransformation::TotalBytesRetrievable() const
 		return MaxRetrievable();
 }
 
-unsigned int BufferedTransformation::NumberOfMessages() const
+size_t BufferedTransformation::NumberOfMessages() const
 {
 	if (AttachedTransformation())
 		return AttachedTransformation()->NumberOfMessages();

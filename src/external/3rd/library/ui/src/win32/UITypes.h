@@ -10,8 +10,8 @@
 
 //-----------------------------------------------------------------
 
-typedef long                    UIScalar;
-typedef unsigned long           UITime;
+typedef long			UIScalar;
+typedef unsigned long	UITime;
 
 
 //======================================================================================

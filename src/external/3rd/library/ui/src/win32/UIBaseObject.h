@@ -92,7 +92,7 @@ public:
 	const UINarrowString &      GetName               () const;
 
 	        bool                IsName                (const char * const str ) const;
-	        bool                IsName                (const char * const str, unsigned long ) const;
+	        bool                IsName                (const char * const str, size_t) const;
 
 	virtual void                GetPropertyGroups     (UIPropertyGroupVector &, UIPropertyCategories::Category = UIPropertyCategories::C_ALL_CATEGORIES) const;
 
@@ -153,7 +153,7 @@ public:
 	virtual void                SelectChild           (UIBaseObject * );
 	virtual UIBaseObject       *GetChild              (const char * ObjectName ) const;
 	virtual void                GetChildren           (UIObjectList & ) const;
-	virtual unsigned long       GetChildCount         () const;
+	virtual size_t				GetChildCount         () const;
 	virtual void                RemoveFromParent();
 
 

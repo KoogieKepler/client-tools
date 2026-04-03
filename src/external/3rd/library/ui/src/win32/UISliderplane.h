@@ -66,7 +66,7 @@ public:
 	virtual void                    SelectChild( UIBaseObject * );
 	virtual UIBaseObject           *GetChild( const char * ObjectName ) const;
 	virtual void                    GetChildren( UIObjectList & ) const;
-	virtual unsigned long           GetChildCount( void ) const;
+	virtual size_t           GetChildCount( void ) const;
 
 	virtual void                    Link( void );
 

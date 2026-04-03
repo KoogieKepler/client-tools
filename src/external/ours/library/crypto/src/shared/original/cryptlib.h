@@ -394,7 +394,7 @@ public:
 		//!
 		virtual unsigned long TotalBytesRetrievable() const;
 		//! number of times MessageEnd() has been received minus messages retrieved or skipped
-		virtual unsigned int NumberOfMessages() const;
+		virtual size_t NumberOfMessages() const;
 		//! returns true if NumberOfMessages() > 0
 		virtual bool AnyMessages() const;
 		//! start retrieving the next message

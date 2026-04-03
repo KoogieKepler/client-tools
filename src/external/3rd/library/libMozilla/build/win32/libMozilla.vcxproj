@@ -304,7 +304,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
       <AdditionalIncludeDirectories>..\..\include\private;..\..\include\public;..\..\include\private\include;..\..\include\private\sdk\include;..\..\include\private\include\commandhandler;..\..\include\private\include\content;..\..\include\private\include\docshell;..\..\include\private\include\dom;..\..\include\private\include\embed_base;..\..\include\private\include\gfx;..\..\include\private\include\layout;..\..\include\private\include\locale;..\..\include\private\include\necko;..\..\include\private\include\nkcache;..\..\include\private\include\pref;..\..\include\private\include\profdirserviceprovider;..\..\include\private\include\string;..\..\include\private\include\uriloader;..\..\include\private\include\view;..\..\include\private\include\widget;..\..\include\private\include\xpcom;..\..\include\private\include\xulapp;..\..\include\private\include\xuldoc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_MBCS;DEBUG_LEVEL=0;_CRT_SECURE_NO_DEPRECATE=1;_LIB;ENABLE_MOZILLA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_MBCS;DEBUG_LEVEL=0;_CRT_SECURE_NO_DEPRECATE=1;_LIB;ENABLE_MOZILLA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <FunctionLevelLinking>true</FunctionLevelLinking>

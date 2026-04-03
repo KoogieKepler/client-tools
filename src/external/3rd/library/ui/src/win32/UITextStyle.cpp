@@ -388,9 +388,9 @@ void UITextStyle::GetChildren( UIObjectList &Out ) const
 
 // ==============================================================
 
-unsigned long UITextStyle::GetChildCount( void ) const
+size_t UITextStyle::GetChildCount( void ) const
 {
-	unsigned long nChildren = 0;
+	size_t nChildren = 0;
 	
 	for( int i = 0; i < GLYPH_ARRAY_SIZE; ++i )
 	{
@@ -1058,16 +1058,16 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 	rect.left   = loc.x;
 	rect.top    = loc.y;
 	rect.right  = ClippingRect.right;
-	rect.bottom = loc.y + mLeading * (LinePointers.size() - 1);
+	rect.bottom = static_cast<long>(loc.y + mLeading * (LinePointers.size() - 1));
 	
 	if( !UIUtils::ClipRect( rect, ClippingRect ) )
 		return;
 	
 	// LastLineIndex - 1 can be negative, so these are signed
-	long FirstLineIndex = (rect.top - loc.y) / mLeading;
-	long LastLineIndex  = (rect.bottom - loc.y) / mLeading + 2;
+	size_t FirstLineIndex = (rect.top - loc.y) / mLeading;
+	size_t LastLineIndex  = (rect.bottom - loc.y) / mLeading + 2;
 	
-	if( LastLineIndex > static_cast<long> (LinePointers.size()) )
+	if( LastLineIndex > LinePointers.size() )
 		LastLineIndex = LinePointers.size();
 			
 	int linesDrawn = 0;
@@ -1078,7 +1078,7 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 	rld.truncateElipsis = false;
 	rld.selection       = true;
 
-	for( long i = 0; i < (LastLineIndex - 1) && (maxLines <= 0 || linesDrawn < maxLines); ++i )
+	for(size_t i = 0; i < (LastLineIndex - 1) && (maxLines <= 0 || linesDrawn < maxLines); ++i )
 	{	
 		if (ch >= point)
 			break;
@@ -1089,7 +1089,7 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 		UIString::const_iterator CurrentChar = LinePointers[i];
 		UIString::const_iterator NextLine    = LinePointers[i+1];
 		
-		const int numChars = std::distance (CurrentChar, NextLine);
+		const int numChars = static_cast<int>(std::distance (CurrentChar, NextLine));
 		int rangeCh = ch + numChars;
 		
 		if (rld.loc.y + mLeading >= rect.top)	
@@ -1123,7 +1123,7 @@ const UIPoint        UITextStyle::FindLocationFromCharacter ( Alignment align, c
 	                                                    const std::vector<long> & LineWidths, const UIPoint & loc, const UISize & size, int indexToFind) const
 {	
 	long FirstLineIndex = 0;
-	long LastLineIndex  = LinePointers.size () + 1;
+	size_t LastLineIndex  = LinePointers.size () + 1;
 	
 	int ch_index = 0;
 
@@ -1172,7 +1172,7 @@ const UIPoint        UITextStyle::FindLocationFromCharacter ( Alignment align, c
 
 //----------------------------------------------------------------------
 
-int UITextStyle::FindCharacterFromLocation ( Alignment align, const UIStringConstIteratorVector & LinePointers,
+size_t UITextStyle::FindCharacterFromLocation ( Alignment align, const UIStringConstIteratorVector & LinePointers,
 	                                                    const std::vector<long> & LineWidths, const UIPoint & loc, const UISize & size, long maxLines, const UIPoint & pt) const
 {
 	if (LinePointers.empty ())
@@ -1207,7 +1207,6 @@ int UITextStyle::FindCharacterFromLocation ( Alignment align, const UIStringCons
 		
 		rld.loc.y += mLeading;
 	}
-
 
 	return std::distance (LinePointers.front (), LinePointers.back ());
 }

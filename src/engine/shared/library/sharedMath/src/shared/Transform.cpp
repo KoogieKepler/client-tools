@@ -14,6 +14,8 @@
 //
 // ======================================================================
 
+#include <immintrin.h>
+
 #include "sharedMath/FirstSharedMath.h"
 #include "sharedMath/Transform.h"
 
@@ -271,122 +273,34 @@ static void xf_matrix_3x4(float *out, const float *left, const float *right)
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#if TRY_FOR_SSE
-__declspec(naked) void sse_xf_matrix_3x4(float *out, const float *left, const float *right)
+inline void sse_xf_matrix_3x4(float* out, const float* left, const float* right)
 {
-	UNREF(left);
-	UNREF(right);
-	UNREF(out);
-	__asm {
-		push eax
-		push ebx
-		add  esp, -48
+	// right rows (each 4 floats)
+	const __m128 r0 = _mm_loadu_ps(right + 0);
+	const __m128 r1 = _mm_loadu_ps(right + 4);
+	const __m128 r2 = _mm_loadu_ps(right + 8);
 
-		// [esp + 60] == out
-		// [esp + 64] == left
-		// [esp + 68] == right
-		mov  eax, [esp + 64] // left
-		mov  ebx, [esp + 68] // right
+	auto row = [&](int i) -> __m128
+	{
+		const float* L = left + i * 4;
 
-		movups	xmm0, [ebx +  0]	// right: row0
-		movups	xmm1, [ebx + 16]	// right: row1
-		movups	xmm2, [ebx + 32]	// right: row2
+		const __m128 a0 = _mm_set1_ps(L[0]);
+		const __m128 a1 = _mm_set1_ps(L[1]);
+		const __m128 a2 = _mm_set1_ps(L[2]);
+		const __m128 t = _mm_set1_ps(L[3]);
 
-		// 16-byte align data pointer
-		lea	ebx, [esp+15]
-		and	ebx, -16
+		__m128 v = _mm_mul_ps(r0, a0);
+		v = _mm_add_ps(v, _mm_mul_ps(r1, a1));
+		v = _mm_add_ps(v, _mm_mul_ps(r2, a2));
+		v = _mm_add_ps(v, t);
+		return v;
+	};
 
-		///////////////////////////////////////////////////
-		movaps	xmm3, xmm0			// right: row0
-		movss		xmm4, [eax + 0]   // left[0][0]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		movaps	xmm5, xmm1			// right: row1
-		movss		xmm6, [eax + 4]	// left[0][1]
-		shufps	xmm6, xmm6, 0
-		mulps		xmm5, xmm6
-
-		addps		xmm5, xmm3
-
-		movaps	xmm3, xmm2			// right: row2
-		movss		xmm4, [eax + 8]   // left[0][2]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		addps		xmm5, xmm3
-
-		movss		xmm7, [eax + 12] // left[0][3]
-		shufps   xmm7, xmm7,  0x15 //0001 0101
-		addps		xmm5, xmm7
-
-		movaps	[ebx], xmm5
-		///////////////////////////////////////////////////
-		movaps	xmm3, xmm0			// right: row0
-		movss		xmm4, [eax + 16]  // left[1][0]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		movaps	xmm5, xmm1			// right: row1
-		movss		xmm6, [eax + 20]	// left[1][1]
-		shufps	xmm6, xmm6, 0
-		mulps		xmm5, xmm6
-
-		addps		xmm5, xmm3
-
-		movaps	xmm3, xmm2			// right: row2
-		movss		xmm4, [eax + 24]   // left[1][2]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		addps		xmm5, xmm3
-
-		movss		xmm7, [eax + 28] // left[1][3]
-		shufps   xmm7, xmm7,  0x15 //0001 0101
-		addps		xmm5, xmm7
-
-		movaps	[ebx+16], xmm5
-		///////////////////////////////////////////////////
-		movaps	xmm3, xmm0			// right: row0
-		movss		xmm4, [eax + 32]  // left[2][0]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		movaps	xmm5, xmm1			// right: row1
-		movss		xmm6, [eax + 36]	// left[2][1]
-		shufps	xmm6, xmm6, 0
-		mulps		xmm5, xmm6
-
-		addps		xmm5, xmm3
-
-		movaps	xmm3, xmm2			// right: row2
-		movss		xmm4, [eax + 40]   // left[2][2]
-		shufps	xmm4, xmm4, 0
-		mulps		xmm3, xmm4
-
-		addps		xmm5, xmm3
-
-		movss		xmm7, [eax + 44] // left[2][3]
-		shufps   xmm7, xmm7,  0x15 //0001 0101
-		addps		xmm5, xmm7
-
-		mov		eax, [esp+60]
-
-		movups	[eax+32], xmm5
-		///////////////////////////////////////////////////
-
-		movaps   xmm1, [ebx+ 0]
-		movaps   xmm2, [ebx+16]
-		movups   [eax+0 ], xmm1
-		movups   [eax+16], xmm2
-
-		mov	ebx, [esp + 48]
-		mov	eax, [esp + 52]
-		add   esp, 56
-		ret
-	}
+	_mm_storeu_ps(out + 0, row(0));
+	_mm_storeu_ps(out + 4, row(1));
+	_mm_storeu_ps(out + 8, row(2));
 }
-#endif
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------------

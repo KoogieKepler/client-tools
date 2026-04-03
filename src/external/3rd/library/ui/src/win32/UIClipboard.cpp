@@ -39,7 +39,6 @@ void UIClipboard::SetText( const UIString &NewText )
 				// @todo: use unicode clipboard
 				 // Copy UTF-16 code units including terminating NUL
 				const size_t charCount = NewText.size();
-				const size_t byteCount = (charCount + 1) * sizeof(char16_t);
 
 				std::memcpy(pMem, NewText.data(), charCount * sizeof(char16_t));
 				// NUL-terminate

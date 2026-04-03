@@ -40,7 +40,7 @@ public:
 	bool                      RemoveChild      (UIBaseObject * );
 	UIBaseObject *            GetChild         (const char * ) const;
 	void                      GetChildren      (UIObjectList & ) const;
-	unsigned long             GetChildCount    () const;
+	virtual size_t			GetChildCount(void) const;
 	
 	bool                      CanChildMove     (UIBaseObject *, ChildMovementDirection );
 	bool                      MoveChild        (UIBaseObject *, ChildMovementDirection );

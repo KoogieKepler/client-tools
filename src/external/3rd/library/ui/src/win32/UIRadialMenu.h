@@ -73,7 +73,7 @@ public:
 
 	//-----------------------------------------------------------------
 
-	long                            GetItemCount         () const;
+	size_t                          GetItemCount         () const;
 	bool                            AddItem              (const Unicode::NarrowString & name, const Unicode::NarrowString & globalLabel, bool enabled = true, float opacity = 1.0f);
 	void                            ClearItems           ();
 	const UINarrowString &          GetSelectedName      () const;

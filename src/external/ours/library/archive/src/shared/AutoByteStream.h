@@ -461,7 +461,7 @@ inline void AutoArray<ValueType>::pack(Archive::ByteStream & target) const
 {
 	using Archive::put;
 
-	unsigned int arraySize = array.size();
+	unsigned int arraySize = static_cast<unsigned int>(array.size());
 	put(target, arraySize);
 
 	typename std::vector<ValueType>::const_iterator i;

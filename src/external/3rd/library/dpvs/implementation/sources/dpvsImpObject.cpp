@@ -79,17 +79,19 @@ public:
 		Matrix4x3			m_matrix;
 		const ImpObject*	m_owner;
 		UINT32				m_timeStamp;
-		UINT32				m_padding[2];			// for alignment
+#if !defined(_WIN64)
+		uint32_t             m_padding[2];
+#endif
 	};
 
-	static DPVS_FORCE_INLINE Entry&		getEntry	(int index)			
+	static DPVS_FORCE_INLINE Entry&		getEntry	(size_t index)			
 	{ 
 		DPVS_ASSERT(index>=0 && index < CACHE_SIZE); 
 		return (reinterpret_cast<Entry*>(Scratchpad::getPtr(Scratchpad::MATRIX_CACHE)))[index];
 	}
 	static DPVS_FORCE_INLINE void		reset		(void)
 	{
-		for (int i = 0; i < CACHE_SIZE; i++)
+		for (size_t i = 0; i < CACHE_SIZE; i++)
 			getEntry(i).m_owner = null;
 	}
 

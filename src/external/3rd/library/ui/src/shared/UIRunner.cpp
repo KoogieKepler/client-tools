@@ -442,7 +442,7 @@ void UIRunner::Notify (UINotificationServer *, UIBaseObject *, UINotification::C
 
 		const bool forward = ((mProgressForward && mRunAdvance >= 0) || (!mProgressForward && mRunAdvance <= 0));
 
-		std::fill (mStates->begin (), mStates->end (), 0);
+		std::fill (mStates->begin (), mStates->end (), '\0');
 
 		typedef ui_stdvector<int>::fwd IntVector;
 		static IntVector iv;

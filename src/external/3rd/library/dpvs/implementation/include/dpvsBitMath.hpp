@@ -45,29 +45,29 @@ class BitVector
 {
 private:
 	UINT32*		m_array;		// data in UINT32 format
-	size_t		m_dwords;		// number of dwords
+	UINT32		m_dwords;		// number of dwords
 public:
-DPVS_FORCE_INLINE				BitVector	(size_t size=0)			: m_array(0),m_dwords(0) 	{  m_dwords = (size+31)/32; m_array = NEW_ARRAY<UINT32>(m_dwords);	}
+DPVS_FORCE_INLINE				BitVector	(UINT32 size=0)			: m_array(0),m_dwords(0) 	{  m_dwords = (size+31)/32; m_array = NEW_ARRAY<UINT32>(m_dwords);	}
 DPVS_FORCE_INLINE				BitVector	(const BitVector& s)	: m_array(0),m_dwords(0)	{  *this = s;	}
 DPVS_FORCE_INLINE				~BitVector	(void)					{ DELETE_ARRAY(m_array);																	}
-DPVS_FORCE_INLINE	void		reset		(size_t size)			{ size = ((size_t)(size+31)/32); if (size > m_dwords) { DELETE_ARRAY(m_array); m_array = NEW_ARRAY<UINT32>(size); } m_dwords = size; }
+DPVS_FORCE_INLINE	void		reset		(UINT32 size)			{ size = ((size+31)/32); if (size > m_dwords) { DELETE_ARRAY(m_array); m_array = NEW_ARRAY<UINT32>(size); } m_dwords = size; }
 					BitVector&	operator=	(const BitVector& s);
 DPVS_FORCE_INLINE	void		clearAll	(void)					{ memset (m_array,0,m_dwords*sizeof(UINT32));										}
 DPVS_FORCE_INLINE	void		setAll		(void)					{ memset (m_array,0xFF,m_dwords*sizeof(UINT32));									}
-DPVS_FORCE_INLINE	bool		test		(size_t  bit) const		{ return (m_array[bit>>5] >> ((UINT32)(bit)&31))&1;}
-DPVS_FORCE_INLINE	void		set			(size_t  bit)			{ size_t offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] |= (UINT32)(1<<((UINT32)(bit)&31));		}
-DPVS_FORCE_INLINE	void		clear		(size_t  bit)			{ size_t offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] &= ~(UINT32)(1<<((UINT32)(bit)&31));		}
-DPVS_FORCE_INLINE	void		eor			(size_t  bit)			{ size_t offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] ^= (UINT32)(1<<((UINT32)(bit)&31));		} // XOR
+DPVS_FORCE_INLINE	bool		test		(UINT32  bit) const		{ return (m_array[bit>>5] >> ((UINT32)(bit)&31))&1;}
+DPVS_FORCE_INLINE	void		set			(UINT32  bit)			{ UINT32 offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] |= (UINT32)(1<<((UINT32)(bit)&31));		}
+DPVS_FORCE_INLINE	void		clear		(UINT32  bit)			{ UINT32 offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] &= ~(UINT32)(1<<((UINT32)(bit)&31));		}
+DPVS_FORCE_INLINE	void		eor			(UINT32  bit)			{ UINT32 offs = bit>>5; DPVS_ASSERT (offs < m_dwords); m_array[offs] ^= (UINT32)(1<<((UINT32)(bit)&31));		} // XOR
 };
 
 // returns true if two memory blocks are equal, false otherwise
-inline bool memEqual (const void* s0, const void* s1, size_t bytes)
+inline bool memEqual (const void* s0, const void* s1, UINT32 bytes)
 {
 	DPVS_ASSERT(s0 && s1);
 	const UINT32* is0 = (const UINT32*)s0;
 	const UINT32* is1 = (const UINT32*)s1;
-	size_t dwords = bytes>>2;												// div by four
-	size_t i;
+	UINT32 dwords = bytes>>2;												// div by four
+	UINT32 i;
 	for (i = 0; i < dwords; i++)										// compare as dwords
 	if (*is0++ != *is1++)
 		return false;
@@ -80,7 +80,7 @@ inline bool memEqual (const void* s0, const void* s1, size_t bytes)
 	return true;														// blocks are equal
 }
 // memset() but checks the parameters in debug build..
-DPVS_FORCE_INLINE void fillByte  (void* dest, unsigned char value, size_t bytes)
+DPVS_FORCE_INLINE void fillByte  (void* dest, unsigned char value, UINT32 bytes)
 {
 	DPVS_ASSERT(dest);
 	if (bytes > 0)
@@ -160,45 +160,26 @@ namespace BitMath
 #endif // DPVS_X86_ASSEMBLY && !defined (DPVS_GAMECUBE_ASSEMBLY)
 
 // returns -1 if value == 0 (i.e. no bits have been sit)
-DPVS_FORCE_INLINE int getHighestSetBit (unsigned int value)
-#if defined (DPVS_X86_ASSEMBLY)
-#pragma warning (disable:4035) // don't whine about no return value (it's returned in eax)
+DPVS_FORCE_INLINE int getHighestSetBit(size_t value)
 {
-#if defined (DPVS_X86_RETURN_EAX)
-	__asm
-	{
-		mov eax,-1				// if (a==0), bsr doesn't set eax so we store -1 here now
-		bsr eax,[value]
-	}
+	if (value == 0)
+		return -1;
+
+#if defined(_M_X64) || defined(_M_ARM64) || defined(_M_IA64)
+	unsigned long idx;
+	_BitScanReverse64(&idx, static_cast<unsigned long long>(value));
+	return static_cast<int>(idx);
+#elif defined(_M_IX86)
+	unsigned long idx;
+	_BitScanReverse(&idx, static_cast<unsigned long>(value));
+	return static_cast<int>(idx);
 #else
-	int retVal;
-	__asm
-	{
-		mov eax,-1				// if (a==0), bsr doesn't set eax so we store -1 here now
-		bsr eax,[value]
-		mov [retVal],eax
-	}
-	return retVal;
+	// Portable fallback
+	int bit = -1;
+	while (value) { value >>= 1; ++bit; }
+	return bit;
 #endif
 }
-#pragma warning (default:4035) 
-#elif defined (DPVS_BUILD_CW) && (defined (DPVS_CPU_GAMECUBE) || defined (DPVS_CPU_PPC))
-{
-	return 31 - __cntlzw(value);
-}
-#else
-{
-	if (value&0xffff0000)
-	{
-		if (value&0xff000000)
-			return BitMath::s_highestLUT[value>>24]+24;
-		return BitMath::s_highestLUT[value>>16]+16;
-	}
-	if (value&0xff00)
-		return BitMath::s_highestLUT[value>>8]+8;
-	return BitMath::s_highestLUT[value];
-}
-#endif // DPVS_X86_ASSEMBLY
 
 /*
 HERE'S A NEW VERSION THAT DOESN'T USE THE LUT (FOR PLATFORMS WITHOUT BITSCAN INSTRUCTIONS)

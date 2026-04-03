@@ -3,6 +3,8 @@
 #include "ByteStream.h"
 #include "Archive/ArchiveMutex.h"
 #include <cassert>
+#include <cstdint>
+#include <climits>
 
 // ======================================================================
 
@@ -344,7 +346,14 @@ ByteStream::Data *ByteStream::Data::getNewData()
 
 void ByteStream::Data::releaseOldData(ByteStream::Data *oldData)
 {
-	assert(reinterpret_cast<unsigned int>(oldData) != 0xefefefefu);
+	static constexpr uintptr_t kPoison =
+#if UINTPTR_MAX > 0xFFFFFFFFu
+		(uintptr_t(0xEFEFEFEFu) << 32) | uintptr_t(0xEFEFEFEFu);
+#else
+		uintptr_t(0xEFEFEFEFu);
+#endif
+
+	assert(reinterpret_cast<uintptr_t>(oldData) != kPoison);
 
 	if (oldData->size > 4096)
 		delete oldData;

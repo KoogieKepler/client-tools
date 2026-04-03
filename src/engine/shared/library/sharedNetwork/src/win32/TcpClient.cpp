@@ -520,7 +520,7 @@ void TcpClient::update()
 	OVERLAPPED * overlapped = 0;
 	OverlappedTcp * op = 0;
 	unsigned long int bytesTransferred = 0;
-	unsigned long int completionKey = 0;
+	PULONG_PTR completionKey = 0;
 	bool success = false;
 
 	if (m_connected)
@@ -544,7 +544,7 @@ void TcpClient::update()
 		int ok = GetQueuedCompletionStatus(
 			m_localIOCP, // completion port of interest
 			&bytesTransferred, // number of bytes sent or received
-			&completionKey,
+			completionKey,
 			&overlapped,
 			0 // timeout immediately if there are no completions
 			);

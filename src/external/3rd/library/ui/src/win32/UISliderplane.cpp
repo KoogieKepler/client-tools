@@ -479,7 +479,7 @@ void UISliderplane::GetChildren( UIObjectList & list) const
 		list.push_back (mSliderButton);
 }
 //-----------------------------------------------------------------
-unsigned long UISliderplane::GetChildCount( void ) const
+size_t UISliderplane::GetChildCount( void ) const
 {
 	return mSliderButton ? 1 : 0;
 }

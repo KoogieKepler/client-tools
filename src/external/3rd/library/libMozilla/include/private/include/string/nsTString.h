@@ -315,7 +315,7 @@ class nsTString_CharT : public nsTSubstring_CharT
          * aWritable = Substring(aReadable, 0, 17);
          */
 
-      NS_COM size_type Mid( self_type& aResult, PRUint32 aStartPos, PRUint32 aCount ) const;
+      NS_COM size_type Mid( self_type& aResult, PRUint64 aStartPos, PRUint64 aCount ) const;
 
       size_type Left( self_type& aResult, size_type aCount ) const
         {

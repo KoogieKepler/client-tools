@@ -134,7 +134,7 @@ UiMemoryBlockManager::~UiMemoryBlockManager()
 
 	if (!m_allAllocations->empty()) 
 	{
-		UI_DEBUG_REPORT_LOG(true, ("UiMemoryBlockManager(%s)::~ %d elements leaked.\n", m_name, m_allAllocations->size()));
+		UI_DEBUG_REPORT_LOG(true, ("UiMemoryBlockManager(%s)::~ %d elements leaked.\n", m_name.c_str(), m_allAllocations->size()));
 
 		size_t totalMemLeaked = 0;
 		for (MemorySet::const_iterator itLeak = m_allAllocations->begin(); itLeak != m_allAllocations->end(); ++itLeak) 
@@ -232,7 +232,7 @@ void UiMemoryBlockManager::freeMem(void *pointer)
 #ifdef _DEBUG
 void UiMemoryBlockManager::debugDump() const
 {
-	UI_DEBUG_REPORT_LOG(true, ("UiMemoryBlockManager(%s) %d bytes allocated.\n", m_name, m_bytesAllocated));
+	UI_DEBUG_REPORT_LOG(true, ("UiMemoryBlockManager(%s) %d bytes allocated.\n", m_name.c_str(), m_bytesAllocated));
 }
 #endif
 

@@ -359,6 +359,15 @@ bool UIUtils::FormatLong( UIString &Out, const long In )
 	return true;
 }
 
+bool UIUtils::FormatLong(UIString& Out, const unsigned long In)
+{
+	static char Buffer[128];
+
+	_snprintf(Buffer, 128, "%lu", In);
+	Unicode::narrowToWide(Buffer, Out);
+	return true;
+}
+
 //======================================================================================
 
 bool UIUtils::FormatFloat( UIString &Out, const float In )

@@ -433,7 +433,7 @@ public:
 	virtual unsigned long TransferTo(BufferedTransformation &target, unsigned long transferMax=ULONG_MAX) =0;
 	virtual unsigned long CopyTo(BufferedTransformation &target, unsigned long copyMax=ULONG_MAX) const =0;
 
-	unsigned int NumberOfMessages() const {return m_messageEnd ? 0 : 1;}
+	virtual size_t NumberOfMessages() const override {return m_messageEnd ? 0 : 1;}
 	bool GetNextMessage();
 	unsigned int CopyMessagesTo(BufferedTransformation &target, unsigned int count=UINT_MAX) const;
 
@@ -457,7 +457,7 @@ public:
 
 private:
 	const byte *m_store;
-	unsigned int m_length, m_count;
+	size_t m_length, m_count;
 };
 
 //! .

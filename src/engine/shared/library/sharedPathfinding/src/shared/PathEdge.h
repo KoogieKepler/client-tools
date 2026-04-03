@@ -46,8 +46,8 @@ public:
 	int   getUserId   ( void ) const;
 	void  setUserId   ( int newId ) const;
 
-	int   getMark     ( int whichMark ) const;
-	void  setMark     ( int whichMark, int newValue ) const;
+	intptr_t  getMark     ( int whichMark ) const;
+	void      setMark     ( int whichMark, intptr_t newValue ) const;
 	void  clearMarks  ( void ) const;
 
 protected:
@@ -61,7 +61,7 @@ protected:
 	// These are used to speed up some algorithms. They're not persisted.
 
 	mutable int  m_userId;
-	mutable int  m_marks[4];
+	mutable intptr_t  m_marks[4];
 };
 
 // [1] - The lane widths indicate how far to the left or the right of 
@@ -125,12 +125,12 @@ inline void PathEdge::setUserId ( int newId ) const
 
 // ----------
 
-inline int PathEdge::getMark ( int whichMark ) const
+inline intptr_t PathEdge::getMark ( int whichMark ) const
 {
 	return m_marks[whichMark];
 }
 
-inline void PathEdge::setMark ( int whichMark, int newMark ) const
+inline void PathEdge::setMark ( int whichMark, intptr_t newMark ) const
 {
 	m_marks[whichMark] = newMark;
 }

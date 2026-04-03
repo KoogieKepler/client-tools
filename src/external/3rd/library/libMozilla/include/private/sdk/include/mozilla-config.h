@@ -53,7 +53,9 @@
 #define _WIN64 1
 #define _WIN32_WINNT 0x0502
 #define _WINDOWS 1
-#define _X86_ 1
+#if defined(_M_IX86)
+#  define _X86_ 1
+#endif
 
 #endif /* _MOZILLA_CONFIG_H_ */
 

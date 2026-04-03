@@ -513,15 +513,15 @@ void UITable::Render( UICanvas & canvas ) const
 
 	const long totalCellHeight = mCellHeight + mCellPadding.y;
 	const float totalCachedRowCellHeight = static_cast<float>(mCachedRowCount * totalCellHeight);
-	int rowStart = 0;
+	size_t rowStart = 0;
 
 	if (totalCachedRowCellHeight > 0.0f)
 	{
 		const float scrollPercent = static_cast<float>(scrollLocation.y) / totalCachedRowCellHeight;
-		rowStart = static_cast<int>(floorf(static_cast<float>(mCachedRowCount) * scrollPercent));
+		rowStart = static_cast<size_t>(floorf(static_cast<float>(mCachedRowCount) * scrollPercent));
 	}
 
-	int rowEnd = rowStart;
+	size_t rowEnd = rowStart;
 	
 	if (totalCellHeight > 0)
 	{
@@ -540,9 +540,9 @@ void UITable::Render( UICanvas & canvas ) const
 			line.p2.x = line.p1.x + static_cast<float>(size.x);
 
 			bool lastRowSelected = false;
-			long y = totalCellHeight * rowStart;
+			long y = totalCellHeight * static_cast<long>(rowStart);
 
-			for (int row = rowStart; row <= rowEnd; ++row, y += totalCellHeight)
+			for (int row = static_cast<int>(rowStart); row <= static_cast<int>(rowEnd); ++row, y += totalCellHeight)
 			{
 				canvas.SetColor (oldColor);
 
@@ -627,7 +627,7 @@ void UITable::Render( UICanvas & canvas ) const
 		if (pt.x >= scrollLocation.x + mTableExtent.x || pt.x + lastColumnWidth < scrollLocation.x)
 			continue;
 
-		pt.y = halfCellPadding.y + (totalCellHeight * rowStart);
+		pt.y = halfCellPadding.y + (totalCellHeight * static_cast<long>(rowStart));
 
 		const UITableTypes::CellType columnType = mTableModel->GetColumnCellType (col);
 		const int flags                         = mTableModel->GetColumnCellFlags(col);
@@ -635,7 +635,7 @@ void UITable::Render( UICanvas & canvas ) const
 		if (columnType == UITableTypes::CT_none)
 			continue;
 
-		for (int row = rowStart; row < rowEnd; ++row, pt.y += totalCellHeight)
+		for (int row = static_cast<long>(rowStart); row < static_cast<long>(rowEnd); ++row, pt.y += totalCellHeight)
 		{
 			canvas.SetColor (oldColor);
 			/*
@@ -704,7 +704,7 @@ void UITable::Render( UICanvas & canvas ) const
 				{
 					int i;
 					if (mTableModel->GetValueAtInteger (row, col, i))
-						UIUtils::FormatLong (tmpStr, i);
+						UIUtils::FormatInteger(tmpStr, i);
 					else
 						tmpStr.clear ();
 
@@ -965,10 +965,10 @@ void UITable::refreshCellData ()
 
 void UITable::updateCellCounts ()
 {
-	const long oldColumnCount = mCachedColumnCount;
+	const size_t oldColumnCount = mCachedColumnCount;
 	mCachedColumnCount = mTableModel ? mTableModel->GetColumnCount () : 0;
 
-	const long oldRowCount = mCachedRowCount;
+	const size_t oldRowCount = mCachedRowCount;
 	mCachedRowCount    = mTableModel ? mTableModel->GetRowCount () : 0;
 
 	if (oldRowCount != mCachedRowCount)
@@ -987,7 +987,7 @@ void UITable::updateExtent ()
 	GetScrollExtent (scrollExtent);
 
 	scrollExtent.x = GetWidth ();
-	scrollExtent.y = mCachedRowCount * (mCellHeight + mCellPadding.y);
+	scrollExtent.y = static_cast<long>(mCachedRowCount) * (mCellHeight + mCellPadding.y);
 
 	mTableExtent = scrollExtent;
 
@@ -1026,9 +1026,9 @@ void  UITable::GetScrollSizes( UISize &PageSize, UISize &LineSize ) const
 
 long UITable::GetTotalColumnAvailableWidth () const
 {
-	const long totalPadding   = (mCachedColumnCount * mCellPadding.x) + mCellPadding.x / 2L;
+	const long totalPadding   = (static_cast<long>(mCachedColumnCount) * mCellPadding.x) + mCellPadding.x / 2L;
 
-	long minimumWidthToDivide = 4L * mCachedColumnCount;
+	long minimumWidthToDivide = 4L * static_cast<long>(mCachedColumnCount);
 	return std::max (minimumWidthToDivide, GetWidth () - totalPadding);
 }
 
@@ -1041,7 +1041,7 @@ void UITable::updateColumnWidths ()
 
 	mUpdatingColumnWidths = true;
 
-	const long oldColumnCount = mColumnSizes->size ();
+	const size_t oldColumnCount = mColumnSizes->size ();
 
 	long widthToDivide = GetTotalColumnAvailableWidth ();
 
@@ -1056,7 +1056,7 @@ void UITable::updateColumnWidths ()
 			const int numColumnsUpdated = updateColumnSizeInfo ();
 
 			long newWidthToDivide = widthToDivide;
-			int numDividers = mCachedColumnCount - numColumnsUpdated;
+			int numDividers = static_cast<int>(mCachedColumnCount) - numColumnsUpdated;
 
          int i;
 			for (i = 0; i < numColumnsUpdated; ++i)
@@ -1349,7 +1349,7 @@ bool UITable::GetCellFromPoint (const UIPoint & pt, long * row, long * col) cons
 
 	if (row)
 	{
-		*row = std::min (mCachedRowCount - 1L, (translatedPt.y) / (mCellHeight + mCellPadding.y));
+		*row = std::min (static_cast<long>(mCachedRowCount) - 1L, (translatedPt.y) / (mCellHeight + mCellPadding.y));
 	}
 
 	if (pt.y < 0 || pt.y >= size.y || translatedPt.y < 0 || translatedPt.y >= mTableExtent.y)
@@ -1565,7 +1565,7 @@ bool UITable::ProcessMessage( const UIMessage & msg)
 		}
 		else if (msg.Keystroke == UIMessage::End)
 		{
-			targetRow = mCachedRowCount - 1;
+			targetRow = static_cast<long>(mCachedRowCount) - 1;
 			changesSelection = true;
 		}
 		else
@@ -1582,7 +1582,7 @@ bool UITable::ProcessMessage( const UIMessage & msg)
 
 bool UITable::MoveStuff (long targetRow, bool changesSelection, bool shifted)
 {
-	targetRow = std::max (0L, std::min (targetRow, mCachedRowCount - 1L));
+	targetRow = std::max (0L, std::min (targetRow, static_cast<long>(mCachedRowCount) - 1L));
 
 	if (!shifted)
 	{
@@ -1928,9 +1928,9 @@ void UITable::SetColumnSizeInfo (const ColumnSizeInfoVector & csiv)
 
 //----------------------------------------------------------------------
 
-int UITable::GetRowCount()
+size_t UITable::GetRowCount()
 {
-	int result = 0;
+	size_t result = 0;
 
 	UITableModel * tableModel = GetTableModel();
 

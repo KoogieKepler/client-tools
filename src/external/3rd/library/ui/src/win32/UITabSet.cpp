@@ -192,7 +192,7 @@ bool UITabSet::AddChild( UIBaseObject *NewChild )
 UIBaseObject *UITabSet::GetChild( const char *ChildName ) const
 {
 	const char *pSeparator = strchr( ChildName, '.' );
-	int					len;
+	size_t len = 0;
 
 	if( pSeparator )
 		len = pSeparator - ChildName;
@@ -268,7 +268,7 @@ void UITabSet::GetChildren( UIObjectList &Out ) const
 		Out.push_back( *i );
 }
 
-unsigned long	UITabSet::GetChildCount( void ) const
+size_t UITabSet::GetChildCount( void ) const
 {
 	return mPages.size();
 }

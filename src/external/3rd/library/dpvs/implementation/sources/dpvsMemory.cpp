@@ -347,7 +347,7 @@ void Memory::release (void* p)
  *
  *****************************************************************************/
 
-int Memory::getMemoryUsed (void)
+size_t Memory::getMemoryUsed (void)
 {
 	return g_memoryPool.getMemoryUsed();
 }
@@ -362,7 +362,7 @@ int Memory::getMemoryUsed (void)
  *
  *****************************************************************************/
 
-int Memory::getMemoryReserved (void)
+rsize_t Memory::getMemoryReserved (void)
 {
 	return g_memoryPool.getMemoryReserved();
 }

@@ -56,7 +56,7 @@ public:
 	virtual bool                  SetValueAtFloat        (int row, int col, float value);
 
 	virtual bool                  GetSortKeyAtString     (int row, int col, UITableTypes::CellType type, UIString & strValue)  const;
-	virtual bool                  GetSortKeyAtInteger    (int row, int col, UITableTypes::CellType type, int & integerValue)  const;
+	virtual bool                  GetSortKeyAtInteger    (int row, int col, UITableTypes::CellType type, int& integerValue)  const;
 
 	virtual bool                  GetLocalizedColumnName    (int col, UIString & str) const = 0;
 	virtual bool                  GetLocalizedColumnTooltip (int col, UIString & str) const;
@@ -66,9 +66,9 @@ public:
 
 	virtual UIWidget *            GetDragWidgetAt        (int row, int col);
 
-	        int                   GetRowCount            () const;
+	size_t		                  GetRowCount            () const;
 
-	int                           GetColumnCount         () const;
+	size_t                        GetColumnCount         () const;
 	UITableTypes::CellType        GetColumnCellType      (int col) const;
 	virtual int                   GetColumnCellFlags     (int col) const;
 
@@ -111,10 +111,10 @@ protected:
 
 	virtual void                   performSortOnColumn   (int col, SortDirection sd);
 
-	virtual UITableTypes::CellType FindColumnCellType    (int col) const = 0;
-	virtual int                    FindColumnCellFlags   (int col) const;
-	virtual int                    FindColumnCount       () const = 0;
-	virtual int                    FindRowCount          () const = 0;
+	virtual UITableTypes::CellType FindColumnCellType    (size_t col) const = 0;
+	virtual int                    FindColumnCellFlags   (size_t col) const;
+	virtual size_t                 FindColumnCount       () const = 0;
+	virtual size_t                 FindRowCount          () const = 0;
 
 private:
 

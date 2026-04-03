@@ -38,18 +38,14 @@ public:
 
 // ----------------------------------------------------------------------
 
-inline void SseMath::prefetch(void const * const sourceData, size_t const objectSize)
+inline void SseMath::prefetch(void const* const sourceData, size_t const objectSize)
 {
 #if defined(_MSC_VER)
-	_asm
-	{ 
-		mov esi, sourceData
-		prefetchnta objectSize[esi]
-	}
+	// Prefetch the cache line that contains (sourceData + objectSize)
+	const char* p = static_cast<const char*>(sourceData) + objectSize;
+	_mm_prefetch(p, _MM_HINT_NTA);
 #else
-	// rls - add linux version here.
-	UNREF(sourceData);
-	UNREF(objectSize);
+	__builtin_prefetch(static_cast<const char*>(sourceData) + objectSize, 0, 0);
 #endif
 }
 

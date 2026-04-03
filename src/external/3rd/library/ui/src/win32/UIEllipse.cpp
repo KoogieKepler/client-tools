@@ -399,7 +399,7 @@ void UIEllipse::Render(UICanvas &DestinationCanvas) const
 		mPointsDirty = false;
 	}
 
-	unsigned PointCount = mPoints.size();
+	size_t PointCount = mPoints.size();
 	if (PointCount >= 4)
 	{
 		float const InverseOpacity = GetOpacity() > c_opacityMin ? 1.0f / GetOpacity() : 0.0f;

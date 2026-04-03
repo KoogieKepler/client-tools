@@ -50,20 +50,20 @@ public:
 		virtual void poll();
 		virtual void reset();
 
-		void operator =(int value);
-		void operator +=(int value);
+		void operator =(uint64_t value);
+		void operator +=(uint64_t value);
 		void operator ++();
 
-		int getCurrentValue() const;
-		int getLastFrameValue() const;
+		uint64_t getCurrentValue() const;
+		uint64_t getLastFrameValue() const;
 
 	private:
 		Integer(Integer const &);
 		Integer & operator = (Integer const &);
 
 	private:
-		int m_lastFrameValue;
-		int m_currentValue;
+		uint64_t m_lastFrameValue;
+		uint64_t m_currentValue;
 	};
 
 	/// Integer counter whose value gets reset to 0 immediately after being polled

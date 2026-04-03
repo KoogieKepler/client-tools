@@ -219,7 +219,7 @@ void UIImageFrame::GetChildren( UIObjectList &Out ) const
 
 //-----------------------------------------------------------------
 
-unsigned long	UIImageFrame::GetChildCount( void ) const
+size_t	UIImageFrame::GetChildCount( void ) const
 {
 	if( mFragments )
 		return mFragments->size();

@@ -52,8 +52,8 @@ public:
 	static void		dump				(void);
 	static bool		isValidPointer		(const void*);
 	static int		getAllocationCount	(void) { return s_allocates - s_releases;	}	
-	static int		getMemoryReserved	(void);
-	static int		getMemoryUsed		(void);
+	static rsize_t	getMemoryReserved	(void);
+	static size_t	getMemoryUsed		(void);
 	static void	    release				(void*)  ;
 	static void		shutdown			(void);
 private:

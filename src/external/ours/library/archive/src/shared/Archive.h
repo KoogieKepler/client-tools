@@ -86,6 +86,15 @@ inline void get(ReadIterator & source, signed char & target)
 
 //---------------------------------------------------------------------
 
+inline void get(ReadIterator& source, size_t& target)
+{
+	unsigned int v;
+	get(source, v);
+	target = static_cast<size_t>(v);
+}
+
+//---------------------------------------------------------------------
+
 inline void get(ReadIterator & source, std::string & target)
 {
 	unsigned short len;
@@ -287,6 +296,14 @@ inline void put(ByteStream & target, const signed char & source)
 inline void put(ByteStream & target, const char & source)
 {
 	target.put(&source, 1);
+}
+
+//---------------------------------------------------------------------
+
+inline void putSize(ByteStream& target, const size_t source)
+{
+	const unsigned int v = static_cast<unsigned int>(source);
+	put(target, v);
 }
 
 //---------------------------------------------------------------------

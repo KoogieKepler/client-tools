@@ -232,16 +232,16 @@ void calculateOBB (
                         ccnt++;
                         bool mod = false;
 
-                        float x = mtx[0].x * v[i].x + mtx[0].y * v[i].y + mtx[0].z * v[i].z;
-                        float y = mtx[1].x * v[i].x + mtx[1].y * v[i].y + mtx[1].z * v[i].z;
-                        float z = mtx[2].x * v[i].x + mtx[2].y * v[i].y + mtx[2].z * v[i].z;
+                        const float tx = mtx[0].x * v[i].x + mtx[0].y * v[i].y + mtx[0].z * v[i].z;
+                        const float ty = mtx[1].x * v[i].x + mtx[1].y * v[i].y + mtx[1].z * v[i].z;
+                        const float tz = mtx[2].x * v[i].x + mtx[2].y * v[i].y + mtx[2].z * v[i].z;
 
-                        if (x < mn.x) { mn.x = x; mod = true; indices[0] = i; }
-                        if (x > mx.x) { mx.x = x; mod = true; indices[1] = i; }
-                        if (y < mn.y) { mn.y = y; mod = true; indices[2] = i; }
-                        if (y > mx.y) { mx.y = y; mod = true; indices[3] = i; }
-                        if (z < mn.z) { mn.z = z; mod = true; indices[4] = i; }
-                        if (z > mx.z) { mx.z = z; mod = true; indices[5] = i; }
+                        if (tx < mn.x) { mn.x = tx; mod = true; indices[0] = i; }
+                        if (tx > mx.x) { mx.x = tx; mod = true; indices[1] = i; }
+                        if (ty < mn.y) { mn.y = ty; mod = true; indices[2] = i; }
+                        if (ty > mx.y) { mx.y = ty; mod = true; indices[3] = i; }
+                        if (tz < mn.z) { mn.z = tz; mod = true; indices[4] = i; }
+                        if (tz > mx.z) { mx.z = tz; mod = true; indices[5] = i; }
 
                         if (mod)
                         {
@@ -275,13 +275,13 @@ void calculateOBB (
                     cnt++;
 
                     Vector3 d(mx-mn);
-                    float v = 2.0f*(d.x*d.y + d.x*d.z + d.y*d.z);
+                    float area = 2.0f*(d.x*d.y + d.x*d.z + d.y*d.z);
 
-                    if (v < bestArea)
+                    if (area < bestArea)
                     {
                         bestAngles.make(x,y,z);
                         bestMatrix = mtx;
-                        bestArea = v;
+                        bestArea = area;
                     }
                 } // z loop
             } // y loop

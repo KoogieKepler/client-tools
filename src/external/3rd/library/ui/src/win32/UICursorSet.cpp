@@ -161,7 +161,7 @@ bool UICursorSet::GetProperty( const UILowerString & Name, UIString &Value ) con
 {
 	if (Name == PropertyName::Count)
 	{
-		return UIUtils::FormatLong (Value, mCount);
+		return UIUtils::FormatInteger(Value, mCount);
 	}
 
 	if (!Name.get ().empty () && isdigit (Name.get ()[0]))

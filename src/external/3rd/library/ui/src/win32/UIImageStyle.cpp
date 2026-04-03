@@ -330,7 +330,7 @@ void UIImageStyle::GetChildren( UIObjectList &ol ) const
 
 //-----------------------------------------------------------------
 
-unsigned long UIImageStyle::GetChildCount( void ) const
+size_t UIImageStyle::GetChildCount( void ) const
 {	
 	return mFrames ? mFrames->size() : 0;
 }

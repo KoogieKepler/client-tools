@@ -75,12 +75,12 @@ public:
 
 	//----------------------------------------------------------------------
 
-	long                            GetTabCount          () const;
+	size_t                            GetTabCount          () const;
 	long                            GetActiveTab         () const;
-	void                            SetActiveTab         (long index);
+	void                            SetActiveTab         (size_t index);
 	void                            SetActiveTab         (const std::string & name);
-	UIData *                        GetTabData           (long index) const;
-	bool                            GetTabName           (long index, UINarrowString & name) const;
+	UIData *                        GetTabData           (size_t index) const;
+	bool                            GetTabName           (size_t index, UINarrowString & name) const;
 	long                            GetTabFromPoint      (const UIPoint &) const;
 	long                            FindTabIndex         (const UIButton & button);
 	UIButton *                      GetTabButton         (long index);

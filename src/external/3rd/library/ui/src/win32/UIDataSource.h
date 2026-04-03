@@ -26,7 +26,7 @@ public:
 	virtual bool            RemoveChild( UIBaseObject * );
 	virtual UIBaseObject   *GetChild( const char * ) const;
 	virtual void            GetChildren( UIObjectList & ) const;
-	virtual unsigned long   GetChildCount( void ) const;
+	virtual size_t			GetChildCount( void ) const;
 	virtual bool            CanChildMove( UIBaseObject *, ChildMovementDirection );
 	virtual bool            MoveChild( UIBaseObject *, ChildMovementDirection );
 

@@ -161,7 +161,7 @@ public:
 	void                         SetColumnSizeInfo            (const ColumnSizeInfoVector & csiv);
 
 	long                         GetTotalColumnAvailableWidth () const;
-	int                          GetRowCount                  ();
+	size_t                       GetRowCount                  ();
 
 	void                         SetIgnoreDataChanges         (bool b);
 	void                         SetIgnoreSortingChanges      (bool b);
@@ -203,8 +203,8 @@ private:
 
 	ColumnSizeInfoVector *      mColumnSizes;
 
-	long                        mCachedColumnCount;
-	long                        mCachedRowCount;
+	size_t                        mCachedColumnCount;
+	size_t                        mCachedRowCount;
 
 	UIText  *                   mDefaultRendererText;
 	UIImage *                   mDefaultRendererImage;

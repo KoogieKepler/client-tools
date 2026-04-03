@@ -91,7 +91,7 @@ void UINamespace::GetChildren( UIObjectList &Out ) const
 
 //-----------------------------------------------------------------
 
-unsigned long UINamespace::GetChildCount( void ) const
+size_t UINamespace::GetChildCount( void ) const
 {
 	return mChildren.size();
 }

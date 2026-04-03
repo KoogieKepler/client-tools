@@ -122,7 +122,7 @@ void UIDataSource::GetChildren( UIObjectList &Out ) const
 }
 
 //======================================================================================
-unsigned long UIDataSource::GetChildCount( void ) const
+size_t UIDataSource::GetChildCount( void ) const
 {
 	return mData->size();
 }
@@ -365,13 +365,11 @@ bool UIDataSource::SetProperty( const UILowerString & Name, const UIString &Valu
 	
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;		
-
 		for( UIDataList::iterator o = mData->begin(); o != mData->end(); ++o )
 		{
 			UIData *theObject = *o;
 
-			if( theObject->IsName( Name.c_str (), len ) )
+			if( theObject->IsName( Name.c_str (), pSeparator) )
 				return theObject->SetProperty( UILowerString (Name.c_str () + pSeparator + 1), Value );
 		}
 		// Fall through

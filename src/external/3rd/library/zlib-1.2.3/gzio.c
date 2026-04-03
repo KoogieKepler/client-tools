@@ -124,11 +124,12 @@ local gzFile gz_open (path, mode, fd)
     s->msg = NULL;
     s->transparent = 0;
 
-    s->path = (char*)ALLOC(strlen(path)+1);
+	const size_t path_len = strlen(path) + 1;
+    s->path = (char*)ALLOC(path_len);
     if (s->path == NULL) {
         return destroy(s), (gzFile)Z_NULL;
     }
-    strcpy(s->path, path); /* do this early for debugging */
+    strcpy_s(s->path, path_len, path); /* do this early for debugging */
 
     s->mode = '\0';
     do {
@@ -220,10 +221,11 @@ gzFile ZEXPORT gzdopen (fd, mode)
     int fd;
     const char *mode;
 {
-    char name[46];      /* allow for up to 128-bit integers */
+    enum { NAME_LEN = 46 };
+    char name[NAME_LEN];      /* allow for up to 128-bit integers */
 
     if (fd < 0) return (gzFile)Z_NULL;
-    sprintf(name, "<fd:%d>", fd); /* for debugging */
+    sprintf_s(name, NAME_LEN, "<fd:%d>", fd); /* for debugging */
 
     return gz_open (name, mode, fd);
 }
@@ -624,7 +626,7 @@ int ZEXPORTVA gzprintf (gzFile file, const char *format, /* args */ ...)
     va_end(va);
     len = strlen(buf);
 #  else
-    len = vsnprintf(buf, sizeof(buf), format, va);
+    len = vsnprintf_s(buf, sizeof(buf), sizeof(buf)-1, format, va);
     va_end(va);
 #  endif
 #endif
@@ -971,10 +973,30 @@ int ZEXPORT gzclose (file)
     return destroy((gz_stream*)file);
 }
 
-#ifdef STDC
-#  define zstrerror(errnum) strerror(errnum)
+#ifdef _MSC_VER
+#  include <string.h>
+#  include <errno.h>
+
+static __inline const char* zstrerror(int errnum, char* buf, size_t buflen)
+{
+    if (strerror_s(buf, buflen, errnum) != 0)
+    {
+        buf[0] = '\0';
+    }
+    return buf;
+}
+
 #else
-#  define zstrerror(errnum) ""
+
+#  include <string.h>
+
+static inline const char* zstrerror(int errnum, char* buf, size_t buflen)
+{
+    (void)buf;
+    (void)buflen;
+    return strerror(errnum);
+}
+
 #endif
 
 /* ===========================================================================
@@ -988,7 +1010,7 @@ const char * ZEXPORT gzerror (file, errnum)
     gzFile file;
     int *errnum;
 {
-    char *m;
+    const char* m = NULL;
     gz_stream *s = (gz_stream*)file;
 
     if (s == NULL) {
@@ -998,16 +1020,25 @@ const char * ZEXPORT gzerror (file, errnum)
     *errnum = s->z_err;
     if (*errnum == Z_OK) return (const char*)"";
 
-    m = (char*)(*errnum == Z_ERRNO ? zstrerror(errno) : s->stream.msg);
+    char errbuf[128];
+    if (*errnum == Z_ERRNO)
+    {
+        m = zstrerror(errno, errbuf, sizeof(errbuf));
+    }
+    else
+    {
+        m = s->stream.msg;
+    }
 
     if (m == NULL || *m == '\0') m = (char*)ERR_MSG(s->z_err);
 
     TRYFREE(s->msg);
-    s->msg = (char*)ALLOC(strlen(s->path) + strlen(m) + 3);
+	const size_t msg_len = strlen(s->path) + strlen(m) + 3;
+    s->msg = (char*)ALLOC(msg_len);
     if (s->msg == Z_NULL) return (const char*)ERR_MSG(Z_MEM_ERROR);
-    strcpy(s->msg, s->path);
-    strcat(s->msg, ": ");
-    strcat(s->msg, m);
+    strcpy_s(s->msg, msg_len, s->path);
+    strcat_s(s->msg, msg_len, ": ");
+    strcat_s(s->msg, msg_len, m);
     return (const char*)s->msg;
 }
 

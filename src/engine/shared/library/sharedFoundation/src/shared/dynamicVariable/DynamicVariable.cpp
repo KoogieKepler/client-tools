@@ -821,7 +821,7 @@ bool DynamicVariable::get(DynamicVariableLocationData & value) const
 			bufptrStart = bufptrEnd + 1;
 		}
 
-		int cellLen = strlen(bufptrStart);
+		const int cellLen = static_cast<int>(strlen(bufptrStart));
 		if (cellLen >= BUFSIZE)
 		{
 			WARNING_STRICT_FATAL(true, ("DynamicVariable::get location buffer overflow in cell"));
@@ -910,7 +910,7 @@ bool DynamicVariable::get(std::vector<DynamicVariableLocationData> & value) cons
 					bufptrStart = bufptrEnd + 1;
 				}
 
-				int cellLen = strlen(bufptrStart);
+				const int cellLen = static_cast<int>(strlen(bufptrStart));
 				if (cellLen >= BUFSIZE)
 				{
 					WARNING_STRICT_FATAL(true, ("DynamicVariable::get location array buffer overflow in cell"));
@@ -1181,7 +1181,7 @@ int DynamicVariable::getUTF8Length() const
 {
 	std::string utf8;
 	Unicode::wideToUTF8(m_value, utf8);
-	return utf8.size();
+	return static_cast<int>(utf8.size());
 }
 
 // ----------------------------------------------------------------------
@@ -1193,7 +1193,7 @@ int DynamicVariable::getUTF8Length(const T &value) \
 	pack(value, packedData); \
 	std::string utf8; \
 	IGNORE_RETURN(Unicode::wideToUTF8(packedData, utf8)); \
-	return utf8.size(); \
+	return static_cast<int>(utf8.size()); \
 }
 
 GET_UTF_LENGTH(int)

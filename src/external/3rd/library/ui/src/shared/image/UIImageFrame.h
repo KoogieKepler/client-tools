@@ -44,7 +44,7 @@ public:
 	virtual bool					 AddChild( UIBaseObject * );
 	virtual bool					 RemoveChild( UIBaseObject * );
 	virtual void					 GetChildren( UIObjectList & ) const;
-	virtual unsigned long	 GetChildCount( void ) const;
+	virtual size_t			GetChildCount(void) const;
 	
 					UITime				 GetDuration( void ) const { return mDuration; };
 

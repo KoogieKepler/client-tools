@@ -86,12 +86,12 @@ void UITableModel::cacheColumnCellTypes ()
 	mColumnCellTypes->clear ();
 	mColumnCellFlags->clear ();
 
-	int columnCount = FindColumnCount ();
+	size_t columnCount = FindColumnCount();
 
 	mColumnCellTypes->reserve (columnCount);
 	mColumnCellFlags->reserve (columnCount);
 
-	for (int i = 0; i < columnCount; ++i)
+	for (size_t i = 0; i < columnCount; ++i)
 	{
 		const UITableTypes::CellType type = FindColumnCellType (i);
 		mColumnCellTypes->push_back (type);
@@ -200,9 +200,9 @@ bool UITableModel::verifyValueRequest (int row, int col, UITableTypes::CellType 
 
 //-----------------------------------------------------------------
 
-int UITableModel::GetColumnCount () const
+size_t UITableModel::GetColumnCount () const
 {
-	return mColumnCellTypes->size ();
+	return mColumnCellTypes->size();
 }
 
 //----------------------------------------------------------------------
@@ -381,29 +381,43 @@ bool UITableModel::GetSortKeyAtString (int row, int col, UITableTypes::CellType 
 
 //----------------------------------------------------------------------
 
-bool UITableModel::GetSortKeyAtInteger (int row, int col, UITableTypes::CellType type, int & integerValue)  const
+bool UITableModel::GetSortKeyAtInteger (int row, int col, UITableTypes::CellType type, int& integerValue)  const
 {
 	switch (type)
 	{
 	case UITableTypes::CT_image:
 		{
 			UIImageStyle * style = 0;
-			if (GetValueAtImage (row, col, style))
-				integerValue = reinterpret_cast<int>(style);
+			if (GetValueAtImage(row, col, style))
+			{
+				uintptr_t intstyle = reinterpret_cast<uintptr_t>(style);
+			#if UINTPTR_MAX > 0xFFFFFFFFu
+				intstyle ^= (intstyle >> 32);
+			#endif
+				integerValue = static_cast<int>(intstyle & 0x7FFFFFFF); // keep positive if you rely on -1 sentinel
+				return true;
+			}
 			else
+			{
 				integerValue = 0;
-			return true;
+				return false;
+			}
+			
 		}
 		break;
 	case UITableTypes::CT_bool:
 		{
 			bool b;
-			if (GetValueAtBool (row, col, b))
+			if (GetValueAtBool(row, col, b))
+			{
 				integerValue = b ? 1 : 0;
+				return true;
+			}
 			else
-				integerValue = -1;
-
-			return true;
+			{
+				integerValue = 0;
+				return false;
+			}
 		}
 		break;
 	case UITableTypes::CT_widget:
@@ -411,11 +425,21 @@ bool UITableModel::GetSortKeyAtInteger (int row, int col, UITableTypes::CellType
 			UIWidget * widget = 0;
 			if (GetValueAtWidget (row, col, widget) && widget)
 			{
-				if (!widget->GetPropertyInteger (DataProperties::WidgetValue, integerValue))
-					integerValue = reinterpret_cast<int>(widget);
+				if (!widget->GetPropertyInteger(DataProperties::WidgetValue, integerValue))
+				{
+					uintptr_t intwidget = reinterpret_cast<uintptr_t>(widget);
+					#if UINTPTR_MAX > 0xFFFFFFFFu
+					intwidget ^= (intwidget >> 32);
+					#endif
+					integerValue = static_cast<int>(intwidget & 0x7FFFFFFF); // keep positive if you rely on -1 sentinel
+				}
+				return true;
 			}
 			else
-				integerValue = -1;
+			{
+				integerValue = 0;
+				return false;
+			}
 
 			return true;
 		}
@@ -431,7 +455,7 @@ bool UITableModel::GetSortKeyAtInteger (int row, int col, UITableTypes::CellType
 			if (GetValueAtFloat (row, col, f))
 			{
 				//@todo floats will be sorted at a resolution on ten thousandths.  this may be a problem one day
-				integerValue = static_cast<int>(f * 10000.0f);
+				integerValue = static_cast<uintptr_t>(f * 10000.0f);
 				return true;
 			}
 
@@ -476,7 +500,7 @@ namespace
 
 void UITableModel::performSortOnColumn (int col, SortDirection sd)
 {
-	const int rowCount = GetRowCount ();
+	const int rowCount = static_cast<int>(GetRowCount());
 
 	const UITableTypes::CellType type = GetColumnCellType (col);
 
@@ -563,7 +587,7 @@ void UITableModel::performSortOnColumn (int col, SortDirection sd)
 void UITableModel::resetSortStateVector ()
 {
 	mSortStateVector->clear ();
-	const int rowCount = GetRowCount ();
+	const int rowCount = static_cast<int>(GetRowCount());
 
 	mSortStateVector->reserve (rowCount);
 	for (int i = 0; i < rowCount; ++i)
@@ -599,9 +623,9 @@ int UITableModel::GetVisualDataRowIndex (int logicalRow) const
 
 //----------------------------------------------------------------------
 
-int UITableModel::GetRowCount () const
+size_t UITableModel::GetRowCount() const
 {
-	return FindRowCount ();
+	return FindRowCount();
 }
 
 //----------------------------------------------------------------------
@@ -617,7 +641,7 @@ int UITableModel::FindInColumnText       (const Unicode::String & text, int col)
 
 	Unicode::String str;
 
-	const int rowCount = GetRowCount ();
+	const int rowCount = static_cast<int>(GetRowCount());
 	for (int i = 0; i < rowCount; ++i)
 	{
 		if (GetValueAtText (i, col, str))
@@ -678,7 +702,7 @@ bool UITableModel::GetTooltipAt              (int row, int col, UIString & toolt
 			int i;
 			if (GetValueAtInteger (row, col, i))
 			{
-				if (UIUtils::FormatLong (tooltip, i))
+				if (UIUtils::FormatInteger(tooltip, i))
 				{
 					if (ct == UITableTypes::CT_percent)
 						tooltip.append (1, '%');
@@ -742,7 +766,7 @@ void UITableModel::setSortStateVector     (const SortStateVector & ssv)
 }
 //----------------------------------------------------------------------
 
-int UITableModel::FindColumnCellFlags (int col) const
+int UITableModel::FindColumnCellFlags (size_t col) const
 {
 	static_cast<void>(col);
 	return 0;

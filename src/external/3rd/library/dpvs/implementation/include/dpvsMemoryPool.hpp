@@ -90,9 +90,9 @@ public:
 					~MemoryPool			(void);
 	void*			allocate			(size_t bytes);
 	void			checkConsistency	(void);
-	int				getMemoryReserved	(void) const		{ return m_totalSize;	}
-	int				getMemoryUsed		(void) const		{ return m_memUsed;		}
-	int				msize				(void* p) const;
+	size_t			getMemoryReserved	(void) const		{ return m_totalSize;	}
+	size_t				getMemoryUsed		(void) const	{ return m_memUsed;		}
+	size_t				msize				(void* p) const;
 	void			release				(void* p);
 	void			releaseAll			(void);					// used to shutdown the system..
 protected:
@@ -222,7 +222,7 @@ private:
 		Pool*		m_prev;							// pointer to previous pool
 		Pool*		m_next;							// pointer to next pool	
 		void*		m_allocation;					// original memory allocation
-		UPTR		m_allocationSize;				// size of original memory allocation
+		size_t		m_allocationSize;				// size of original memory allocation
 	};
 
 	enum
@@ -231,12 +231,12 @@ private:
 	};
 
 	/*DPVS_FORCE_INLINE*/void*			allocateInternal	(size_t bytes);
-	DPVS_FORCE_INLINE void			createPool			(void* data, int size);
+	DPVS_FORCE_INLINE void			createPool			(void* data, size_t size);
 	void							destroyPool			(FreeHeader* f);
 	bool							expand				(size_t bytes);
-	static DPVS_FORCE_INLINE int	getBlockSize		(const Header*);					
+	static DPVS_FORCE_INLINE size_t	getBlockSize		(const Header*);					
 	static DPVS_FORCE_INLINE int	getFreeListIndex	(FreeHeader* f);
-	static DPVS_FORCE_INLINE int	getFreeListIndex	(int size);
+	static DPVS_FORCE_INLINE int	getFreeListIndex	(size_t size);
 	DPVS_FORCE_INLINE void			linkBlock			(FreeHeader* f);
 	static DPVS_FORCE_INLINE bool	needAlignment		(void);
 	DPVS_FORCE_INLINE void			unlinkBlock			(FreeHeader* f);
@@ -249,8 +249,8 @@ private:
 	//--------------------------------------------------------------------
 
 	Pool*			m_firstPool;					// pointer to first memory pool
-	int				m_totalSize;					// total allocation size so far
-	int				m_memUsed;						// # of bytes of memory reserved
+	size_t			m_totalSize;					// total allocation size so far
+	size_t			m_memUsed;						// # of bytes of memory reserved
 	UINT32			m_freeListMask;					// free list bit mask indicating which freelist entries are free
 	FreeHeader*		m_freeList[32];					// 32 free lists
 

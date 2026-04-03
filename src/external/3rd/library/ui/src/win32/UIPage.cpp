@@ -984,7 +984,7 @@ void UIPage::GetChildren( UIObjectList &Out ) const
 }
 
 //======================================================================================
-unsigned long UIPage::GetChildCount () const
+size_t UIPage::GetChildCount () const
 {
 	return mObjects->size();
 }
@@ -993,7 +993,7 @@ unsigned long UIPage::GetChildCount () const
 UIBaseObject *UIPage::GetChild( const char *ChildName ) const
 {
 	const char *pSeparator = strchr( ChildName, '.' );
-	int					len;
+	ptrdiff_t len;
 
 	if( pSeparator )
 		len = pSeparator - ChildName;

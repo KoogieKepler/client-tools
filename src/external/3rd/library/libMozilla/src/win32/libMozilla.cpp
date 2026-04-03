@@ -18,9 +18,6 @@
 #endif
 
 #include <mozilla-config.h>
-#undef WINVER
-#define WINVER 0x0502
-
 #include <windows.h>
 
 #define MOZILLA_INTERNAL_API 1
@@ -76,7 +73,7 @@
 #include <nsXPCOM.h>
 #include <nsXULAppAPI.h>
 
-#include <windows.h>
+
 
 #ifndef MAX_URI_LEN
 #define MAX_URI_LEN 1024   // reasonable default for legacy systems
@@ -832,7 +829,7 @@ namespace libMozilla
             nsCString aStr;
             aLocation->GetSpec( aStr );
 
-            const unsigned kuLen = aStr.Length();
+            const auto kuLen = aStr.Length();
 
             if (kuLen == 0)
             {

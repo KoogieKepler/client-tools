@@ -141,9 +141,7 @@ bool UIGrid::SetProperty( const UILowerString & Name, const UIString &Value )
 
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;
-
-		if( Name.equals (PropertyName::SelectedItem.c_str (), len))
+		if( Name.equals (PropertyName::SelectedItem.c_str (), pSeparator))
 		{
 			if( mSelectedDataObject )
 				mSelectedDataObject->SetProperty( UILowerString (Name.get ().substr (pSeparator + 1)), Value );
@@ -202,9 +200,7 @@ bool UIGrid::GetProperty( const UILowerString & Name, UIString &Value ) const
 
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;
-
-		if( Name.equals (PropertyName::SelectedItem.c_str (), len))
+		if( Name.equals (PropertyName::SelectedItem.c_str (), pSeparator))
 		{
 			if( mSelectedDataObject )
 				mSelectedDataObject->GetProperty( UILowerString (Name.get ().substr (pSeparator + 1)), Value );

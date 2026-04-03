@@ -447,12 +447,6 @@ void ZGradient::interpolateList	(float* dst, const ByteLoc* src, int N)
  * Notes:			assumes m_zmin,m_zmax,m_mode have been configured
  *
  *****************************************************************************/
-
-// fix MSVC compiler bug by force-improving floating point consistency
-#if defined (DPVS_BUILD_MSC)
-#	pragma optimize ("p",on)			
-#endif
-
 void ZGradient::setupPlane	(int index, const Vector3& a, const Vector3& b, const Vector3& c)
 {
 	DPVS_ASSERT(index>=0 && index < 6);

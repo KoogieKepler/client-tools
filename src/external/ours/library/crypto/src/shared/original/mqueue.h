@@ -33,7 +33,7 @@ public:
 
 	unsigned long TotalBytesRetrievable() const
 		{return m_queue.MaxRetrievable();}
-	unsigned int NumberOfMessages() const
+	size_t NumberOfMessages() const
 		{return m_lengths.size()-1;}
 	bool RetrieveNextMessage();
 

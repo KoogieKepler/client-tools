@@ -1360,8 +1360,9 @@ const char* Library::getInfoString (InfoString t)
 	{
 		case VERSION:
 		{
-			static char s_tmp[64];
-			sprintf (s_tmp,"dPVS %d.%d.%d",DPVS_VERSION_MAJOR, DPVS_VERSION_MINOR, DPVS_VERSION_REVIS);
+			constexpr const size_t BUFFER_SIZE = 64;
+			static char s_tmp[BUFFER_SIZE];
+			sprintf_s(s_tmp, BUFFER_SIZE, "dPVS %d.%d.%d",DPVS_VERSION_MAJOR, DPVS_VERSION_MINOR, DPVS_VERSION_REVIS);
 			return s_tmp;
 		}
 
@@ -1630,7 +1631,7 @@ int Library::textCommand(Commander* commander, const char* cmd)
 		Debug::print ("respect\n");
 //		Memory::dump();
 
-		int total = Memory::getMemoryReserved();
+		size_t total = Memory::getMemoryReserved();
 		int silh  = SilhouetteCache::get()->getMemoryUsed();
 		int der   = Math::intFloor(Library::getStatistic(Library::STAT_MODELDERIVEDMEMORYUSED));
 		int obs   = Math::intFloor(Library::getStatistic(Library::STAT_LIVEOBJECTS)) * (sizeof(Object)+sizeof(ImpObject));
@@ -1639,8 +1640,8 @@ int Library::textCommand(Commander* commander, const char* cmd)
 		int inst  = IDatabase::getInstanceMemoryUsed();
 		int model = Math::intFloor(Library::getStatistic(Library::STAT_LIVEMODELS)) * (sizeof(MeshModel)+sizeof(ImpMeshModel));
 		int tmp   = g_tempAllocator.getSize();
-		int buf   = total - Memory::getMemoryUsed();
-		int other = total-(silh+der+topo+obs+node+inst+model+tmp+buf);
+		size_t buf   = total - Memory::getMemoryUsed();
+		size_t other = total-(silh+der+topo+obs+node+inst+model+tmp+buf);
 
 		Debug::print ("silhouette cache    = %-7d (%.2f%%)\n",silh,(100.0f*silh) / total);
 		Debug::print ("models              = %-7d (%.2f%%)\n",model,(100.0f*model) / total);

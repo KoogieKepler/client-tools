@@ -31,14 +31,24 @@
 #pragma warning(pop)
 #endif //DPVS_OUTPUT_PORTAL_TRAVERSAL
 
-
 namespace DPVS
 {
-	template <> unsigned int HashKey<RecursionSolver::Transition>::getHashValue (const RecursionSolver::Transition& s)	
-	{ 
-		return (unsigned int)((signed int)(s.m_s) + (signed int)(s.m_d)*1937);	// ad-hoc hash function
+	template <>
+	unsigned int HashKey<RecursionSolver::Transition>::getHashValue(const RecursionSolver::Transition& s)
+	{
+		uintptr_t a = reinterpret_cast<uintptr_t>(s.m_s);
+		uintptr_t b = reinterpret_cast<uintptr_t>(s.m_d);
+
+#if UINTPTR_MAX > 0xFFFFFFFFu
+		// Fold high bits down on 64-bit
+		a ^= (a >> 32);
+		b ^= (b >> 32);
+#endif
+
+		// Keep original "ad-hoc" flavor: combine with a prime-ish constant
+		return static_cast<unsigned int>(a + b * 1937u);
 	}
-} // DPVS
+}
 
 using namespace DPVS;
 

@@ -249,7 +249,7 @@ bool  UIComboBox::SetProperty (const UILowerString & Name, const UIString &Value
 
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;
+		const size_t len = pSeparator;
 
 		if( Name.equals (PropertyName::SelectedItem.c_str (), len))
 		{
@@ -416,9 +416,7 @@ bool  UIComboBox::GetProperty (const UILowerString & Name, UIString &Value) cons
 
 	if( pSeparator != std::string::npos)
 	{
-		const int len = pSeparator;
-
-		if( Name.equals (PropertyName::SelectedItem.c_str (), len))
+		if( Name.equals (PropertyName::SelectedItem.c_str (), pSeparator))
 		{
 			UIData const * const selectedDataObject = GetDataAtIndex(GetSelectedIndex());
 

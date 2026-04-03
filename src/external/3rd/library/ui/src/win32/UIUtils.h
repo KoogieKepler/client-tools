@@ -55,8 +55,10 @@ namespace UIUtils
 	bool					ParseLayout     ( const UIString &, UIStyle::Layout &  );
 
 	bool					FormatBoolean   ( UIString &, const bool      );
-	bool					FormatLong      ( UIString &, const long      );
-	bool					FormatInteger   ( UIString &, const int       );
+	bool					FormatLong		( UIString &, const long      );
+	bool					FormatLong      ( UIString &, const unsigned long   );
+	bool					FormatInteger(UIString&, const int);
+	bool					FormatInteger   ( UIString &, const char16_t);
 	bool					FormatFloat     ( UIString &, const float     );
 	bool					FormatPoint     ( UIString &, const UIPoint & );
 	bool					FormatFloatPoint( UIString &, const UIFloatPoint & );
@@ -179,6 +181,11 @@ namespace UIUtils
 	inline bool FormatInteger ( UIString &Out, const int In )
 	{
 		return FormatLong (Out, static_cast<long>(In));
+	}
+
+	bool FormatInteger(UIString& Out, const char16_t In)
+	{
+		return FormatLong(Out, static_cast<long>(In));
 	}
 
 	//----------------------------------------------------------------------

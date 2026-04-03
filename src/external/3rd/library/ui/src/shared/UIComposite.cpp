@@ -1045,7 +1045,7 @@ UIPoint UIComposite::PackSkinned()
 
 				for (size_t fillerCount = 0; fillerCount < requiredFillerWidgetCount; ++fillerCount) 
 				{
-					UIPoint fillerLocation = startFillerLocation + UIPoint(fillerStepSize.x * fillerCount, fillerStepSize.y * fillerCount);
+					UIPoint fillerLocation = startFillerLocation + UIPoint(fillerStepSize.x * static_cast<long>(fillerCount), fillerStepSize.y * static_cast<long>(fillerCount));
 					UIWidget * const filler = UI_ASOBJECT(UIWidget, wv[fillerCount + 1]);
 					if (filler) 
 					{

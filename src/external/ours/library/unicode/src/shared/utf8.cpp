@@ -228,7 +228,7 @@ Unicode::String UTF8ToUnicode(const char* source)
 {
 	Unicode::String s;   // start empty
 
-	int length = strlen(source) + 1;
+	int length = static_cast<int>(strlen(source) + 1);
 	UTF16* buffer = new UTF16[length];
 
 	if (buffer != NULL)

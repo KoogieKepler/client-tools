@@ -350,8 +350,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::pack(ByteStream & targ
 {
 	using Archive::put;
 	typename std::map<KeyType, ValueType>::const_iterator i;
-	put(target, container.size());
-	put(target, baselineCommandCount);
+	putSize(target, container.size());
+	putSize(target, baselineCommandCount);
 	unsigned char cmd;
 	for(i = container.begin(); i != container.end(); ++i)
 	{
@@ -377,8 +377,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::pack(ByteStream & targ
 {
 	using Archive::put;
 
-	put(target, data.size());
-	put(target, static_cast<size_t>(0)); // baselineCommandCount
+	putSize(target, data.size());
+	putSize(target, static_cast<size_t>(0)); // baselineCommandCount
 	for(typename std::vector<Command>::const_iterator c(data.begin()); c != data.end(); ++c)
 	{
 		assert(c->cmd == Command::ADD); // only add is valid in packing the whole container
@@ -408,8 +408,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::packDelta(ByteStream &
 {
 	using Archive::put;
 
-	put(target, changes.size());
-	put(target, baselineCommandCount);
+	putSize(target, changes.size());
+	putSize(target, baselineCommandCount);
 	for (typename std::vector<Command>::iterator i = changes.begin(); i != changes.end(); ++i)
 	{
 		const Command & c = (*i);

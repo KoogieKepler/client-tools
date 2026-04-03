@@ -50,7 +50,7 @@ public:
 	virtual bool            RemoveChild                  ( UIBaseObject * );
 	virtual void            SelectChild                  ( UIBaseObject * );
 	virtual void            GetChildren                  ( UIObjectList & ) const;
-	virtual unsigned long   GetChildCount                () const;
+	virtual size_t			GetChildCount(void) const;
 	virtual bool            CanChildMove                 ( UIBaseObject *, ChildMovementDirection );
 	virtual bool            MoveChild                    ( UIBaseObject *, ChildMovementDirection );
 	        void            ChangeFocusOrder             (UIWidget *insertBefore, UIWidget *child);

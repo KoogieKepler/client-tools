@@ -157,18 +157,25 @@ template <class T> DPVS_FORCE_INLINE void	DELETE				(T* p)
 		FREE(p); 
 	}
 }
-template <class T> DPVS_FORCE_INLINE void	DELETE_ARRAY		(T* p) 
-{ 
-	if (IsBuiltin<T>::eval())			// handle built-in types separately
-		FREE(p);						// FREE handles NULL pointer checks internally (less code bloat this way)
-	else if (p) 
-	{ 
-		int* q = reinterpret_cast<int*>(((reinterpret_cast<char*>(p))-16)); 
-		int elems	= *q; 
-		DPVS_ASSERT(elems >= 0);	
-		for (int i = 0; i < elems; i++)	
-			(p+i)->~T(); 
-		FREE(q);
+
+template <class T>
+DPVS_FORCE_INLINE void DELETE_ARRAY(T* p)
+{
+	if (IsBuiltin<T>::eval())
+	{
+		FREE(p); // FREE handles NULL checks internally
+	}
+	else if (p)
+	{
+		char* base = reinterpret_cast<char*>(p) - 16;
+		size_t elems = *reinterpret_cast<size_t*>(base);
+
+		for (size_t i = 0; i < elems; ++i)
+		{
+			(p + i)->~T();
+		}
+
+		FREE(base);
 	}
 }
 
@@ -177,19 +184,30 @@ template <class T> DPVS_FORCE_INLINE void	DELETE_ARRAY		(T* p)
 #endif
 
 template <class T> DPVS_FORCE_INLINE T*	NEW					(void) 			{ void* p = MALLOC(sizeof(T)); return new(p) T; }
-template <class T> DPVS_FORCE_INLINE T*	NEW_ARRAY			(int elems)	
-{ 
-	if (IsBuiltin<T>::eval())				// handle built-in types separately
-		return (T*)MALLOC(elems*sizeof(T));
+template <class T>
+DPVS_FORCE_INLINE T* NEW_ARRAY(size_t elems)
+{
+	if (IsBuiltin<T>::eval()) // handle built-in types separately
+	{
+		return static_cast<T*>(MALLOC(elems * sizeof(T)));
+	}
 	else
 	{
-		DPVS_ASSERT(elems >= 0); 
-		char* p = reinterpret_cast<char*>(MALLOC(sizeof(T) * elems + 16)); 
-		*(reinterpret_cast<int*>(p)) = elems; 
-		p+=16; 
-		for (int i = 0; i < elems; i++) 
+		// Allocate extra header space
+		char* p = static_cast<char*>(
+			MALLOC(sizeof(T) * elems + 16)
+			);
+
+		// Store element count safely
+		*reinterpret_cast<size_t*>(p) = elems;
+		p += 16;
+
+		for (size_t i = 0; i < elems; ++i)
+		{
 			new (static_cast<void*>(p + i * sizeof(T))) T;
-		return reinterpret_cast<T*>(p); 
+		}
+
+		return reinterpret_cast<T*>(p);
 	}
 }
 

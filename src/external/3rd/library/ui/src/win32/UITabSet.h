@@ -47,7 +47,7 @@ public:
 	virtual bool						RemoveChild( UIBaseObject * );
 	virtual void						SelectChild( UIBaseObject * );
 	virtual void						GetChildren( UIObjectList & ) const;
-	virtual unsigned long		GetChildCount( void ) const;
+	virtual size_t		GetChildCount( void ) const;
 	virtual bool						CanChildMove( UIBaseObject *, ChildMovementDirection );
 	virtual bool						MoveChild( UIBaseObject *, ChildMovementDirection );
 	virtual UIWidget			 *GetWidgetFromPoint( const UIPoint & ) const;

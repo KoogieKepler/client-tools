@@ -66,8 +66,8 @@ bool UIBoundaryPolygon::hitTest (const UIPoint & pt) const
 		if (((pt1.y <= pt.y) && (pt.y < pt2.y)) || ((pt2.y <= pt.y) && (pt.y < pt1.y)))
 		{
 //			const float val = ((pt2.x - pt1.x) * (x - pt1.y)) / (pt2.y - pt1.y) + pt1.x;
-
-			const long val = static_cast<long>(static_cast<float>((pt2.x - pt1.x) * (pt.x - pt1.y)) / static_cast<float>(pt2.y - pt1.y)) + pt1.x;
+			
+			const UIScalar val = static_cast<UIScalar>(static_cast<float>((pt2.x - pt1.x) * (pt.x - pt1.y)) / static_cast<float>(pt2.y - pt1.y)) + pt1.x;
 			if (pt.x < val)
 				in = !in;
 		}

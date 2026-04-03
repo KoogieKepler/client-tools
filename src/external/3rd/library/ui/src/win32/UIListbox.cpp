@@ -442,14 +442,14 @@ void UIListbox::GetScrollExtent( UISize &Out ) const
 			else
 				Out.x = TemplateSize.x;
 
-			Out.y = TemplateSize.y * mDataSource->GetChildCount();
+			Out.y = TemplateSize.y * static_cast<long>(mDataSource->GetChildCount());
 
 			if( Size.y > Out.y )
 				Out.y = Size.y;
 		}
 		else
 		{
-			Out.x = TemplateSize.x * mDataSource->GetChildCount();
+			Out.x = TemplateSize.x * static_cast<long>(mDataSource->GetChildCount());
 
 			if( Size.x > Out.x )
 				Out.x = Size.x;
@@ -490,15 +490,15 @@ void UIListbox::Render( UICanvas &DestinationCanvas ) const
 		if( mStyle->GetLayout() == UIStyle::L_vertical )
 		{
 			Dimensions.x = 1;
-			Dimensions.y = CurrentData.size();
+			Dimensions.y = static_cast<long>(CurrentData.size());
 		}
 		else
 		{
-			Dimensions.x = CurrentData.size();
+			Dimensions.x = static_cast<long>(CurrentData.size());
 			Dimensions.y = 1;
 		}
 
-		long  DataSize      = CurrentData.size();
+		const size_t  DataSize      = CurrentData.size();
 		//bool *SelectedItems = new bool[DataSize];
 		if(DataSize > mSelectedItemsAllocatedSize)
 		{
@@ -507,7 +507,7 @@ void UIListbox::Render( UICanvas &DestinationCanvas ) const
 			mSelectedItems = new bool[mSelectedItemsAllocatedSize];
 		}
 
-		for( long i = 0; i < DataSize; ++i )
+		for( size_t i = 0; i < DataSize; ++i )
 		{
 			if( i == mSelection )
 				mSelectedItems[i] = true;
@@ -648,15 +648,15 @@ void UIListbox::SetSelectionIndex( long In )
 		SendCallback( &UIEventCallback::OnListboxSelectionChanged, PropertyName::OnSelect );
 }
 
-void UIListbox::ScrollTo( long In )
+void UIListbox::ScrollTo(size_t In )
 {
 	if( !mTemplate )
 		return;
 
 	const UIPoint & ScrollLocation = GetScrollLocation();
-	UISize	 TemplateSize;
-	int			 ItemCount;
-	int			 ItemsPerPage;
+	UISize		 TemplateSize;
+	size_t		ItemCount;
+	size_t		ItemsPerPage;
 
 	mTemplate->GetSize( TemplateSize );
 
@@ -672,9 +672,6 @@ void UIListbox::ScrollTo( long In )
 
 	if( (ItemCount - In) < ItemsPerPage )
 		In = ItemCount - ItemsPerPage;
-
-	if( In < 0 )
-		In = 0;
 
 	if( mStyle->GetLayout() == UIStyle::L_vertical )
 	{

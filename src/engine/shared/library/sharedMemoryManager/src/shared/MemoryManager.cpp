@@ -66,10 +66,10 @@ namespace MemoryManagerNamespace
 	{
 	public:
 
-		SystemAllocation(int size);
+		SystemAllocation(size_t size);
 		~SystemAllocation();
 
-		int getSize();
+		size_t getSize();
 
 		SystemAllocation * getNext();
 		void setNext(SystemAllocation *);
@@ -79,10 +79,14 @@ namespace MemoryManagerNamespace
 
 	private:
 
-		int m_size;
-		SystemAllocation * m_next;
-		int m_pad1;
-		int m_pad2;
+		size_t m_size;
+		SystemAllocation* m_next = nullptr;
+
+		// if x86 add padding to align to 16 bytes
+#ifdef _M_IX86
+		int m_pad1 = 0;
+		int m_pad2 = 0;
+#endif // _M_IX86
 	};
 
 
@@ -105,7 +109,7 @@ namespace MemoryManagerNamespace
 		bool    isFree() const;
 		void    setFree(bool free);
 
-		int     getSize() const;
+		size_t  getSize() const;
 
 	private:
 
@@ -131,7 +135,7 @@ namespace MemoryManagerNamespace
 
 	void       addToFreeList(Block * block);
 	void       removeFromFreeList(FreeBlock * block);
-	FreeBlock *searchFreeList(int blockSize);
+	FreeBlock *searchFreeList(size_t blockSize);
 
 	class FreeBlock : public Block
 	{
@@ -139,7 +143,7 @@ namespace MemoryManagerNamespace
 
 		friend void       addToFreeList(Block *block);
 		friend void       removeFromFreeList(FreeBlock *block);
-		friend FreeBlock *searchFreeList(int blockSize);
+		friend FreeBlock *searchFreeList(size_t blockSize);
 
 	private:
 		FreeBlock *    m_smallerFreeBlock;
@@ -183,8 +187,8 @@ namespace MemoryManagerNamespace
 	void logAllocationsNextFrame();
 #endif
 
-	int convertBytesToMegabytesForSystemAllocation(int bytes);
-	void allocateSystemMemory(int megabytes);
+	size_t convertBytesToMegabytesForSystemAllocation(size_t bytes);
+	void allocateSystemMemory(size_t megabytes);
 
 	int          min(int a, int b);
 	int          max(int a, int b);
@@ -197,7 +201,7 @@ namespace MemoryManagerNamespace
 	int    quickGuessIsValidPointerFromHeap(void const *);
 	int    authoritativeIsValidPointerFromHeap(void const *);
 
-	void    emitCharacters(char * & buffer, int blockSize, int & carryOverFree, int & carryOverUsed, int newFree, int newUsed, char const * const bufferOverrunAddress);
+	void    emitCharacters(char * & buffer, size_t blockSize, size_t& carryOverFree, size_t& carryOverUsed, size_t newFree, size_t newUsed, char const * const bufferOverrunAddress);
 
 	bool   reportToFile(char const *fileName, bool leak);
 	void   outputDebugStringWrapper(char const * message);
@@ -205,22 +209,22 @@ namespace MemoryManagerNamespace
 
 	int const             cms_blockSize              = (sizeof(Block) + 15) & (~15);
 	int const             cms_freeBlockSize          = (sizeof(FreeBlock) + 15) & (~15);
-	extern int const      cms_allocatedBlockSize     = (sizeof(AllocatedBlock) + 15) & (~15);
+	extern size_t const   cms_allocatedBlockSize     = (sizeof(AllocatedBlock) + 15) & (~15);
 	byte const            cms_guardFillPattern       = 0xAB;
 	byte const            cms_initializeFillPattern  = 0xCD;
 	byte const            cms_freeFillPattern        = 0xEF;
-	int const             cms_guardBandSize          = DO_GUARDS ? 16 : 0;
+	size_t const          cms_guardBandSize          = DO_GUARDS ? 16 : 0;
 
-	int const cms_systemAllocationRoundSize = 4 * 1024 * 1024;
-	int const cms_systemAllocationMinimumSize = 4 * 1024 * 1024;
+	size_t const cms_systemAllocationRoundSize = 4 * 1024 * 1024;
+	size_t const cms_systemAllocationMinimumSize = 4 * 1024 * 1024;
 
 	bool                  ms_installed;
 	bool                  ms_limitSet;
 	bool                  ms_hardLimit;
-	int                   ms_limitMegabytes = 2048;
+	size_t                ms_limitMegabytes = 2048;
 	SystemAllocation *    ms_firstSystemAllocation;
 	int                   ms_numberOfSystemAllocations;
-	int                   ms_systemMemoryAllocatedMegabytes;
+	size_t                ms_systemMemoryAllocatedMegabytes;
 	bool                  ms_reportAllocations;
 //	bool                  ms_logEachAlloc;
 
@@ -251,7 +255,7 @@ namespace MemoryManagerNamespace
 	FreeBlock *           ms_firstFreeBlock;
 
 	int                   ms_allocateCalls;
-	unsigned long         ms_allocateBytesTotal;
+	size_t				  ms_allocateBytesTotal;
 #ifndef _WIN32
 	int                   ms_processVmSizeKBytes;
 #endif
@@ -267,13 +271,13 @@ namespace MemoryManagerNamespace
 #endif
 
 #if DO_TRACK || DO_GUARDS
-	unsigned long         ms_currentBytesRequested;
+	size_t				  ms_currentBytesRequested;
 #endif
-	unsigned long         ms_currentBytesAllocated;
+	size_t				  ms_currentBytesAllocated;
 #if DO_TRACK
-	unsigned long         ms_currentBytesAllocatedNoLeakTest;
+	size_t				  ms_currentBytesAllocatedNoLeakTest;
 #endif
-	unsigned long         ms_maxBytesAllocated;
+	size_t				  ms_maxBytesAllocated;
 
 	bool                  ms_allowNameLookup = true;
 	int                   ms_logMessageFd = -1;
@@ -285,12 +289,13 @@ using namespace MemoryManagerNamespace;
 
 // ======================================================================
 
-SystemAllocation::SystemAllocation(int size)
-:
-	m_size(size),
-	m_next(NULL),
-	m_pad1(0),
-	m_pad2(0)
+SystemAllocation::SystemAllocation(size_t size)
+: m_size(size)
+, m_next(nullptr)
+#ifdef _M_IX86
+, m_pad1(0)
+, m_pad2(0)
+#endif // _M_IX86
 {
 	DEBUG_FATAL(sizeof(*this) != cms_blockSize, ("SystemAllocation size is not %d bytes", cms_blockSize));
 
@@ -330,7 +335,7 @@ SystemAllocation::~SystemAllocation()
 
 // ----------------------------------------------------------------------
 
-int SystemAllocation::getSize()
+size_t SystemAllocation::getSize()
 {
 	return m_size;
 }
@@ -402,7 +407,7 @@ inline Block const * Block::getNext() const
 
 inline void Block::setNext(Block *next)
 {
-	DEBUG_FATAL(next && reinterpret_cast<int>(next) - reinterpret_cast<int>(this) < cms_blockSize, ("too small"));
+	DEBUG_FATAL(next && reinterpret_cast<uintptr_t>(next) - reinterpret_cast<uintptr_t>(this) < cms_blockSize, ("too small"));
 	m_next = next;
 }
 
@@ -422,7 +427,7 @@ inline void Block::setFree(bool free)
 
 // ----------------------------------------------------------------------
 
-inline int Block::getSize() const
+inline size_t Block::getSize() const
 {
 	return reinterpret_cast<byte const *>(m_next) - reinterpret_cast<byte const *>(this);
 }
@@ -553,7 +558,7 @@ void  MemoryManager::setLimit(int megabytes, bool hardLimit, bool preallocate)
 
 // ----------------------------------------------------------------------
 
-int MemoryManager::getLimit()
+size_t MemoryManager::getLimit()
 {
 	return ms_limitMegabytes;
 }
@@ -674,7 +679,7 @@ MemoryManager::~MemoryManager()
 
 // ----------------------------------------------------------------------
 
-int MemoryManagerNamespace::convertBytesToMegabytesForSystemAllocation(int systemAllocationSize)
+size_t MemoryManagerNamespace::convertBytesToMegabytesForSystemAllocation(size_t systemAllocationSize)
 {
 	if (systemAllocationSize < cms_systemAllocationMinimumSize)
 		systemAllocationSize = cms_systemAllocationMinimumSize;
@@ -686,7 +691,7 @@ int MemoryManagerNamespace::convertBytesToMegabytesForSystemAllocation(int syste
 
 // ----------------------------------------------------------------------
 
-void MemoryManagerNamespace::allocateSystemMemory(int megabytes)
+void MemoryManagerNamespace::allocateSystemMemory(size_t megabytes)
 {
 	if (ms_hardLimit && ms_systemMemoryAllocatedMegabytes + megabytes > ms_limitMegabytes)
 	{
@@ -722,7 +727,7 @@ void MemoryManagerNamespace::allocateSystemMemory(int megabytes)
 
 // ----------------------------------------------------------------------
 
-unsigned long MemoryManager::getCurrentNumberOfBytesAllocated(const int processId)
+size_t MemoryManager::getCurrentNumberOfBytesAllocated(const int processId)
 {	
 	UNREF(processId);
 	return ms_currentBytesAllocated;
@@ -741,14 +746,14 @@ unsigned long MemoryManager::getCurrentNumberOfBytesAllocatedNoLeakTest()
 
 // ----------------------------------------------------------------------
 
-unsigned long MemoryManager::getMaximumNumberOfBytesAllocated()
+size_t MemoryManager::getMaximumNumberOfBytesAllocated()
 {
 	return ms_maxBytesAllocated;
 }
 
 // ----------------------------------------------------------------------
 
-int MemoryManager::getSystemMemoryAllocatedMegabytes()
+size_t MemoryManager::getSystemMemoryAllocatedMegabytes()
 {
 	return ms_systemMemoryAllocatedMegabytes;
 }
@@ -836,11 +841,11 @@ void MemoryManagerNamespace::logAllocationsNextFrame()
 
 // ----------------------------------------------------------------------
 
-void MemoryManagerNamespace::emitCharacters(char * & buffer, int blockSize, int & carryOverFree, int & carryOverUsed, int newFree, int newUsed, char const * const bufferOverrunAddress)
+void MemoryManagerNamespace::emitCharacters(char * & buffer, size_t blockSize, size_t& carryOverFree, size_t& carryOverUsed, size_t newFree, size_t newUsed, char const * const bufferOverrunAddress)
 {
 	while (carryOverFree + carryOverUsed + newFree + newUsed >= blockSize)
 	{
-		int const absorbNew = blockSize - (carryOverUsed + carryOverFree);
+		size_t const absorbNew = blockSize - (carryOverUsed + carryOverFree);
 		if (newFree)
 		{
 			carryOverFree += absorbNew;
@@ -859,7 +864,7 @@ void MemoryManagerNamespace::emitCharacters(char * & buffer, int blockSize, int 
 				*buffer = '*';
 			else
 			{
-				int const letter = (carryOverUsed * 26) / blockSize;
+				size_t const letter = (carryOverUsed * 26) / blockSize;
 				*buffer = static_cast<char>('A' + letter);
 			}
 		++buffer;
@@ -884,16 +889,16 @@ void MemoryManager::debugReportMap()
 	for (SystemAllocation * systemAllocation = ms_firstSystemAllocation; systemAllocation; systemAllocation = systemAllocation->getNext())
 	{
 		char buffer[128];
-		int const numberOfCharactersPerRow = 64;
+		size_t const numberOfCharactersPerRow = 64;
 
-		snprintf(buffer, sizeof(buffer)-1, "%8p %3dmb : ", systemAllocation, systemAllocation->getSize() / (1024 * 1024));
+		snprintf(buffer, sizeof(buffer)-1, "%8p %3zumb : ", (void*)systemAllocation, systemAllocation->getSize() / (1024 * 1024));
 		buffer[sizeof(buffer)-1] = '\0';
 
-		int const headerLength = strlen(buffer);
-		int const characterSize = systemAllocation->getSize() / numberOfCharactersPerRow;
+		size_t const headerLength = strlen(buffer);
+		size_t const characterSize = systemAllocation->getSize() / numberOfCharactersPerRow;
 
-		int carryOverUsed = 0;
-		int carryOverFree = 0;
+		size_t carryOverUsed = 0;
+		size_t carryOverFree = 0;
 		char * b = buffer + headerLength;
 		char const * const bufferOverrunAddress = buffer + sizeof(buffer);
 		for (Block * block = systemAllocation->getFirstMemoryBlock()->getNext(); block != systemAllocation->getLastMemoryBlock(); block = block->getNext())
@@ -927,14 +932,14 @@ void MemoryManagerNamespace::addToFreeList(Block * block)
 	// @todo consider making the ternary search tree balanced
 
 	FreeBlock *   freeBlock     = static_cast<FreeBlock *>(block);
-	int const     freeBlockSize = freeBlock->getSize();
+	size_t const  freeBlockSize = freeBlock->getSize();
 	FreeBlock *   parent        = NULL;
 	FreeBlock * * next          = &ms_firstFreeBlock;
 	FreeBlock *   same          = 0;
 
 	for (FreeBlock * current = ms_firstFreeBlock; current; parent = current, current = *next)
 	{
-		int const currentBlockSize = current->getSize();
+		size_t const currentBlockSize = current->getSize();
 		if (freeBlockSize < currentBlockSize)
 			next = &current->m_smallerFreeBlock;
 		else
@@ -1110,13 +1115,13 @@ void MemoryManagerNamespace::removeFromFreeList(FreeBlock * block)
 
 // ----------------------------------------------------------------------
 
-FreeBlock *MemoryManagerNamespace::searchFreeList(int blockSize)
+FreeBlock *MemoryManagerNamespace::searchFreeList(size_t blockSize)
 {
 	FreeBlock * result = NULL;
 	FreeBlock * current = ms_firstFreeBlock;
 	while (current)
 	{
-		int const currentBlockSize = current->getSize();
+		size_t const currentBlockSize = current->getSize();
 
 		if (currentBlockSize < blockSize)
 		{
@@ -1152,7 +1157,7 @@ FreeBlock *MemoryManagerNamespace::searchFreeList(int blockSize)
  * @param array  True if the array form of operator new was used, false if the scalar form was used
  */
 
-void * MemoryManager::allocate(size_t size, uint32 owner, bool array, bool leakTest)
+void * MemoryManager::allocate(size_t size, uintptr_t owner, bool array, bool leakTest)
 {
 	if (!ms_installed)
 		new(ms_memoryManagerBuffer) MemoryManager;
@@ -1198,7 +1203,7 @@ void * MemoryManager::allocate(size_t size, uint32 owner, bool array, bool leakT
 	ms_criticalSection->enter();
 
 		// get the size of the allocation
-		int allocSize = (cms_allocatedBlockSize + cms_guardBandSize + (size ? static_cast<int>(size) : 1) + cms_guardBandSize + 15) & ~15;
+		size_t allocSize = (cms_allocatedBlockSize + cms_guardBandSize + (size ? static_cast<int>(size) : 1) + cms_guardBandSize + 15) & ~15;
 
 		FreeBlock * bestFreeBlock = NULL;
 		for (int tries = 0; !bestFreeBlock && tries < 2; ++tries)
@@ -1326,7 +1331,7 @@ void * MemoryManager::allocate(size_t size, uint32 owner, bool array, bool leakT
 
 	ms_criticalSection->leave();
 
-	DEBUG_REPORT_LOG_PRINT(ms_debugReportLogMemoryAllocFreePointers, ("MM::alloc %08x\n", reinterpret_cast<int>(memory)));
+	DEBUG_REPORT_LOG_PRINT(ms_debugReportLogMemoryAllocFreePointers, ("MM::alloc %8p\n", memory));
 
 #ifdef _DEBUG
 	if (ms_debugProfileAllocate)
@@ -1345,7 +1350,7 @@ void *MemoryManager::reallocate(void *userPointer, size_t newSize)
 {
 	AllocatedBlock *allocatedBlock = 0;
 	bool array = false;
-	int oldSize = 0;
+	size_t oldSize = 0;
 
 	if (userPointer)
 	{
@@ -1364,11 +1369,11 @@ void *MemoryManager::reallocate(void *userPointer, size_t newSize)
 		#if DO_TRACK || DO_GUARDS
 		oldSize = allocatedBlock->getRequestedSize();
 		#else
-		oldSize = allocatedBlock->getSize()-cms_allocatedBlockSize;
+		oldSize = allocatedBlock->getSize() - cms_allocatedBlockSize;
 		#endif
 	}
 
-	if (newSize <= static_cast<size_t>(oldSize))
+	if (newSize <= oldSize)
 	{
 //		DEBUG_REPORT_LOG(ms_logEachAlloc, ("MemoryManager::reallocate() new_requested_size=%d, org ptr=%p, new ptr=%p\n", newSize, userPointer, userPointer));
 
@@ -1423,7 +1428,7 @@ void MemoryManager::free(void * userPointer, bool array)
 		verify(ms_debugVerifyGuardPatterns, ms_debugVerifyFreePatterns);
 #endif
 
-	DEBUG_REPORT_LOG_PRINT(ms_debugReportLogMemoryAllocFreePointers, ("MM::free %08x\n", reinterpret_cast<int>(userPointer)));
+	DEBUG_REPORT_LOG_PRINT(ms_debugReportLogMemoryAllocFreePointers, ("MM::free %p\n", userPointer));
 
 	UNREF(array);
 
@@ -1493,7 +1498,7 @@ void MemoryManager::free(void * userPointer, bool array)
 		}
 #endif
 
-		int const memorySize = allocatedBlock->getSize();
+		size_t const memorySize = allocatedBlock->getSize();
 
 		// wipe the user memory
 #if DO_FREE_FILLS
@@ -1750,15 +1755,15 @@ void MemoryManagerNamespace::report(AllocatedBlock const * block, bool leak)
 	char      libName[256];
 	char      fileName[256];
 	int       line = 0;
-	int const memory = reinterpret_cast<int>(reinterpret_cast<byte const *>(block) + cms_allocatedBlockSize + cms_guardBandSize);
+	size_t const memory = reinterpret_cast<uintptr_t const>(block) + cms_allocatedBlockSize + cms_guardBandSize;
 
 	if (ms_allowNameLookup && DebugHelp::lookupAddress(owner, libName, fileName, sizeof(fileName), line))
 	{
-		sprintf(buffer, "%s(%d) : %08X memory %s, %d bytes\n", fileName, line, memory, leak ? "leak" : "allocation", static_cast<int>(requestedSize));
+		sprintf(buffer, "%s(%d) : %zX memory %s, %d bytes\n", fileName, line, memory, leak ? "leak" : "allocation", static_cast<int>(requestedSize));
 	}
 	else
 	{
-		sprintf(buffer, "unknown(0x%08X) : %08X memory %s, %d bytes\n", static_cast<unsigned int>(owner), memory, leak ? "leak" : "allocation", static_cast<int>(requestedSize));
+		sprintf(buffer, "unknown(0x%08X) : %zX memory %s, %d bytes\n", static_cast<unsigned int>(owner), memory, leak ? "leak" : "allocation", static_cast<int>(requestedSize));
 	}
 
 	(*LogMessage)(buffer);
@@ -1826,7 +1831,7 @@ void MemoryManager::report()
 void MemoryManagerNamespace::logMessageToFd(char const *message)
 {
 	if (ms_logMessageFd >= 0)
-		_write(ms_logMessageFd, message, strlen(message));
+		_write(ms_logMessageFd, message, static_cast<unsigned int>(strlen(message)));
 }
 
 //-----------------------------------------------------------------------

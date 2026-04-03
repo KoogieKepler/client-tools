@@ -11,35 +11,54 @@
 
 // ======================================================================
 
-static void * __cdecl localAllocate(size_t size, uint32 owner, bool array, bool leakTest)
+static void * __cdecl localAllocate(size_t size, uintptr_t owner, bool array, bool leakTest)
 {
 	return MemoryManager::allocate(size, owner, array, leakTest);
 }
 
-static __declspec(naked) void * regexAllocate(size_t)
+#if defined(_M_IX86) // 32 bit x86
+
+static __declspec(naked) void* regexAllocate(size_t)
 {
-	_asm
-	{
-		// setup local call stack
-		push    ebp
-		mov     ebp, esp
+    __asm
+    {
+        // Prolog
+        push    ebp
+        mov     ebp, esp
 
-		// MemoryManager::alloc(size, [return address], false, true)
-		push    1
-		push    0
-		mov     eax, dword ptr [ebp+4]
-		push    eax
-		mov     eax, dword ptr [ebp+8]
-		push    eax
-		call    localAllocate
-		add     esp, 12
+        // localAllocate(size, returnAddress, false, true)
+        push    1                  // leakTest = true
+        push    0                  // array    = false
 
-		mov     esp, ebp
-		pop     ebp
-		ret
-	}
+        mov     eax, dword ptr[ebp + 4]  // return address (32-bit on x86)
+        push    eax                // owner
+
+        mov     eax, dword ptr[ebp + 8]  // size
+        push    eax
+
+        call    localAllocate
+		add     esp, 16            // 4 args * 4 bytes - Was this a bug fix?
+		// Previously was add esp, 12 - missing 4 bytes for the last argument cleanup
+        // pushing four arguments (1, 0, return address, size) which is 16 bytes.
+
+        // Epilog
+        mov     esp, ebp
+        pop     ebp
+        ret
+    }
 }
 
+#else // x64 (and other non-x86)
+
+#include <intrin.h>
+
+__declspec(noinline) static void* regexAllocate(size_t size)
+{
+    uintptr_t owner = reinterpret_cast<uintptr_t>(_ReturnAddress());
+    return localAllocate(size, owner, false, true);
+}
+
+#endif
 // ----------------------------------------------------------------------
 
 void *RegexServices::allocateMemory(size_t byteCount)

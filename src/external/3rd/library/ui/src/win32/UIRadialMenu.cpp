@@ -435,12 +435,12 @@ void UIRadialMenu::OnHide (UIWidget * context)
 
 //-----------------------------------------------------------------
 
-long UIRadialMenu::GetItemCount () const
+size_t UIRadialMenu::GetItemCount() const
 {
 	if (!mDataSource)
 		return 0;
 
-	return mDataSource->GetChildCount ();
+	return mDataSource->GetChildCount();
 };
 
 //----------------------------------------------------------------------

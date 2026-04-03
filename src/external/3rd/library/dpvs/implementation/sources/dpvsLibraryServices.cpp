@@ -76,8 +76,9 @@ void assertFail (const char* expr, const char* file, int line, const char* messa
 		// we don't use error messages that are longer than 1023 characters.
 		if (handler) // THERE MUST BE ONE!
 		{
-			char tmp[1024];
-			sprintf (tmp,"%s in file %s, line %d\n.%s\n",const_cast<char*>(expr),const_cast<char*>(file),line,message?const_cast<char*>(message):"");
+			const size_t MAX_MSG_LEN = 1024;
+			char tmp[MAX_MSG_LEN];
+			sprintf_s(tmp, MAX_MSG_LEN,"%s in file %s, line %d\n.%s\n",const_cast<char*>(expr),const_cast<char*>(file),line,message?const_cast<char*>(message):"");
 			handler->error (tmp);
 		}
 	}

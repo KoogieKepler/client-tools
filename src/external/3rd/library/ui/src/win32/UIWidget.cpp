@@ -3242,9 +3242,9 @@ bool UIWidget::GetProperty( const UILowerString & Name, UIString &Value ) const
 	else if( Name == PropertyName::Location )
 		return UIUtils::FormatPoint( Value, mLocation );
 	else if( Name == PropertyName::LocationX )
-		return UIUtils::FormatInteger( Value, mLocation.x );
+		return UIUtils::FormatLong( Value, mLocation.x );
 	else if( Name == PropertyName::LocationY )
-		return UIUtils::FormatInteger( Value, mLocation.y );
+		return UIUtils::FormatLong( Value, mLocation.y );
 
 	//----------------------------------------------------------------------
 
@@ -3272,9 +3272,9 @@ bool UIWidget::GetProperty( const UILowerString & Name, UIString &Value ) const
 	else if( Name == PropertyName::Size )
 		return UIUtils::FormatPoint( Value, mSize );
 	else if( Name == PropertyName::SizeX )
-		return UIUtils::FormatInteger( Value, mSize.x );
+		return UIUtils::FormatLong( Value, mSize.x );
 	else if( Name == PropertyName::SizeY )
-		return UIUtils::FormatInteger( Value, mSize.y );
+		return UIUtils::FormatLong( Value, mSize.y );
 
 	//----------------------------------------------------------------------
 
@@ -3295,18 +3295,18 @@ bool UIWidget::GetProperty( const UILowerString & Name, UIString &Value ) const
 	else if( Name == PropertyName::MinimumSize )
 		return UIUtils::FormatPoint( Value, mMinimumSize );
 	else if( Name == PropertyName::MinimumSizeX )
-		return UIUtils::FormatInteger( Value, mMinimumSize.x );
+		return UIUtils::FormatLong( Value, mMinimumSize.x );
 	else if( Name == PropertyName::MinimumSizeY )
-		return UIUtils::FormatInteger( Value, mMinimumSize.y );
+		return UIUtils::FormatLong( Value, mMinimumSize.y );
 
 	//----------------------------------------------------------------------
 
 	else if( Name == PropertyName::MaximumSize )
 		return UIUtils::FormatPoint( Value, mMaximumSize );
 	else if( Name == PropertyName::MaximumSizeX )
-		return UIUtils::FormatInteger( Value, mMaximumSize.x );
+		return UIUtils::FormatLong( Value, mMaximumSize.x );
 	else if( Name == PropertyName::MaximumSizeY )
-		return UIUtils::FormatInteger( Value, mMaximumSize.y );
+		return UIUtils::FormatLong( Value, mMaximumSize.y );
 
 	//----------------------------------------------------------------------
 	//-- scrollextents must be gotten via the virtual accessor

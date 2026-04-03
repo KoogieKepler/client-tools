@@ -508,7 +508,7 @@ void UITableHeader::RecreateButtons (bool force)
 		return;
 	}
 
-	const long numColumns = tableModel->GetColumnCount ();
+	const size_t numColumns = tableModel->GetColumnCount();
 
 	const UIObjectList & olist = GetChildrenRef ();
 	if (force || !mHasRecreated || numColumns + (numColumns - 1) != static_cast<int>(olist.size ()))
@@ -517,7 +517,7 @@ void UITableHeader::RecreateButtons (bool force)
 
 		mDividerButtonDown = false;
 
-		for (int i = 0; i < numColumns; ++i)
+		for (size_t i = 0; i < numColumns; ++i)
 		{
 			if (i != 0)
 			{
@@ -555,7 +555,7 @@ void UITableHeader::UpdateButtonLayout ()
 	if (!tableModel)
 		return;
 
-	const long numColumns = tableModel->GetColumnCount ();
+	const size_t numColumns = tableModel->GetColumnCount();
 
 	if (static_cast<int>(GetChildCount ()) < numColumns)
 	{
@@ -642,7 +642,7 @@ void UITableHeader::UpdateButtonLabels ()
 	if (!tableModel)
 		return;
 
-	const long numColumns = tableModel->GetColumnCount ();
+	const size_t numColumns = tableModel->GetColumnCount();
 
 	if (static_cast<int>(GetChildCount ()) < numColumns)
 	{

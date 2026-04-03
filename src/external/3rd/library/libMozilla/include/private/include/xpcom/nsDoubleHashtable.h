@@ -488,9 +488,20 @@ public:
   const void* GetKey() const {
     return (const void**)&mKey;
   }
-  static PLDHashNumber HashKey(const void* key) {
-    return PLDHashNumber(NS_PTR_TO_INT32(*(const void**)key)) >> 2;
+
+  static PLDHashNumber HashKey(const void* key)
+  {
+      uintptr_t v = reinterpret_cast<uintptr_t>(*reinterpret_cast<const void* const*>(key));
+
+#if INTPTR_MAX > INT32_MAX
+      v ^= (v >> 33);
+      v *= 0xff51afd7ed558ccdULL;
+      v ^= (v >> 33);
+#endif
+
+      return static_cast<PLDHashNumber>(v >> 2);
   }
+
   PRBool MatchEntry(const void* key) const {
     return *(const void**)key == mKey;
   }

@@ -342,11 +342,11 @@ void VisibilityQuery::informUser (void) const
 			portalChainPosition -= cnt;
 		}
 
-		CameraPortalTestValue& p = m_portalChain.getElement(portalChainPosition); 
+		CameraPortalTestValue& portal = m_portalChain.getElement(portalChainPosition); 
 
-		p.c = m_cameraList.getCurrent();
-		p.p = m_portalList.getCurrent();
-		p.testValue = stencilTestValue;
+		portal.c = m_cameraList.getCurrent();
+		portal.p = m_portalList.getCurrent();
+		portal.testValue = stencilTestValue;
 		portalChainPosition++;
 
 		if(m_portalChain[portalChainPosition-1].p->informPortalEnter())
@@ -459,7 +459,7 @@ void VisibilityQuery::informUser (void) const
 
 		reportViewport(currentCamera);		// report current camera in any case
 
-		p.testValue = stencilTestValue;		// MAY have been changed
+		portal.testValue = stencilTestValue;		// MAY have been changed
 		cellIndex++;
 	}
 

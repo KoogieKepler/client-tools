@@ -131,14 +131,14 @@ namespace DPVS
 #	define DPVS_OS_MAC
 #endif
 
-#if defined (DPVS_OS_WIN32)
-#	define DPVS_CPU_X86										// x86 series CPU
-#	define DPVS_LITTLE_ENDIAN								// x86 processors are little-endian
-#elif defined (DPVS_OS_WIN64)
+#if defined (DPVS_OS_WIN64)
 #	define DPVS_CPU_X86_64									// x86-64 series CPU
 #	define DPVS_UINT64_DEFINED								// 64-bit integer support
 	typedef signed __int64 INT64;
 	typedef unsigned __int64 UINT64;
+#elif defined (DPVS_OS_WIN32)
+#	define DPVS_CPU_X86										// x86 series CPU
+#	define DPVS_LITTLE_ENDIAN								// x86 processors are little-endian
 #elif defined (DPVS_OS_MAC)									// Apple Macintosh
 #	define DPVS_CPU_PPC
 #	define DPVS_CPU_NAME		"PowerPC"
@@ -180,8 +180,13 @@ namespace DPVS
 	typedef unsigned long UINT64;
 #endif
 
-#if defined (DPVS_CPU_X86)	&& !defined (DPVS_CPU_NAME)								
-#	define DPVS_CPU_NAME "X86"
+#if !defined (DPVS_CPU_NAME)
+	#if defined (DPVS_CPU_X86)
+		#define DPVS_CPU_NAME "X86"
+	#endif
+	#if defined (DPVS_CPU_X86_64)
+		#define DPVS_CPU_NAME "X86-64"
+	#endif
 #endif
 
 #if !defined (DPVS_CPU_NAME)

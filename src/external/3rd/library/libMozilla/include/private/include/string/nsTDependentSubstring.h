@@ -50,21 +50,21 @@ class nsTDependentSubstring_CharT : public nsTSubstring_CharT
     public:
 
 #ifdef MOZ_V1_STRING_ABI
-      NS_COM void Rebind( const abstract_string_type&, PRUint32 startPos, PRUint32 length = size_type(-1) );
+      NS_COM void Rebind( const abstract_string_type&, PRUint64 startPos, PRUint64 length = size_type(-1) );
 #endif
-      NS_COM void Rebind( const substring_type&, PRUint32 startPos, PRUint32 length = size_type(-1) );
+      NS_COM void Rebind( const substring_type&, PRUint64 startPos, PRUint64 length = size_type(-1) );
 
       NS_COM void Rebind( const char_type* start, const char_type* end );
 
 #ifdef MOZ_V1_STRING_ABI
-      nsTDependentSubstring_CharT( const abstract_string_type& str, PRUint32 startPos, PRUint32 length = size_type(-1) )
+      nsTDependentSubstring_CharT( const abstract_string_type& str, PRUint64 startPos, PRUint64 length = size_type(-1) )
         : substring_type()
         {
           Rebind(str, startPos, length);
         }
 #endif
 
-      nsTDependentSubstring_CharT( const substring_type& str, PRUint32 startPos, PRUint32 length = size_type(-1) )
+      nsTDependentSubstring_CharT( const substring_type& str, PRUint64 startPos, PRUint64 length = size_type(-1) )
         : substring_type()
         {
           Rebind(str, startPos, length);
@@ -90,7 +90,7 @@ class nsTDependentSubstring_CharT : public nsTSubstring_CharT
 #ifdef MOZ_V1_STRING_ABI
 inline
 const nsTDependentSubstring_CharT
-Substring( const nsTAString_CharT& str, PRUint32 startPos, PRUint32 length = PRUint32(-1) )
+Substring( const nsTAString_CharT& str, PRUint64 startPos, PRUint64 length = PRUint64(-1) )
   {
     return nsTDependentSubstring_CharT(str, startPos, length);
   }
@@ -98,7 +98,7 @@ Substring( const nsTAString_CharT& str, PRUint32 startPos, PRUint32 length = PRU
 
 inline
 const nsTDependentSubstring_CharT
-Substring( const nsTSubstring_CharT& str, PRUint32 startPos, PRUint32 length = PRUint32(-1) )
+Substring( const nsTSubstring_CharT& str, PRUint64 startPos, PRUint64 length = PRUint64(-1) )
   {
     return nsTDependentSubstring_CharT(str, startPos, length);
   }
@@ -120,7 +120,7 @@ Substring( const CharT* start, const CharT* end )
 #ifdef MOZ_V1_STRING_ABI
 inline
 const nsTDependentSubstring_CharT
-StringHead( const nsTAString_CharT& str, PRUint32 count )
+StringHead( const nsTAString_CharT& str, PRUint64 count )
   {
     return nsTDependentSubstring_CharT(str, 0, count);
   }
@@ -128,7 +128,7 @@ StringHead( const nsTAString_CharT& str, PRUint32 count )
 
 inline
 const nsTDependentSubstring_CharT
-StringHead( const nsTSubstring_CharT& str, PRUint32 count )
+StringHead( const nsTSubstring_CharT& str, PRUint64 count )
   {
     return nsTDependentSubstring_CharT(str, 0, count);
   }
@@ -136,7 +136,7 @@ StringHead( const nsTSubstring_CharT& str, PRUint32 count )
 #ifdef MOZ_V1_STRING_ABI
 inline
 const nsTDependentSubstring_CharT
-StringTail( const nsTAString_CharT& str, PRUint32 count )
+StringTail( const nsTAString_CharT& str, PRUint64 count )
   {
     return nsTDependentSubstring_CharT(str, str.Length() - count, count);
   }
@@ -144,7 +144,7 @@ StringTail( const nsTAString_CharT& str, PRUint32 count )
 
 inline
 const nsTDependentSubstring_CharT
-StringTail( const nsTSubstring_CharT& str, PRUint32 count )
+StringTail( const nsTSubstring_CharT& str, PRUint64 count )
   {
     return nsTDependentSubstring_CharT(str, str.Length() - count, count);
   }

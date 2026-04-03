@@ -11,6 +11,7 @@
 // ======================================================================
 
 #include "Archive/AutoDeltaMap.h"
+#include "sharedFoundationTypes/FoundationTypes.h"
 #include <stdio.h>
 
 // ======================================================================
@@ -100,7 +101,7 @@ namespace Archive
 		typename AutoDeltaMap<KeyType, ValueType, ObjectType>::Command c;
 
 		Archive::put(target, countCharacter(buffer,':'));
-		Archive::put(target, static_cast<size_t>(0)); // baselineCommandCount
+		Archive::put(target, static_cast<uint32>(0)); // baselineCommandCount
 		
 		int tempPos = 0;
 		for (std::string::const_iterator i=buffer.begin(); i!=buffer.end(); ++i)

@@ -36,7 +36,7 @@ public:
 	~MemoryManager();
 
 	static void            setLimit(int megabytes, bool hardLimit, bool preallocate);
-	static int             getLimit();
+	static size_t          getLimit();
 	static bool            isHardLimit();
 
 	static void            registerDebugFlags();
@@ -45,17 +45,17 @@ public:
 	static bool            reportToFile(const char * fileName, bool leak);
 
 	static int             getCurrentNumberOfAllocations();
-	static unsigned long   getCurrentNumberOfBytesAllocated(const int processId = 0);
+	static size_t   getCurrentNumberOfBytesAllocated(const int processId = 0);
 	static unsigned long   getCurrentNumberOfBytesAllocatedNoLeakTest();
 	static int             getMaximumNumberOfAllocations();
-	static unsigned long   getMaximumNumberOfBytesAllocated();
-	static int             getSystemMemoryAllocatedMegabytes();
+	static size_t		   getMaximumNumberOfBytesAllocated();
+	static size_t          getSystemMemoryAllocatedMegabytes();
 
 #ifndef _WIN32
 	static int             getProcessVmSizeKBytes(const int processId = 0);
 #endif
 
-	static DLLEXPORT void *allocate(size_t size, uint32 owner, bool array, bool leakTest);
+	static DLLEXPORT void *allocate(size_t size, uintptr_t owner, bool array, bool leakTest);
 	static DLLEXPORT void  free(void *pointer, bool array);
 	static DLLEXPORT void  own(void *pointer);
 	static void *          reallocate(void *userPointer, size_t newSize);

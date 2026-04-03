@@ -375,7 +375,7 @@ public:
   PRBool EnumerateBackwards(nsVoidArrayEnumFunc aFunc, void* aData);
 
 private:
-  typedef unsigned long PtrBits;
+  typedef PRUword PtrBits;
 
   PRBool HasSingleChild() const
   {

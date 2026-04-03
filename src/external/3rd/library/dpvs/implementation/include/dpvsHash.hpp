@@ -225,7 +225,7 @@ template <class Key, class Value> inline bool Hash<Key,Value>::exists (const Key
 
 template <class Key, class Value> inline void Hash<Key,Value>::rehash	(void)
 {
-	size_t newSize = size*2;
+	unsigned int newSize = size*2;
 	if (newSize < 4)
 		newSize = 4;
 
@@ -248,7 +248,7 @@ template <class Key, class Value> inline void Hash<Key,Value>::rehash	(void)
 			INT32	h = hash[i];
 			while (h != NIL)
 			{
-				unsigned int hVal		= getHashVal(table[h].key, newSize);
+				unsigned int hVal		= getHashVal(table[h].key, static_cast<unsigned int>(newSize));
 				newTable[cnt].key	= table[h].key;
 				newTable[cnt].value = table[h].value;
 				newTable[cnt].next	= newHash[hVal];

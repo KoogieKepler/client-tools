@@ -493,8 +493,8 @@ typedef PRUint16 PRUnichar;
 ** Specification, Addison-Wesley, September 1996.
 ** http://java.sun.com/docs/books/vmspec/index.html.)
 */
-typedef long PRWord;
-typedef unsigned long PRUword;
+typedef intptr_t PRWord;
+typedef uintptr_t PRUword;
 
 #if defined(NO_NSPR_10_SUPPORT)
 #else

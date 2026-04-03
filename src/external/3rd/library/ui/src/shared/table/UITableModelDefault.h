@@ -87,12 +87,12 @@ public:
 
 	void                          ClearData              ();
 	UIDataSource *                GetColumnDataSource    (const char * name);
-	UIDataSource *                GetColumnDataSource    (int col);
+	UIDataSource *                GetColumnDataSource    (size_t col);
 	UIData *                      GetCellDataLogical     (int row, int col);
 	UIData *                      GetCellDataVisual      (int row, int col, UITableTypes::CellType type = UITableTypes::CT_none);
 
 	const UIDataSource *          GetColumnDataSource    (const char * name) const;
-	const UIDataSource *          GetColumnDataSource    (int col) const;
+	const UIDataSource *          GetColumnDataSource    (size_t col) const;
 	const UIData *                GetCellDataLogical     (int row, int col) const;
 	const UIData *                GetCellDataVisual      (int row, int col, UITableTypes::CellType type = UITableTypes::CT_none) const;
 
@@ -106,10 +106,10 @@ public:
 
 protected:
 
-	virtual UITableTypes::CellType FindColumnCellType    (int col) const;
-	virtual int                    FindColumnCellFlags   (int col) const;
-	virtual int                    FindColumnCount       () const;
-	virtual int                    FindRowCount          () const;
+	virtual UITableTypes::CellType FindColumnCellType    (size_t col) const;
+	virtual int                    FindColumnCellFlags   (size_t col) const;
+	virtual size_t                 FindColumnCount       () const;
+	virtual size_t                 FindRowCount          () const;
 
 private:
 	UITableModelDefault (const UITableModelDefault & rhs);

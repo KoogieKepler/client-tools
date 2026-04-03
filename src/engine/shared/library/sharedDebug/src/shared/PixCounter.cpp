@@ -251,14 +251,14 @@ void PixCounter::Integer::reset()
 
 // ----------------------------------------------------------------------
 
-void PixCounter::Integer::operator =(int value)
+void PixCounter::Integer::operator =(uint64_t value)
 {
 	m_currentValue = value;
 }
 
 // ----------------------------------------------------------------------
 
-void PixCounter::Integer::operator +=(int value)
+void PixCounter::Integer::operator +=(uint64_t value)
 {
 	m_currentValue += value;
 }
@@ -272,14 +272,14 @@ void PixCounter::Integer::operator ++()
 
 // ----------------------------------------------------------------------
 
-int PixCounter::Integer::getCurrentValue() const
+uint64_t PixCounter::Integer::getCurrentValue() const
 {
 	return m_currentValue;
 }
 
 // ----------------------------------------------------------------------
 
-int PixCounter::Integer::getLastFrameValue() const
+uint64_t PixCounter::Integer::getLastFrameValue() const
 {
 	return m_lastFrameValue;
 }
