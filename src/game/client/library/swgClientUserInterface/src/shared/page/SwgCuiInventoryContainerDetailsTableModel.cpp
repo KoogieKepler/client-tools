@@ -441,7 +441,7 @@ UITableTypes::CellType SwgCuiInventoryContainerDetailsTableModel::FindColumnCell
 
 //----------------------------------------------------------------------
 
-int SwgCuiInventoryContainerDetailsTableModel::FindColumnCount        () const
+size_t SwgCuiInventoryContainerDetailsTableModel::FindColumnCount        () const
 {
 	using namespace ColumnInfo;
 
@@ -465,12 +465,12 @@ int SwgCuiInventoryContainerDetailsTableModel::FindColumnCount        () const
 
 //----------------------------------------------------------------------
 
-int SwgCuiInventoryContainerDetailsTableModel::FindRowCount           () const
+size_t SwgCuiInventoryContainerDetailsTableModel::FindRowCount           () const
 {
 	if (!m_containerMediator)
 		return 0;
 
-	return static_cast<int>(m_containerMediator->getObjects ().size ());
+	return m_containerMediator->getObjects ().size ();
 }
 
 //----------------------------------------------------------------------

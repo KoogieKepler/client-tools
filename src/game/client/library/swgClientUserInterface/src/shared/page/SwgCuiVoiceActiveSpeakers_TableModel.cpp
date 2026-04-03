@@ -345,7 +345,7 @@ UITableTypes::CellType SwgCuiVoiceActiveSpeakers::TableModel::FindColumnCellType
 
 //----------------------------------------------------------------------
 
-int SwgCuiVoiceActiveSpeakers::TableModel::FindColumnCount () const
+size_t SwgCuiVoiceActiveSpeakers::TableModel::FindColumnCount () const
 {
 	using namespace ColumnInfo;
 
@@ -360,9 +360,9 @@ int SwgCuiVoiceActiveSpeakers::TableModel::FindColumnCount () const
 
 //----------------------------------------------------------------------
 
-int SwgCuiVoiceActiveSpeakers::TableModel::FindRowCount () const
+size_t SwgCuiVoiceActiveSpeakers::TableModel::FindRowCount () const
 {
-	return static_cast<int>(m_ownerMediator.getNumParticipants());
+	return m_ownerMediator.getNumParticipants();
 }
 
 //----------------------------------------------------------------------

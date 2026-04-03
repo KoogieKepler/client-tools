@@ -722,7 +722,7 @@ UITableTypes::CellType SwgCuiAuctionPaneTableModel::FindColumnCellType      (int
 
 //----------------------------------------------------------------------
 
-int SwgCuiAuctionPaneTableModel::FindColumnCount         () const
+size_t SwgCuiAuctionPaneTableModel::FindColumnCount         () const
 {
 	switch (m_type)
 	{
@@ -753,9 +753,9 @@ int SwgCuiAuctionPaneTableModel::FindColumnCount         () const
 
 //----------------------------------------------------------------------
 
-int  SwgCuiAuctionPaneTableModel::FindRowCount            () const
+size_t SwgCuiAuctionPaneTableModel::FindRowCount            () const
 {
-	return static_cast<int>(m_data->size ());
+	return m_data->size ();
 }
 
 //----------------------------------------------------------------------

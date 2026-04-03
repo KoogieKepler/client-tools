@@ -294,7 +294,7 @@ UITableTypes::CellType SwgCuiResourceExtraction_Hopper::TableModel::FindColumnCe
 
 //----------------------------------------------------------------------
 
-int SwgCuiResourceExtraction_Hopper::TableModel::FindColumnCount        () const
+size_t SwgCuiResourceExtraction_Hopper::TableModel::FindColumnCount        () const
 {
 	using namespace ColumnInfo;
 
@@ -309,9 +309,9 @@ int SwgCuiResourceExtraction_Hopper::TableModel::FindColumnCount        () const
 
 //----------------------------------------------------------------------
 
-int SwgCuiResourceExtraction_Hopper::TableModel::FindRowCount           () const
+size_t SwgCuiResourceExtraction_Hopper::TableModel::FindRowCount           () const
 {
-	return static_cast<int>(m_ownerMediator.getNumResources());
+	return m_ownerMediator.getNumResources();
 }
 
 //----------------------------------------------------------------------

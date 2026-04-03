@@ -53,8 +53,8 @@ public:
 
 	virtual bool                   GetLocalizedColumnName (int col, UIString & str) const;
 	virtual UITableTypes::CellType FindColumnCellType (int col) const;
-	virtual int                    FindColumnCount () const;
-	virtual int                    FindRowCount () const;
+	virtual size_t                 FindColumnCount () const;
+	virtual size_t                 FindRowCount () const;
 
 	void                           setType (Type type);
 	void                           setData (Type type, const DataVector & dv);
