@@ -40,8 +40,8 @@ public:
 	bool                   GetLocalizedColumnTooltip (int col, UIString & str) const;
 
 	UITableTypes::CellType FindColumnCellType     (int col) const;
-	size_t                 FindColumnCount        () const;
-	size_t                 FindRowCount           () const;
+	int                    FindColumnCount        () const;
+	int                    FindRowCount           () const;
 	int getLogicalRowFromVisualRow(int visualRow) const;
 
 	void                           setType (Type type);

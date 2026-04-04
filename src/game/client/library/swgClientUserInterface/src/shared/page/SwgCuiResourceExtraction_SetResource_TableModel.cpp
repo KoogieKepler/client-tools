@@ -289,7 +289,7 @@ UITableTypes::CellType SwgCuiResourceExtraction_SetResource::TableModel::FindCol
 
 //----------------------------------------------------------------------
 
-size_t SwgCuiResourceExtraction_SetResource::TableModel::FindColumnCount        () const
+int SwgCuiResourceExtraction_SetResource::TableModel::FindColumnCount        () const
 {
 	using namespace SwgCuiResourceExtractionSetResourceTableModelNamespace::ColumnInfo;
 
@@ -304,9 +304,9 @@ size_t SwgCuiResourceExtraction_SetResource::TableModel::FindColumnCount        
 
 //----------------------------------------------------------------------
 
-size_t SwgCuiResourceExtraction_SetResource::TableModel::FindRowCount           () const
+int SwgCuiResourceExtraction_SetResource::TableModel::FindRowCount           () const
 {
-	return m_ownerMediator.getNumResources();
+	return static_cast<int>(m_ownerMediator.getNumResources());
 }
 
 //----------------------------------------------------------------------

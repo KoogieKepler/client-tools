@@ -106,10 +106,10 @@ public:
 
 protected:
 
-	virtual UITableTypes::CellType FindColumnCellType    (size_t col) const;
-	virtual int                    FindColumnCellFlags   (size_t col) const;
-	virtual size_t                 FindColumnCount       () const;
-	virtual size_t                 FindRowCount          () const;
+	virtual UITableTypes::CellType FindColumnCellType    (int col) const;
+	virtual int                    FindColumnCellFlags   (int col) const;
+	virtual int		               FindColumnCount       () const;
+	virtual int		               FindRowCount          () const;
 
 private:
 	UITableModelDefault (const UITableModelDefault & rhs);

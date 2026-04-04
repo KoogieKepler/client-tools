@@ -550,7 +550,7 @@ UITableTypes::CellType SwgCuiMissionBrowser::TableModel::FindColumnCellType (int
 
 //----------------------------------------------------------------------
 
-size_t SwgCuiMissionBrowser::TableModel::FindColumnCount () const
+int SwgCuiMissionBrowser::TableModel::FindColumnCount () const
 {
 	switch (m_type)
 	{
@@ -582,9 +582,9 @@ size_t SwgCuiMissionBrowser::TableModel::FindColumnCount () const
 
 //----------------------------------------------------------------------
 
-size_t SwgCuiMissionBrowser::TableModel::FindRowCount () const
+int SwgCuiMissionBrowser::TableModel::FindRowCount () const
 {
-	return m_data [m_type].size ();
+	return static_cast<int>(m_data [m_type].size ());
 }
 
 //----------------------------------------------------------------------

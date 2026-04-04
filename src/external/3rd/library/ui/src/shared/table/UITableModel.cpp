@@ -86,12 +86,12 @@ void UITableModel::cacheColumnCellTypes ()
 	mColumnCellTypes->clear ();
 	mColumnCellFlags->clear ();
 
-	size_t columnCount = FindColumnCount();
+	int columnCount = FindColumnCount();
 
 	mColumnCellTypes->reserve (columnCount);
 	mColumnCellFlags->reserve (columnCount);
 
-	for (size_t i = 0; i < columnCount; ++i)
+	for (int i = 0; i < columnCount; ++i)
 	{
 		const UITableTypes::CellType type = FindColumnCellType (i);
 		mColumnCellTypes->push_back (type);
@@ -200,9 +200,9 @@ bool UITableModel::verifyValueRequest (int row, int col, UITableTypes::CellType 
 
 //-----------------------------------------------------------------
 
-size_t UITableModel::GetColumnCount () const
+int UITableModel::GetColumnCount () const
 {
-	return mColumnCellTypes->size();
+	return static_cast<int>(mColumnCellTypes->size());
 }
 
 //----------------------------------------------------------------------
@@ -623,7 +623,7 @@ int UITableModel::GetVisualDataRowIndex (int logicalRow) const
 
 //----------------------------------------------------------------------
 
-size_t UITableModel::GetRowCount() const
+int UITableModel::GetRowCount() const
 {
 	return FindRowCount();
 }
@@ -766,7 +766,7 @@ void UITableModel::setSortStateVector     (const SortStateVector & ssv)
 }
 //----------------------------------------------------------------------
 
-int UITableModel::FindColumnCellFlags (size_t col) const
+int UITableModel::FindColumnCellFlags (int col) const
 {
 	static_cast<void>(col);
 	return 0;

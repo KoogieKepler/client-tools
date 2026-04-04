@@ -66,9 +66,9 @@ public:
 
 	virtual UIWidget *            GetDragWidgetAt        (int row, int col);
 
-	size_t		                  GetRowCount            () const;
+	int							  GetRowCount            () const;
 
-	size_t                        GetColumnCount         () const;
+	int                           GetColumnCount         () const;
 	UITableTypes::CellType        GetColumnCellType      (int col) const;
 	virtual int                   GetColumnCellFlags     (int col) const;
 
@@ -111,10 +111,10 @@ protected:
 
 	virtual void                   performSortOnColumn   (int col, SortDirection sd);
 
-	virtual UITableTypes::CellType FindColumnCellType    (size_t col) const = 0;
-	virtual int                    FindColumnCellFlags   (size_t col) const;
-	virtual size_t                 FindColumnCount       () const = 0;
-	virtual size_t                 FindRowCount          () const = 0;
+	virtual UITableTypes::CellType FindColumnCellType    (int col) const = 0;
+	virtual int                    FindColumnCellFlags   (int col) const;
+	virtual int                    FindColumnCount       () const = 0;
+	virtual int                    FindRowCount          () const = 0;
 
 private:
 
