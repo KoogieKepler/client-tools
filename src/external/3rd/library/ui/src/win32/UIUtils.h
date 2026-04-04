@@ -183,7 +183,7 @@ namespace UIUtils
 		return FormatLong (Out, static_cast<long>(In));
 	}
 
-	bool FormatInteger(UIString& Out, const char16_t In)
+	inline bool FormatInteger(UIString& Out, const char16_t In)
 	{
 		return FormatLong(Out, static_cast<long>(In));
 	}
