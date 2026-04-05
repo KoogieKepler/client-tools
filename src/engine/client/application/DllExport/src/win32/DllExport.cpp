@@ -148,7 +148,7 @@ void TextureFormatInfo::setSupported(TextureFormat, bool)
 
 // ======================================================================
 
-void *MemoryManager::allocate(size_t, uint32, bool, bool)
+void *MemoryManager::allocate(size_t, uintptr_t, bool, bool)
 {
 	__debugbreak();
 	return NULL;
