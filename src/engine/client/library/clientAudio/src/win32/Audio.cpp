@@ -1292,7 +1292,7 @@ bool Audio::install()
 
 	// Initialize the audio driver
 
-	s_maxDigitalMixerChannels = AIL_get_preference(DIG_MIXER_CHANNELS);
+	s_maxDigitalMixerChannels = static_cast<int>(AIL_get_preference(DIG_MIXER_CHANNELS));
 
 	s_digitalDevice2d = AIL_open_digital_driver(getFrequency(), getBits(), getProviderSpec(getCurrent3dProvider()), 0);
 
