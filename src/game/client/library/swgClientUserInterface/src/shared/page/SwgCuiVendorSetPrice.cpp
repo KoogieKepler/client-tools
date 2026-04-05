@@ -115,7 +115,7 @@ void SwgCuiVendorSetPrice::onAuctionToSetPriceOnChanged (const AuctionManagerCli
 			parent->MoveChild (&getPage (), UIBaseObject::Top);
 				
 		Unicode::String priceStr;
-		UIUtils::FormatInteger (priceStr, data->header.highBid);
+		UIUtils::FormatInteger (priceStr, static_cast<int>(data->header.highBid));
 		priceStr = UIUtils::FormatDelimitedInteger(priceStr);
 				
 		m_textboxPrice->SetLocalText (priceStr);

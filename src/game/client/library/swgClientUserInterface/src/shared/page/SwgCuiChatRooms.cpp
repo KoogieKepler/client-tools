@@ -616,7 +616,7 @@ void SwgCuiChatRooms::who ()
 	if (roomNode)
 	{
 		Unicode::String param;
-		UIUtils::FormatInteger (param, roomNode->data.id);
+		UIUtils::FormatInteger (param, static_cast<int>(roomNode->data.id));
 		CuiActionManager::performAction (CuiActions::chatRoomWho, param);
 	}
 }

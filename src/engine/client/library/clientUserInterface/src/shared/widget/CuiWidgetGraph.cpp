@@ -75,7 +75,7 @@ bool CuiWidgetGraph::GetProperty( const UILowerString & Name, UIString &Value ) 
 	}
 	else if (Name == PropertyName::NumElements)
 	{
-		return UIUtils::FormatInteger (Value, static_cast<long>(m_numElements));
+		return UIUtils::FormatInteger (Value, static_cast<int>(m_numElements));
 	}
 	
 	return UIWidget::GetProperty (Name, Value);

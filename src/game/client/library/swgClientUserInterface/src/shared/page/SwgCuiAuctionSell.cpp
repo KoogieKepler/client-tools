@@ -751,7 +751,7 @@ void SwgCuiAuctionSell::populateDetails (const Data & data)
 	if ((data.header.buyNowPrice > 0) && (m_textboxVendorPrice->IsVisible()))
 	{
 		Unicode::String buyNowPriceStr;
-		UIUtils::FormatInteger(buyNowPriceStr, data.header.buyNowPrice);
+		UIUtils::FormatInteger(buyNowPriceStr, static_cast<int>(data.header.buyNowPrice));
 		m_textboxVendorPrice->SetLocalText(buyNowPriceStr);
 	}
 }

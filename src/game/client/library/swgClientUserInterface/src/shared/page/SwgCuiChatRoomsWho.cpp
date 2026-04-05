@@ -203,7 +203,7 @@ void SwgCuiChatRoomsWho::OnButtonPressed           (UIWidget *context )
 	if (m_buttonChatRoom      == context)
 	{
 		Unicode::String param;
-		UIUtils::FormatInteger (param, m_roomId);
+		UIUtils::FormatInteger (param, static_cast<int>(m_roomId));
 		CuiActionManager::performAction (CuiActions::chatRoomBrowser, param);
 	}
 

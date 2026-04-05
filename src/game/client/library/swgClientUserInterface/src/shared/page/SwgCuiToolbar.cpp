@@ -1215,7 +1215,7 @@ void SwgCuiToolbar::populateSlot (int slot, bool pet)
 void  SwgCuiToolbar::repopulateSlots (bool pet)
 {
 	UIString paneStr;
-	UIUtils::FormatInteger(paneStr, m_tabs->GetActiveTab () + 1);
+	UIUtils::FormatInteger(paneStr, static_cast<int>(m_tabs->GetActiveTab () + 1));
 
 	m_textPane->SetLocalText(paneStr);
 
