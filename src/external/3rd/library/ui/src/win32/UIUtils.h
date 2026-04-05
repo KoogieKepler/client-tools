@@ -59,6 +59,7 @@ namespace UIUtils
 	bool					FormatLong      ( UIString &, const unsigned long   );
 	inline bool             FormatLong      ( UIString &Out, const int In           ) { return FormatLong(Out, static_cast<long>(In)); }
 	inline bool             FormatLong      ( UIString &Out, const unsigned int In  ) { return FormatLong(Out, static_cast<unsigned long>(In)); }
+	inline bool             FormatLong      ( UIString &Out, const size_t In        ) { return FormatLong(Out, static_cast<unsigned long>(In)); }
 	bool					FormatInteger(UIString&, const int);
 	bool					FormatInteger   ( UIString &, const char16_t);
 	bool					FormatFloat     ( UIString &, const float     );
