@@ -500,29 +500,33 @@ void DebugHelp::getCallStack(uint32 *callStack, int sizeOfCallStack)
 	//	return;
 
 	EnterCriticalSection(&criticalSection);
-	__asm
-	{
-		call GetEIP
-		GetEIP:
-		pop eax
-		mov context.Eip, eax
-		mov context.Esp, esp
-		mov context.Ebp, ebp
-	}
+	RtlCaptureContext(&context);
 	LeaveCriticalSection(&criticalSection);
 
 	STACKFRAME64 stackFrame;
 	Zero(stackFrame);
 	stackFrame.AddrPC.Mode      = AddrModeFlat;
+#ifdef _WIN64
+	stackFrame.AddrPC.Offset    = context.Rip;
+	stackFrame.AddrStack.Offset = context.Rsp;
+	stackFrame.AddrStack.Mode   = AddrModeFlat;
+	stackFrame.AddrFrame.Offset = context.Rbp;
+	stackFrame.AddrFrame.Mode   = AddrModeFlat;
+#else
 	stackFrame.AddrPC.Offset    = context.Eip;
 	stackFrame.AddrStack.Offset = context.Esp;
 	stackFrame.AddrStack.Mode   = AddrModeFlat;
 	stackFrame.AddrFrame.Offset = context.Ebp;
 	stackFrame.AddrFrame.Mode   = AddrModeFlat;
+#endif
 
 	for (int i = 0; i < sizeOfCallStack; ++i, ++callStack)
 	{
+#ifdef _WIN64
+		if (stackWalk64(IMAGE_FILE_MACHINE_AMD64, process, process, &stackFrame, &context, NULL, functionTableAccess, getModuleBase, NULL))
+#else
 		if (stackWalk64(IMAGE_FILE_MACHINE_I386, process, process, &stackFrame, &context, NULL, functionTableAccess, getModuleBase, NULL))
+#endif
 		{
 			const DWORD64 Offset = stackFrame.AddrPC.Offset;
 			*callStack = DWORD(Offset);
