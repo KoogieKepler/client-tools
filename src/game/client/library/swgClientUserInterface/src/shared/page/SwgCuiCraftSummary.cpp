@@ -121,9 +121,9 @@ void SwgCuiCraftSummary::performActivate   ()
 
 			UIDataSource * const ds [3] =
 			{
-				NON_NULL (model->GetColumnDataSource (0)),
-				NON_NULL (model->GetColumnDataSource (1)),
-				NON_NULL (model->GetColumnDataSource (2))
+				NON_NULL (model->GetColumnDataSource (static_cast<size_t>(0))),
+				NON_NULL (model->GetColumnDataSource (static_cast<size_t>(1))),
+				NON_NULL (model->GetColumnDataSource (static_cast<size_t>(2)))
 			};
 
 			int attributeCount = manf_schem->getExperimentAttribCount();
