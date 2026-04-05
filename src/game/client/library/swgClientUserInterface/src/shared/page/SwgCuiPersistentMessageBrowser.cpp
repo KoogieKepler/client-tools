@@ -654,7 +654,7 @@ void SwgCuiPersistentMessageBrowser::updateMessageData (const MessageData & mess
 
 long SwgCuiPersistentMessageBrowser::findLogicalRowForMessageDataLinear (const MessageData & messageData) const
 {
-	const UIDataSource * const ds = m_model->GetColumnDataSource (0);
+	const UIDataSource * const ds = m_model->GetColumnDataSource (static_cast<size_t>(0));
 	const UIDataList & dataList = ds->GetData ();
 
 	char buf [128];
