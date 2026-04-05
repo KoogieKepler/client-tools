@@ -59,7 +59,11 @@
 
 //-----------------------------------
 #undef TRY_FOR_SSE
-#define TRY_FOR_SSE WIN32
+#if defined(_M_IX86)
+#	define TRY_FOR_SSE 1
+#else
+#	define TRY_FOR_SSE 0
+#endif
 
 #if TRY_FOR_SSE
 #include "sharedMath/SseMath.h"
