@@ -3,13 +3,13 @@
 
 #ifdef _WIN32
 
-#pragma warning( disable : 4740 ) // disable warning C4740: flow in or out of inline asm code suppresses global optimization
-
 // Explicit declaration to avoid having to #include <windows.h>
 extern "C"
 {
     extern __declspec( dllimport ) unsigned long __stdcall GetCurrentThreadId( void );
 }
+
+#include <intrin.h>
 
 #else
 #include <pthread.h>
@@ -39,19 +39,12 @@ public:
             return( true );
         }
 
-        volatile unsigned int* p_i_lock = &m_iLock;
-        __asm 
-        {
-            mov esi,[p_i_lock]
-            lock bts dword ptr [esi], 0
-            jnc Locked
-        }
-        return( false );
-        
-        Locked:
+        if ( _interlockedbittestandset( reinterpret_cast<volatile long*>( &m_iLock ), 0 ) )
+            return( false );  // bit was already set — lock held by another thread
+
         m_uThreadID = uCallingThread;
         m_uLockCount = 1;
-        return( true );    
+        return( true );
 #else
         //
         // This looks like a race condition, but it isn't.  Yes the value of m_uThreadID
