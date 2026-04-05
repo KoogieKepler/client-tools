@@ -41,6 +41,7 @@
 #include "sharedMath/Vector.h"
 #include "sharedMath/Ray3d.h"
 
+#include <cmath>
 #include <vector>
 #include <algorithm>
 
