@@ -114,18 +114,17 @@ void FloatingPointUnit::update(void)
 
 WORD FloatingPointUnit::getControlWord(void)
 {
-	WORD controlWord = 0;
-
-	__asm fnstcw controlWord;
-	return controlWord;
+	unsigned int controlWord = 0;
+	_controlfp_s(&controlWord, 0, 0);
+	return static_cast<WORD>(controlWord);
 }
 
 // ----------------------------------------------------------------------
 
 void FloatingPointUnit::setControlWord(WORD controlWord)
 {
-	UNREF(controlWord);
-	__asm fldcw controlWord;
+	unsigned int cw = controlWord;
+	_controlfp_s(&cw, cw, 0xFFFFFFFF);
 }
 
 // ----------------------------------------------------------------------

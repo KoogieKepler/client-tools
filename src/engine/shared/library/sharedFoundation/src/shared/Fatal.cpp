@@ -170,9 +170,7 @@ static void InternalFatal(const char *format, va_list va)
 		throw FatalException(ms_buffer, FatalException::ZeroSourceString); //lint !e1549 // Function not declared to throw
 
 #ifdef _WIN32
-	{
-		__asm int 3;
-	}
+	__debugbreak();
 #endif
 
 	DEBUG_OUTPUT_CHANNEL("Foundation\\Fatal", ("%s", ms_buffer));
