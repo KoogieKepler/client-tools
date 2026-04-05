@@ -308,6 +308,14 @@ inline void putSize(ByteStream& target, const size_t source)
 
 //---------------------------------------------------------------------
 
+inline void put(ByteStream & target, const size_t & source)
+{
+	const unsigned int v = static_cast<unsigned int>(source);
+	target.put(&v, 4);
+}
+
+//---------------------------------------------------------------------
+
 inline void put(ByteStream & target, const std::string & source)
 {
 	const unsigned int size = static_cast<unsigned int>(source.size());
