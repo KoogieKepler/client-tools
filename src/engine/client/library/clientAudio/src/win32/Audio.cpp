@@ -1390,21 +1390,21 @@ void Audio::remove()
 	Audio::stopAllSounds();
 
 #ifdef _DEBUG
-	unsigned int const sample2dMapSize = s_sampleIdToSample2dMap.size();
+	unsigned int const sample2dMapSize = static_cast<unsigned int>(s_sampleIdToSample2dMap.size());
 	UNREF(sample2dMapSize);
 	DEBUG_WARNING(!s_sampleIdToSample2dMap.empty(), ("Sample 2d map not empty"));
 #endif // _DEBUG
 	s_sampleIdToSample2dMap.clear();
 
 #ifdef _DEBUG
-	unsigned int const sample3dMapSize = s_sampleIdToSample3dMap.size();
+	unsigned int const sample3dMapSize = static_cast<unsigned int>(s_sampleIdToSample3dMap.size());
 	UNREF(sample3dMapSize);
 	DEBUG_WARNING(!s_sampleIdToSample3dMap.empty(), ("Sample 3d map not empty"));
 #endif // _DEBUG
 	s_sampleIdToSample3dMap.clear();
 
 #ifdef _DEBUG
-	unsigned int const streamMapSize = s_sampleIdToSampleStreamMap.size();
+	unsigned int const streamMapSize = static_cast<unsigned int>(s_sampleIdToSampleStreamMap.size());
 	UNREF(streamMapSize);
 	DEBUG_WARNING(!s_sampleIdToSampleStreamMap.empty(), ("Sample stream map not empty"));
 #endif // _DEBUG
@@ -1434,7 +1434,7 @@ void Audio::remove()
 	}
 
 #ifdef _DEBUG
-	int const fileMapCount = s_fileMap.size();
+	int const fileMapCount = static_cast<int>(s_fileMap.size());
 	DEBUG_WARNING((fileMapCount > 0), ("File handles (%d) are still allocated.", fileMapCount));
 #endif // _DEBUG
 
