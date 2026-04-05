@@ -115,8 +115,8 @@ bool SwgCuiCommandParserChatRoom::performParsing  (const NetworkId & , const Str
 			const CuiChatRoomDataNode * const room = CuiChatRoomManager::findRoomNode (id);
 			
 			Unicode::String tmp;
-			UIUtils::FormatInteger (tmp, id);
-			
+			UIUtils::FormatInteger (tmp, static_cast<int>(id));
+
 			Unicode::appendStringField (result, tmp, 5, Unicode::FA_RIGHT);
 
 			result.append (tabStop);
