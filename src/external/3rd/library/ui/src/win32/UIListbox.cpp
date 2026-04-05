@@ -490,15 +490,15 @@ void UIListbox::Render( UICanvas &DestinationCanvas ) const
 		if( mStyle->GetLayout() == UIStyle::L_vertical )
 		{
 			Dimensions.x = 1;
-			Dimensions.y = static_cast<long>(CurrentData.size());
+			Dimensions.y = CurrentData.size();
 		}
 		else
 		{
-			Dimensions.x = static_cast<long>(CurrentData.size());
+			Dimensions.x = CurrentData.size();
 			Dimensions.y = 1;
 		}
 
-		const size_t  DataSize      = CurrentData.size();
+		const long  DataSize      = CurrentData.size();
 		//bool *SelectedItems = new bool[DataSize];
 		if(DataSize > mSelectedItemsAllocatedSize)
 		{
@@ -507,7 +507,7 @@ void UIListbox::Render( UICanvas &DestinationCanvas ) const
 			mSelectedItems = new bool[mSelectedItemsAllocatedSize];
 		}
 
-		for( size_t i = 0; i < DataSize; ++i )
+		for( long i = 0; i < DataSize; ++i )
 		{
 			if( i == mSelection )
 				mSelectedItems[i] = true;
@@ -648,15 +648,15 @@ void UIListbox::SetSelectionIndex( long In )
 		SendCallback( &UIEventCallback::OnListboxSelectionChanged, PropertyName::OnSelect );
 }
 
-void UIListbox::ScrollTo(size_t In )
+void UIListbox::ScrollTo(long In )
 {
 	if( !mTemplate )
 		return;
 
 	const UIPoint & ScrollLocation = GetScrollLocation();
 	UISize		 TemplateSize;
-	size_t		ItemCount;
-	size_t		ItemsPerPage;
+	long		ItemCount;
+	long		ItemsPerPage;
 
 	mTemplate->GetSize( TemplateSize );
 

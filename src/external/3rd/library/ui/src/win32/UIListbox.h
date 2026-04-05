@@ -67,7 +67,7 @@ public:
 	UIData *GetSelectedDataItem( void ) { return mSelectedDataObject; };
 	const UIData *GetSelectedDataItem( void ) const { return mSelectedDataObject; };
 
-	void ScrollTo(size_t);
+	void ScrollTo(long);
 
 	UIData *GetSelectedItem( void );
 
