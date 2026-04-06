@@ -1459,7 +1459,7 @@ void Footprint::updateFloating ( void )
 	}
 	else
 	{
-		int elapsed = Clock::timeMs() - m_addToWorldTime;
+		int elapsed = static_cast<int>(Clock::timeMs() - m_addToWorldTime);
 		bool timeout = elapsed > (m_floatingTime * 1000);
 
 		// Things newly added to the world are floating if the Y value of

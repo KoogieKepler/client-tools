@@ -230,7 +230,7 @@ void SwgVivoxEventHandler::VivoxOnParticipantUpdated( const std::string& sSessio
 	UNREF(oldP);
 	UNREF(newP);
 
-	uint32 now = ::time(0);
+	uint32 now = static_cast<uint32>(::time(0));
 
 	CuiVoiceChatManager::ActiveSpeakerMap& activeSpeakers = CuiVoiceChatManager::getInstance().getCurrentSpeakerList();
 

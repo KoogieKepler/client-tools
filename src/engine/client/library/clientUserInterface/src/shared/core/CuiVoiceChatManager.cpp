@@ -1794,7 +1794,7 @@ bool CuiVoiceChatManager::updateCurrentSpeaker()
 	
 	// loop through all of the active speakers and remove any that have timed out
 	// keep track of the one that has been speaking the longest
-	uint32 now = ::time(0);
+	uint32 now = static_cast<uint32>(::time(0));
 
 	bool firstSpeakerIsMe = true;
 	bool someoneIsSpeaking = false;

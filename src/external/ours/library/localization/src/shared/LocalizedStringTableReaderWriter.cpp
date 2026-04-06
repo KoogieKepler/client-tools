@@ -332,7 +332,7 @@ bool LocalizedStringTableRW::writeRW (AbstractFileFactory & fileFactory, const U
 
 LocalizedString *  LocalizedStringTableRW::addString (const Unicode::String & str, Unicode::NarrowString & theNameResult)
 {
-	LocalizedString * const locstr = (m_map [m_nextUniqueId] = new LocalizedString (m_nextUniqueId, int(time(0)), str));
+	LocalizedString * const locstr = (m_map [m_nextUniqueId] = new LocalizedString (m_nextUniqueId, static_cast<int>(time(0)), str));
 
 	assert (locstr != NULL);   //lint !e1924 // c-style cast.  MSVC bug
 
