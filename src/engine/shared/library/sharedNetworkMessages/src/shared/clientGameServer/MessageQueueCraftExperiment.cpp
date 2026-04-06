@@ -38,7 +38,7 @@ void MessageQueueCraftExperiment::pack(const MessageQueue::Data* const data, Arc
 		
 		const std::vector<MessageQueueCraftExperiment::ExperimentInfo> & experiments =
 			msg->getExperiments();
-		int count = experiments.size();
+		int count = static_cast<int>(experiments.size());
 		Archive::put (target, count);
 		std::vector<MessageQueueCraftExperiment::ExperimentInfo>::const_iterator iter;
 		for (iter = experiments.begin(); iter != experiments.end(); ++iter)

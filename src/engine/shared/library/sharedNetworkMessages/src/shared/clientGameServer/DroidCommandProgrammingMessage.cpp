@@ -52,7 +52,7 @@ void DroidCommandProgrammingMessage::pack(MessageQueue::Data const * const data,
 	if (msg)
 	{
 		std::vector<std::string> const & commands = msg->getCommands();
-		int size = commands.size(); //lint !e713 signed / unsigned
+		int size = static_cast<int>(commands.size()); //lint !e713 signed / unsigned
 		Archive::put(target, size);
 		for(std::vector<std::string>::const_iterator i = commands.begin(); i != commands.end(); ++i)
 		{
@@ -60,7 +60,7 @@ void DroidCommandProgrammingMessage::pack(MessageQueue::Data const * const data,
 		}
 
 		std::vector<NetworkId> const & chipsToAdd = msg->getChipsToAdd();
-		size = chipsToAdd.size(); //lint !e713 signed / unsigned
+		size = static_cast<int>(chipsToAdd.size()); //lint !e713 signed / unsigned
 		Archive::put(target, size);
 		for(std::vector<NetworkId>::const_iterator j = chipsToAdd.begin(); j != chipsToAdd.end(); ++j)
 		{
@@ -68,7 +68,7 @@ void DroidCommandProgrammingMessage::pack(MessageQueue::Data const * const data,
 		}
 
 		std::vector<NetworkId> const & chipsToRemove = msg->getChipsToRemove();
-		size = chipsToRemove.size(); //lint !e713 signed / unsigned
+		size = static_cast<int>(chipsToRemove.size()); //lint !e713 signed / unsigned
 		Archive::put(target, size);
 		for(std::vector<NetworkId>::const_iterator k = chipsToRemove.begin(); k != chipsToRemove.end(); ++k)
 		{

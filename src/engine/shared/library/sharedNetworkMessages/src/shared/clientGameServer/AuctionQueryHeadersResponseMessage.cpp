@@ -70,11 +70,11 @@ AuctionQueryHeadersResponseMessage::~AuctionQueryHeadersResponseMessage()
 uint16 AuctionQueryHeadersResponseMessage::getPaletteIndex(const std::string &str)
 {
 	std::vector<std::string> &stringPalette = m_stringPalette.get();
-	for (uint16 i = 0; i < stringPalette.size(); ++i)
+	for (uint16 i = 0; i < static_cast<uint16>(stringPalette.size()); ++i)
 	{
 		if (stringPalette[i] == str)
 		{
-			return i;	
+			return i;
 		}
 	}
 
@@ -87,11 +87,11 @@ uint16 AuctionQueryHeadersResponseMessage::getPaletteIndex(const std::string &st
 uint16 AuctionQueryHeadersResponseMessage::getPaletteIndex(const Unicode::String &str)
 {
 	std::vector<Unicode::String> & stringPalette = m_wideStringPalette.get();
-	for (uint16 i = 0; i < stringPalette.size(); ++i)
+	for (uint16 i = 0; i < static_cast<uint16>(stringPalette.size()); ++i)
 	{
 		if (stringPalette[i] == str)
 		{
-			return i;	
+			return i;
 		}
 	}
 
@@ -174,4 +174,3 @@ void AuctionQueryHeadersResponseMessage::decodeAuctionData()
 //----------------------------------------------------------------------
 
 // ======================================================================
-

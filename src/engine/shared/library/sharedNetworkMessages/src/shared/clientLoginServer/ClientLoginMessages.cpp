@@ -102,7 +102,7 @@ m_username ()
 	addVariable(m_username);
 	AutoByteStream::unpack(source);
 
-	unsigned int tokenSize = token.get().size();
+	unsigned int tokenSize = static_cast<unsigned int>(token.get().size());
 	tokenData = new unsigned char[tokenSize];
 	for(unsigned int i = 0; i < tokenSize; i ++)
 	{

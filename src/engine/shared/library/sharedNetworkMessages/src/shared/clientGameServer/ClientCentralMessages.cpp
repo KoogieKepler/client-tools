@@ -55,7 +55,7 @@ tokenData(0)
 	addVariable(token);
 	addVariable(version);
 	AutoByteStream::unpack(source);
-	unsigned int tokenSize = token.get().size();
+	unsigned int tokenSize = static_cast<unsigned int>(token.get().size());
 	tokenData = new unsigned char[tokenSize];
 	const std::vector<unsigned char> & a = token.get();
 	for(unsigned int i = 0; i < tokenSize; i ++)
