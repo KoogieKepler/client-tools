@@ -149,7 +149,7 @@ void SimpleCollisionMesh::deleteTris( IntVector const & triIndices )
 {
 	std::vector<int> & indices = m_tris->getIndices();
 
-	unsigned int indexCount = triIndices.size();
+	unsigned int indexCount = static_cast<unsigned int>(triIndices.size());
 
 	for(unsigned int i = 0; i < indexCount; i++)
 	{

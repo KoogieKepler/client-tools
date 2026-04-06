@@ -93,7 +93,7 @@ Floor::~Floor()
 				tempList.push_back(*it);
 			}
 
-			int footCount = tempList.size();
+			int footCount = static_cast<int>(tempList.size());
 
 			for(int i = 0; i < footCount; i++)
 			{

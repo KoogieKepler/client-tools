@@ -606,7 +606,7 @@ CollinearResult testCollinear ( Vector const & V, Vector const & A, Vector const
 
 bool tangentPointL ( Vector const & V, VertexList const & poly, int index )
 {
-	int size = poly.size();
+	int size = static_cast<int>(poly.size());
 
 	int iA = (index > 0) ? index - 1 : size - 1;
 	int iB = index;
@@ -633,7 +633,7 @@ bool tangentPointL ( Vector const & V, VertexList const & poly, int index )
 
 bool tangentPointR ( Vector const & V, VertexList const & poly, int index )
 {
-	int size = poly.size();
+	int size = static_cast<int>(poly.size());
 
 	int iA = (index > 0) ? index - 1 : size - 1;
 	int iB = index;
@@ -658,7 +658,7 @@ bool tangentPointR ( Vector const & V, VertexList const & poly, int index )
 
 void rightTangent ( Vector const & point, VertexList const & poly, int & index )
 {
-    int size = poly.size();
+    int size = static_cast<int>(poly.size());
 
     for(int i = 0; i < size; i++)
     {
@@ -674,7 +674,7 @@ void rightTangent ( Vector const & point, VertexList const & poly, int & index )
 
 void leftTangent ( Vector const & point, VertexList const & poly, int & index )
 {
-    int size = poly.size();
+    int size = static_cast<int>(poly.size());
 
     for(int i = 0; i < size; i++)
     {
@@ -697,8 +697,8 @@ void leftTangent ( Vector const & point, VertexList const & poly, int & index )
 
 void rightTangent ( VertexList const & polyA, VertexList const & polyB, int & indexA, int & indexB )
 {
-    int sizeA = polyA.size();
-	int sizeB = polyB.size();
+    int sizeA = static_cast<int>(polyA.size());
+	int sizeB = static_cast<int>(polyB.size());
 
     int i(0);
 
@@ -742,7 +742,7 @@ void rightTangent ( VertexList const & polyA, VertexList const & polyB, int & in
 void appendPoly ( VertexList const & poly, int min, int max, VertexList & outPoly )
 {
 	int cursor = min;
-	int size = poly.size();
+	int size = static_cast<int>(poly.size());
 
 	do
 	{
@@ -838,7 +838,7 @@ void MergePointLine ( Vector const & pointA, VertexList const & lineB, VertexLis
 
 void MergePointPoly ( Vector const & pointA, VertexList const & polyB, VertexList & outPoly )
 {
-	int sizeB = polyB.size();
+	int sizeB = static_cast<int>(polyB.size());
 
 	if(sizeB == 0) { outPoly.push_back(pointA); return; }
 	if(sizeB == 1) { MergePointPoint(pointA,polyB[0],outPoly); return; }
@@ -857,8 +857,8 @@ void MergePointPoly ( Vector const & pointA, VertexList const & polyB, VertexLis
 
 void MergePolyPoly ( VertexList & polyA, VertexList & polyB, VertexList & outPoly )
 {
-	int sizeA = polyA.size();
-	int sizeB = polyB.size();
+	int sizeA = static_cast<int>(polyA.size());
+	int sizeB = static_cast<int>(polyB.size());
 
 	if(sizeA == 0) { outPoly = polyB; return; }
     if(sizeA == 1) { MergePointPoly(polyA[0],polyB,outPoly); return; }
@@ -1158,7 +1158,7 @@ RangeLoop CalcAvoidanceThetas ( Sphere const & S, ExtentVec const & extents )
 {
 	RangeLoop range = RangeLoop::empty;
 
-	int count = extents.size();
+	int count = static_cast<int>(extents.size());
 
 	for(int i = 0; i < count; i++)
 	{
@@ -1387,7 +1387,7 @@ void explodeObstacle ( Sphere const & sphere, Vector const & delta, BaseExtent c
 
 void explodeObstacle ( Sphere const & sphere, Vector const & delta, ExtentVec const & extentVec, ExtentVec & outList )
 {
-	int count = extentVec.size();
+	int count = static_cast<int>(extentVec.size());
 
 	for(int i = 0; i < count; i++)
 	{

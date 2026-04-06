@@ -92,7 +92,7 @@ typedef std::pair<int,int> IntPair;
 
 IntPair	findClosestPair( BoxTreeNodePVec const & nodes )
 {
-	int nodeCount = nodes.size();
+	int nodeCount = static_cast<int>(nodes.size());
 
 	float minValue = REAL_MAX;
 	int minA = -1;
@@ -445,7 +445,7 @@ void BoxTree::build ( BoxVec const & boxes )
 
 	BoxTreeNodePVec nodes(boxes.size(),NULL);
 
-	int boxcount = boxes.size();
+	int boxcount = static_cast<int>(boxes.size());
 
 	for(int i = 0; i < boxcount; i++)
 	{
@@ -499,7 +499,7 @@ void BoxTree::drawDebugShapes ( DebugShapeRenderer * renderer ) const
 
 int BoxTree::getNodeCount ( void ) const
 {
-	if(m_flatNodes) return m_flatNodes->size();
+	if(m_flatNodes) return static_cast<int>(m_flatNodes->size());
 
 	else if(m_root) return m_root->getNodeCount();
 
@@ -548,7 +548,7 @@ static inline bool templateTestOverlap( BoxTree const & tree, TestShape const & 
 {
 	if(tree.getRoot() == NULL) return false;
 
-	int oldSize = outIds.size();
+	int oldSize = static_cast<int>(outIds.size());
 
 	templateTestOverlapRecurse( tree.getRoot(), testShape, outIds );
 
@@ -582,13 +582,13 @@ static inline bool templateTestOverlap2( BoxTree const & tree, TestShape const &
 {
 	if(tree.getRoot() == NULL) return false;
 
-	int oldSize = outIds.size();
+	int oldSize = static_cast<int>(outIds.size());
 
 	AxialBox shapeBounds = Containment3d::EncloseABox(testShape);
 
 	templateTestOverlapRecurse( tree.getRoot(), testShape, shapeBounds, outIds );
 
-	return oldSize != outIds.size();
+	return oldSize != static_cast<int>(outIds.size());
 }
 
 // ----------
@@ -617,7 +617,7 @@ void BoxTree::write ( Iff & iff )
 
 	iff.insertChunk(TAG_NODS);
 	{
-		int nodeCount = m_flatNodes->size();
+		int nodeCount = static_cast<int>(m_flatNodes->size());
 
 		iff.insertChunkData(nodeCount);
 

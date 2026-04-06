@@ -1453,11 +1453,11 @@ QueryInteractionResult CollisionWorld::queryInteraction ( CellProperty const * c
 
 					Vector delta = localB - pointA;
 
-					float hitTime = Collision3d::ComponentAlong(hitDelta,delta);
+					float terrainHitTime = Collision3d::ComponentAlong(hitDelta,delta);
 
-					if(hitTime < hitPortalTime)
+					if(terrainHitTime < hitPortalTime)
 					{
-						outHitTime = hitTime;
+						outHitTime = terrainHitTime;
 						outHitObject = NULL;
 
 						return QIR_HitTerrain;

@@ -377,7 +377,7 @@ void FloorMesh::deleteTris ( IntVector const & triIndices )
 
 	// ----------
 
-	int indexCount = triIndices.size();
+	int indexCount = static_cast<int>(triIndices.size());
 
 	for(int iBad = 0; iBad < indexCount; iBad++)
 	{
@@ -500,7 +500,7 @@ void FloorMesh::build ( VectorVector const & verts, IntVector const & indices )
 
 	// ----------
 
-	int nTris = indices.size() / 3;
+	int nTris = static_cast<int>(indices.size()) / 3;
 
 	for(int i = 0; i < nTris; i++)
 	{
@@ -524,8 +524,8 @@ void FloorMesh::addCrossableEdges ( IntVector const & edgePairs )
 		FloorTri & F = getFloorTri(iTri);
 
 		// ----------
-		
-		int nPairs = edgePairs.size() / 2;
+
+		int nPairs = static_cast<int>(edgePairs.size()) / 2;
 
 		for(int iPair = 0; iPair < nPairs; iPair++)
 		{
@@ -554,8 +554,8 @@ void FloorMesh::addRampEdges ( IntVector const & edgePairs )
 		FloorTri & F = getFloorTri(iTri);
 
 		// ----------
-		
-		int nPairs = edgePairs.size() / 2;
+
+		int nPairs = static_cast<int>(edgePairs.size()) / 2;
 
 		for(int iPair = 0; iPair < nPairs; iPair++)
 		{
@@ -578,7 +578,7 @@ void FloorMesh::addRampEdges ( IntVector const & edgePairs )
 
 void FloorMesh::addFallthroughTris ( IntVector const & triIDs )
 {
-	int idCount = triIDs.size();
+	int idCount = static_cast<int>(triIDs.size());
 
 	for(int iTri = 0; iTri < idCount; iTri++)
 	{
@@ -2390,7 +2390,7 @@ bool FloorMesh::matchSegmentToPoly ( Vector const & a, Vector const & b, VectorV
 	// Test 2 - Match the segment to the poly if the vertices match a portal edge
 	// to within 5 centimeters
 
-	int vertCount = polyVerts.size();
+	int vertCount = static_cast<int>(polyVerts.size());
 
 	for(int i = 0; i < vertCount; i++)
 	{
@@ -2467,7 +2467,7 @@ bool FloorMesh::flagPortalEdges( VectorVector const & portalVerts, int portalId 
 
 	findAdjacentBoundaryEdges(portalVerts,tempIds);
 
-	int idCount = tempIds.size();
+	int idCount = static_cast<int>(tempIds.size());
 
 	for(int i = 0; i < idCount; i++)
 	{
@@ -3732,7 +3732,7 @@ bool FloorMesh::findEntrance ( FloorLocator const & startLoc, Vector const & del
 
 	int minIndex = -1;
 
-	int resultCount = results.size();
+	int resultCount = static_cast<int>(results.size());
 
 	for (int i = 0; i < resultCount; i++)
 	{
