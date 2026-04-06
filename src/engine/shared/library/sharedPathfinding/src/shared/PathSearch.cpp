@@ -263,7 +263,7 @@ public:
 	{
 		if(node->isQueued())
 		{
-			for(uint i = 0; i < m_nodes.size(); i++)
+			for(uint i = 0; i < static_cast<uint>(m_nodes.size()); i++)
 			{
 				if(m_nodes[i] == node)
 				{
@@ -426,7 +426,7 @@ bool PathSearch::search ( PathGraph const * graph, int startIndex, IndexList con
 	
 	m_multiGoal = true;
 
-	int goalCount = goalIndices.size();
+	int goalCount = static_cast<int>(goalIndices.size());
 
 	if(goalCount == 0) return false;
 	if(m_start == NULL)	return false;
@@ -487,7 +487,7 @@ bool PathSearch::buildPath ( PathSearchNode * endNode )
 
 void PathSearch::cleanup ( void )
 {
-	int visitedCount = m_visitedNodes->size();
+	int visitedCount = static_cast<int>(m_visitedNodes->size());
 
 	for(int i = 0; i < visitedCount; i++)
 	{
@@ -555,7 +555,7 @@ float PathSearch::calcHeuristic ( PathNode const * A ) const
 		int minGoal = -1;
 		float minHeuristic = REAL_MAX;
 
-		int goalCount = m_goals->size();
+		int goalCount = static_cast<int>(m_goals->size());
 
 		for(int i = 0; i < goalCount; i++)
 		{

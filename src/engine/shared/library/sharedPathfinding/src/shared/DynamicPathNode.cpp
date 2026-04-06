@@ -46,7 +46,7 @@ DynamicPathNode::~DynamicPathNode()
 
 int DynamicPathNode::getEdgeCount ( void ) const
 {
-	return m_edges.size();
+	return static_cast<int>(m_edges.size());
 }
 
 // ----------
@@ -74,7 +74,7 @@ int DynamicPathNode::getNeighbor ( int whichEdge ) const
 
 bool DynamicPathNode::hasEdge ( int nodeIndex ) const
 {
-	int edgeCount = m_edges.size();
+	int edgeCount = static_cast<int>(m_edges.size());
 
 	for(int i = 0; i < edgeCount; i++)
 	{
@@ -116,7 +116,7 @@ bool DynamicPathNode::_removeEdge ( int nodeIndex )
 {
 	int edgeIndex = -1;
 
-	int edgeCount = m_edges.size();
+	int edgeCount = static_cast<int>(m_edges.size());
 
 	for(int i = 0; i < edgeCount; i++)
 	{

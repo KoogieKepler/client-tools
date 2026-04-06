@@ -100,7 +100,7 @@ void writeArray_Class ( Iff & iff, T * array, Tag tag )
 {
 	iff.insertChunk(tag);
 	{
-		int count = array->size();
+		int count = static_cast<int>(array->size());
 
 		iff.insertChunkData(count);
 
@@ -117,7 +117,7 @@ void writeArray_Class ( Iff & iff, T * array, Tag tag, Writer W )
 {
 	iff.insertChunk(tag);
 	{
-		int count = array->size();
+		int count = static_cast<int>(array->size());
 
 		iff.insertChunkData(count);
 
@@ -134,7 +134,7 @@ void writeArray_Struct ( Iff & iff, T * array, Tag tag )
 {
 	iff.insertChunk(tag);
 	{
-		int count = array->size();
+		int count = static_cast<int>(array->size());
 
 		iff.insertChunkData(count);
 
@@ -169,7 +169,7 @@ SimplePathGraph::SimplePathGraph( SimplePathGraph::NodeList * nodes, SimplePathG
   m_edgeCounts( new IndexList() ),
   m_edgeStarts( new IndexList() )
 {
-	int nodeCount = nodes->size();
+	int nodeCount = static_cast<int>(nodes->size());
 
 	for(int i = 0; i < nodeCount; i++)
 	{
@@ -236,7 +236,7 @@ void SimplePathGraph::buildIndexTables ( void )
 	m_edgeCounts->resize(m_nodes->size(),0);
 	m_edgeStarts->resize(m_nodes->size(),-1);
 
-	int edgeCount = m_edges->size();
+	int edgeCount = static_cast<int>(m_edges->size());
 
 	int i;
 
@@ -351,7 +351,7 @@ void SimplePathGraph::read ( Iff & iff )
 
 	// ----------
 
-	int nodeCount = m_nodes->size();
+	int nodeCount = static_cast<int>(m_nodes->size());
 
 	for(int i = 0; i < nodeCount; i++)
 	{
@@ -556,7 +556,7 @@ void SimplePathGraph::buildDebugData ( void )
 {
 	m_debugLines = new VectorList();
 
-	int edgeCount = m_edges->size();
+	int edgeCount = static_cast<int>(m_edges->size());
 
 	m_debugLines->reserve(edgeCount*2);
 
