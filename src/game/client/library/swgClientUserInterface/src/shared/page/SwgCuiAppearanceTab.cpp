@@ -100,7 +100,7 @@ namespace SwgCuiAppearanceTabNamespace
 		"cybernetic_hand_r"
 	};
 
-	unsigned int ms_totalSlotNames = sizeof(ms_slotNames)/sizeof(ms_slotNames[0]);
+	unsigned int ms_totalSlotNames = static_cast<unsigned int>(sizeof(ms_slotNames)/sizeof(ms_slotNames[0]));
 	
 	const char * ms_defaultPants = "pants1";
 	const char * ms_alternatePants = "pants2";
@@ -338,7 +338,7 @@ void SwgCuiAppearanceTab::update(float delta)
 				for(std::vector<int>::size_type i = 0; i < validArrangements.size(); ++i)
 				{
 					SlottedContainmentProperty::SlotArrangement const slotsDO = slottedDragObj->getSlotArrangement(validArrangements[i]); 
-					for(unsigned int j = 0; j < slotsDO.size(); ++j)
+					for(unsigned int j = 0; j < static_cast<unsigned int>(slotsDO.size()); ++j)
 					{
 						ms_dragObjReqSlots.push_back(CrcLowerString(SlotIdManager::getSlotName(slotsDO[j]).getString()));
 					}
@@ -350,7 +350,7 @@ void SwgCuiAppearanceTab::update(float delta)
 	}
 
 	
-	for(unsigned int i = 0; i < m_slotViewers.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(m_slotViewers.size()); ++i)
 	{
 		bool valid = i < ms_totalSlotNames && slotContainer->hasSlot(SlotIdManager::findSlotId(ms_slotStringCrcs[i]));
 

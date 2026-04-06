@@ -1058,15 +1058,15 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 	rect.left   = loc.x;
 	rect.top    = loc.y;
 	rect.right  = ClippingRect.right;
-	rect.bottom = static_cast<long>(loc.y + mLeading * (LinePointers.size() - 1));
-	
+	rect.bottom = static_cast<long>(loc.y + mLeading * static_cast<long>(LinePointers.size() - 1));
+
 	if( !UIUtils::ClipRect( rect, ClippingRect ) )
 		return;
-	
+
 	// LastLineIndex - 1 can be negative, so these are signed
 	size_t FirstLineIndex = (rect.top - loc.y) / mLeading;
 	size_t LastLineIndex  = (rect.bottom - loc.y) / mLeading + 2;
-	
+
 	if( LastLineIndex > LinePointers.size() )
 		LastLineIndex = LinePointers.size();
 			
@@ -1231,11 +1231,11 @@ void UITextStyle::RenderPrewrappedText( Alignment align,
 	rect.left   = loc.x;
 	rect.top    = loc.y;
 	rect.right  = ClippingRect.right;
-	rect.bottom = loc.y + mLeading * (LinePointers.size() - 1);
-	
+	rect.bottom = loc.y + mLeading * static_cast<long>(LinePointers.size() - 1);
+
 	if( !UIUtils::ClipRect( rect, ClippingRect ) )
 		return;
-	
+
 	// LastLineIndex - 1 can be negative, so these are signed
 	long FirstLineIndex = (mLeading != 0) ? (rect.top - loc.y) / mLeading : 0;
 	long LastLineIndex  = (mLeading != 0) ? (rect.bottom - loc.y) / mLeading + 2 : 2;
@@ -1243,7 +1243,7 @@ void UITextStyle::RenderPrewrappedText( Alignment align,
 	UI_REPORT_LOG_PRINT (mLeading == 0, ("TextStyle [%s] has an mLeading of 0, which is BAD.\n", Unicode::wideToNarrow(mLogicalName).c_str()));
 
 	if( LastLineIndex > static_cast<long> (LinePointers.size()) )
-		LastLineIndex = LinePointers.size();
+		LastLineIndex = static_cast<long>(LinePointers.size());
 	
 	UIPoint	theOutdest( loc.x, loc.y + FirstLineIndex * mLeading );
 	

@@ -171,16 +171,16 @@ void UITextbox::SetLocalText( const UIString &NewString )
 	Unicode::truncateToUTF8Size(mLocalText, static_cast<unsigned int>(GetMaximumCharacters()));
 
 	if( mCaratIndex > static_cast<long>(mLocalText.length()) )
-		mCaratIndex = mLocalText.length();
+		mCaratIndex = static_cast<long>(mLocalText.length());
 
 	if( mSelectionStart > static_cast<long>(mLocalText.length()) )
-		mSelectionStart = mLocalText.length();
+		mSelectionStart = static_cast<long>(mLocalText.length());
 
 	if( mSelectionEnd > static_cast<long>(mLocalText.length()) )
-		mSelectionEnd = mLocalText.length();
+		mSelectionEnd = static_cast<long>(mLocalText.length());
 
 	if( mSelectionFixedEnd > static_cast<long>(mLocalText.length()) )
-		mSelectionFixedEnd = mLocalText.length();
+		mSelectionFixedEnd = static_cast<long>(mLocalText.length());
 
 	mTextDirty = true;
 };
@@ -800,7 +800,7 @@ void UITextbox::MoveCaratLeftOneWord ()
 
 void UITextbox::MoveCaratRight ()
 {
-	long DataSize = mLocalText.size();
+	long DataSize = static_cast<long>(mLocalText.size());
 
 	if( mCaratIndex < DataSize )
 	{
@@ -944,16 +944,16 @@ void UITextbox::SelectCurrentWord ()
 
 	if (wordEnd == mLocalText.npos)
 	{
-		mCaratIndex = mLocalText.size ();
-		wordEnd = mCaratIndex;
+		mCaratIndex = static_cast<long>(mLocalText.size ());
+		wordEnd = static_cast<size_t>(mCaratIndex);
 	}
 	else
-		mCaratIndex = wordEnd;
+		mCaratIndex = static_cast<long>(wordEnd);
 
 	if (wordStart != wordEnd)
 	{
-		mSelectionStart    = wordStart;
-		mSelectionEnd      = wordEnd;
+		mSelectionStart    = static_cast<long>(wordStart);
+		mSelectionEnd      = static_cast<long>(wordEnd);
 		mSelectionFixedEnd = wordEnd;
 
 		mCaratIndex = wordStart;
@@ -1003,9 +1003,9 @@ long UITextbox::GetCaratOffsetFromPoint( const UIPoint & widgetPt )
 	else if( CaratRow >= static_cast<long> (mRenderLinePointers.size() - 1))
 	{
 		if (mRenderLinePointers.size () > 1)
-			CaratRow = mRenderLinePointers.size() - 2;
+			CaratRow = static_cast<long>(mRenderLinePointers.size()) - 2;
 		else
-			CaratRow = mRenderLinePointers.size() - 1;
+			CaratRow = static_cast<long>(mRenderLinePointers.size()) - 1;
 	}
 
 	long  PixelOffset              = textPadding.left;
@@ -1112,7 +1112,7 @@ void UITextbox::MoveCaratToStartOfDocument ()
 
 void UITextbox::MoveCaratToEndOfDocument ()
 {
-	mCaratIndex = mLocalText.size();
+	mCaratIndex = static_cast<long>(mLocalText.size());
 
 	ScrollCaratOnScreen();
 	CalculateCaratRect();
@@ -1456,7 +1456,7 @@ void UITextbox::CalculateCaratRect ()
 
 	// Fix many unchecked settings of mCaratIndex to illegal values
 	if ((unsigned long)mCaratIndex > mLocalText.length())
-		mCaratIndex = mLocalText.length();
+		mCaratIndex = static_cast<long>(mLocalText.length());
 
 	if( mTextDirty )
 		CacheTextMeasurements();
@@ -1881,7 +1881,7 @@ void UITextbox::PasteFromClipboard ()
 	mLocalText.insert( mCaratIndex, TextOnClipboard );
 	mTextDirty = true;
 
-	mCaratIndex += TextOnClipboard.size();
+	mCaratIndex += static_cast<long>(TextOnClipboard.size());
 
 	//-- truncate integers to 9 digits
 	if (IsNumericInteger () && mLocalText.size () > static_cast<size_t>(mMaxIntegerLength))

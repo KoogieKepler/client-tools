@@ -99,6 +99,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -107,6 +109,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -115,6 +119,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -161,7 +167,7 @@
     <ClCompile>
       <Optimization>Disabled</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_MBCS;DEBUG_LEVEL=2;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -186,7 +192,7 @@
     <Link>
       <AdditionalDependencies>dinput8.lib;dpvs.lib;dsound.lib;dxguid.lib;libpcre.a;libxml2-win32-release.lib;mss32.lib;mswsock.lib;qt-mt334.lib;qtmain.lib;winmm.lib;ws2_32.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_d.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt;libc;libcd;msvcrt;msvcrtd;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_d.pdb</ProgramDatabaseFile>
@@ -246,7 +252,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>false</OmitFramePointers>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_MBCS;DEBUG_LEVEL=1;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -270,7 +276,7 @@
     <Link>
       <AdditionalDependencies>dinput8.lib;dpvs.lib;dsound.lib;dxguid.lib;libpcre.a;libxml2-win32-release.lib;mss32.lib;mswsock.lib;qt-mt334.lib;qtmain.lib;winmm.lib;ws2_32.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_o.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt;libc;libcd;msvcrt;msvcrtd;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_o.pdb</ProgramDatabaseFile>
@@ -330,7 +336,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\ours\library\unicode\include;..\..\..\..\..\..\external\ours\library\unicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplate\include\public;..\..\..\..\..\..\engine\shared\library\sharedTemplateDefinition\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\server\library\serverGame\include\public;..\..\..\..\..\..\engine\server\library\serverUtility\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_MBCS;DEBUG_LEVEL=0;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -354,7 +360,7 @@
     <Link>
       <AdditionalDependencies>dinput8.lib;dpvs.lib;dsound.lib;dxguid.lib;libpcre.a;libxml2-win32-release.lib;mss32.lib;mswsock.lib;qt-mt334.lib;qtmain.lib;winmm.lib;ws2_32.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_r.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\zlib\lib\win32;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd;libc;libcd;msvcrt;msvcrtd;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_r.pdb</ProgramDatabaseFile>
@@ -366,7 +372,7 @@
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsChassisEditorDetails_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsChassisEditorDetails_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -378,7 +384,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsChooser_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsChooser_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -390,7 +396,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsEditorList_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsEditorList_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -402,7 +408,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAudioDebugWidget_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAudioDebugWidget_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -414,7 +420,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditorDetails_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditorDetails_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -426,7 +432,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditorList_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditorList_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -438,7 +444,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditor_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditor_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -450,7 +456,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisNewDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisNewDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -462,7 +468,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseCompatibilityConfirmDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseCompatibilityConfirmDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -474,7 +480,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseCompatibilityEditor_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseCompatibilityEditor_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -486,7 +492,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptorsDetails_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptorsDetails_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -498,7 +504,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptorsList_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptorsList_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -510,7 +516,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptors_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptors_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -522,7 +528,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseShipComponentEditor_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseShipComponentEditor_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -534,7 +540,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundDebugInformationWidget_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundDebugInformationWidget_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -546,7 +552,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundGroupTemplateWidget_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundGroupTemplateWidget_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -558,7 +564,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundTemplateWidget_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundTemplateWidget_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -570,7 +576,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseTemplateNewDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseTemplateNewDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -582,7 +588,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsChassisEditorDetails_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsChassisEditorDetails_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -594,7 +600,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsChooser_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsChooser_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -606,7 +612,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsEditorList_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsEditorList_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -618,7 +624,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAudioDebugWidget_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAudioDebugWidget_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -630,7 +636,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditorDetails_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditorDetails_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -642,7 +648,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditorList_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditorList_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -654,7 +660,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditor_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditor_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -666,7 +672,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisNewDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisNewDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -678,7 +684,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseCompatibilityConfirmDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseCompatibilityConfirmDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -690,7 +696,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseCompatibilityEditor_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseCompatibilityEditor_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -702,7 +708,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptorsDetails_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptorsDetails_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -714,7 +720,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptorsList_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptorsList_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -726,7 +732,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptors_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptors_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -738,7 +744,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseShipComponentEditor_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseShipComponentEditor_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -750,7 +756,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundDebugInformationWidget_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundDebugInformationWidget_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -762,7 +768,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundGroupTemplateWidget_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundGroupTemplateWidget_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -774,7 +780,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundTemplateWidget_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundTemplateWidget_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -786,7 +792,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseTemplateNewDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseTemplateNewDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -798,7 +804,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsChassisEditorDetails_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsChassisEditorDetails_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -810,7 +816,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsChooser_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsChooser_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -822,7 +828,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsEditorList_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsEditorList_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -834,7 +840,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAudioDebugWidget_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAudioDebugWidget_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -846,7 +852,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditorDetails_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditorDetails_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -858,7 +864,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditorList_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditorList_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -870,7 +876,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditor_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditor_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -882,7 +888,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisNewDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisNewDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -894,7 +900,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseCompatibilityConfirmDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseCompatibilityConfirmDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -906,7 +912,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseCompatibilityEditor_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseCompatibilityEditor_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -918,7 +924,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptorsDetails_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptorsDetails_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -930,7 +936,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptorsList_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptorsList_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -942,7 +948,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptors_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptors_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -954,7 +960,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseShipComponentEditor_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseShipComponentEditor_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -966,7 +972,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundDebugInformationWidget_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundDebugInformationWidget_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -978,7 +984,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundGroupTemplateWidget_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundGroupTemplateWidget_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -990,7 +996,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundTemplateWidget_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundTemplateWidget_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -1002,7 +1008,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseTemplateNewDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseTemplateNewDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -1116,60 +1122,60 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsChooser.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAttachmentsEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseAudioDebugWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseChassisNewDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseCompatibilityConfirmDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseCompatibilityEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptors.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptorsDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseComponentDescriptorsList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseShipComponentEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundDebugInformationWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundGroupTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseSoundTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Debug\BaseTemplateNewDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsChooser.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAttachmentsEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseAudioDebugWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseChassisNewDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseCompatibilityConfirmDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseCompatibilityEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptors.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptorsDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseComponentDescriptorsList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseShipComponentEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundDebugInformationWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundGroupTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseSoundTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Optimized\BaseTemplateNewDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsChooser.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAttachmentsEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseAudioDebugWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditorDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisEditorList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseChassisNewDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseCompatibilityConfirmDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseCompatibilityEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptors.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptorsDetails.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseComponentDescriptorsList.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseShipComponentEditor.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundDebugInformationWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundGroupTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseSoundTemplateWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\ShipComponentEditor\Release\BaseTemplateNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsChooser.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAttachmentsEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseAudioDebugWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseChassisNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseCompatibilityConfirmDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseCompatibilityEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptors.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptorsDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseComponentDescriptorsList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseShipComponentEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundDebugInformationWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundGroupTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseSoundTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Debug\BaseTemplateNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsChooser.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAttachmentsEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseAudioDebugWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseChassisNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseCompatibilityConfirmDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseCompatibilityEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptors.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptorsDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseComponentDescriptorsList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseShipComponentEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundDebugInformationWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundGroupTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseSoundTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Optimized\BaseTemplateNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsChooser.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAttachmentsEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseAudioDebugWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditorDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisEditorList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseChassisNewDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseCompatibilityConfirmDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseCompatibilityEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptors.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptorsDetails.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseComponentDescriptorsList.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseShipComponentEditor.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundDebugInformationWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundGroupTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseSoundTemplateWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\ShipComponentEditor\Release\BaseTemplateNewDialog.h" />
     <CustomBuild Include="..\..\src\win32\AttachmentsChassisEditor.h">
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">moc %(Filename)</Message>
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">moc %(Filename)</Message>

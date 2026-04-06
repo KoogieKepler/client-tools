@@ -334,7 +334,7 @@ int	UIUtils::ParseLongVector ( const UIString &s, std::vector<long> &Out )
 	{
 		Out.push_back(atoi(Unicode::wideToNarrow(result[i]).c_str()));
 	}
-	return Out.size();
+	return static_cast<int>(Out.size());
 }
 
 //======================================================================================
@@ -552,7 +552,7 @@ bool UIUtils::MovePointRightOneWord (const Unicode::String & str, int startpos, 
 	if (pos != str.npos)
 		newpos = pos;
 	else
-		newpos = str.size ();
+		newpos = static_cast<int>(str.size ());
 
 	return true;
 }
@@ -674,7 +674,7 @@ Unicode::String UIUtils::FormatDelimitedInteger ( Unicode::String const & in)
 	Unicode::String::iterator iter = newString.end();
 
 	// Total length of the original string.
-	unsigned int total = (in.length()-1)/3;
+	unsigned int total = static_cast<unsigned int>((in.length()-1)/3);
 	char token = UIUtils::m_digitGroupingSymbol;
 
 	for(unsigned int i = 0; i < total; ++i)

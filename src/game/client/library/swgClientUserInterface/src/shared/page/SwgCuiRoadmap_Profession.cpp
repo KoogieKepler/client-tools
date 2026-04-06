@@ -860,7 +860,7 @@ void SwgCuiRoadmap_Profession::layoutIconsUsing(UIPage *rootPage, UIPage *sample
 												const std::vector<int> &xpVector,
 												const int xpToFirstSkill)
 {
-	unsigned int numSkills = skillVector.size();
+	unsigned int numSkills = static_cast<unsigned int>(skillVector.size());
 
 	erasePreviousLayoutIcons(rootPage);
 

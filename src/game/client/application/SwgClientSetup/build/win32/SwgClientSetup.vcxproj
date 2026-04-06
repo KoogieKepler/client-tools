@@ -77,6 +77,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -85,6 +87,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -148,7 +152,7 @@
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TypeLibraryName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/SwgClientSetup.tlb</TypeLibraryName>
+      <TypeLibraryName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/SwgClientSetup.tlb</TypeLibraryName>
       <HeaderFileName>
       </HeaderFileName>
     </Midl>
@@ -162,10 +166,10 @@
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>FirstSwgClientSetup.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/SwgClientSetup.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/SwgClientSetup.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/</ProgramDataBaseFileName>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -178,12 +182,12 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>d3d9.lib;ddraw.lib;dinput8.lib;dxguid.lib;Mss32.lib;ws2_32.lib;unicows.lib;kernel32.lib;advapi32.lib;user32.lib;gdi32.lib;shell32.lib;comdlg32.lib;version.lib;mpr.lib;rasapi32.lib;winmm.lib;winspool.lib;vfw32.lib;oleacc.lib;oledlg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/SwgClientSetup_d.exe</OutputFile>
+      <OutputFile>..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/SwgClientSetup_d.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\..\src\external\3rd\library\atlmfc\lib;..\..\..\..\..\..\..\src\external\3rd\library\blat194\build\win32;..\..\..\..\..\..\..\src\external\3rd\library\directx9\lib;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\lib\win;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\redist;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\..\src\external\3rd\library\atlmfc\lib;..\..\..\..\..\..\..\src\external\3rd\library\blat194\build\win32;..\..\..\..\..\..\..\src\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\lib\win;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\redist;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>kernel32.lib;advapi32.lib;user32.lib;gdi32.lib;shell32.lib;comdlg32.lib;version.lib;mpr.lib;rasapi32.lib;winmm.lib;winspool.lib;vfw32.lib;secur32.lib;oleacc.lib;oledlg.lib;sensapi.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/SwgClientSetup_d.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/SwgClientSetup_d.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <EntryPointSymbol>wWinMainCRTStartup </EntryPointSymbol>
       <AdditionalOptions>/SAFESEH:NO /ignore:4254 /ignore:4078 %(AdditionalOptions)</AdditionalOptions>
@@ -192,7 +196,7 @@
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Debug/SwgClientSetup.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Debug/SwgClientSetup.bsc</OutputFile>
     </Bscmake>
     <Manifest>
       <EnableDpiAwareness>true</EnableDpiAwareness>
@@ -257,7 +261,7 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TypeLibraryName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/SwgClientSetup.tlb</TypeLibraryName>
+      <TypeLibraryName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/SwgClientSetup.tlb</TypeLibraryName>
       <HeaderFileName>
       </HeaderFileName>
     </Midl>
@@ -272,10 +276,10 @@
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>FirstSwgClientSetup.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/SwgClientSetup.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/SwgClientSetup.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/</ProgramDataBaseFileName>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <UseFullPaths>true</UseFullPaths>
@@ -287,11 +291,11 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>d3d9.lib;ddraw.lib;dinput8.lib;dxguid.lib;Mss32.lib;ws2_32.lib;unicows.lib;kernel32.lib;advapi32.lib;user32.lib;gdi32.lib;shell32.lib;comdlg32.lib;version.lib;mpr.lib;rasapi32.lib;winmm.lib;winspool.lib;vfw32.lib;oleacc.lib;oledlg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/SwgClientSetup_r.exe</OutputFile>
+      <OutputFile>..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/SwgClientSetup_r.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\..\src\external\3rd\library\atlmfc\lib;..\..\..\..\..\..\..\src\external\3rd\library\blat194\build\win32;..\..\..\..\..\..\..\src\external\3rd\library\directx9\lib;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\lib\win;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\redist;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\..\src\external\3rd\library\atlmfc\lib;..\..\..\..\..\..\..\src\external\3rd\library\blat194\build\win32;..\..\..\..\..\..\..\src\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\lib\win;..\..\..\..\..\..\..\src\external\3rd\library\miles-7.2e\redist;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>kernel32.lib;advapi32.lib;user32.lib;gdi32.lib;shell32.lib;comdlg32.lib;version.lib;mpr.lib;rasapi32.lib;winmm.lib;winspool.lib;vfw32.lib;secur32.lib;oleacc.lib;oledlg.lib;sensapi.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/SwgClientSetup_r.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/SwgClientSetup_r.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
@@ -299,7 +303,7 @@
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\SwgClientSetup\Release/SwgClientSetup.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\SwgClientSetup\Release/SwgClientSetup.bsc</OutputFile>
     </Bscmake>
     <Manifest>
       <EnableDpiAwareness>true</EnableDpiAwareness>

@@ -1489,7 +1489,7 @@ void SwgCuiAvatarSimple::selectClothes(Direction const direction)
 
 	if (!professions.empty())
 	{
-		int const numberOfProfessions = professions.size();
+		int const numberOfProfessions = static_cast<int>(professions.size());
 
 		if (direction == D_Random)
 		{

@@ -117,7 +117,7 @@ namespace SwgCuiQuestBuilderNamespace
 							1 << 5,
 							1 << 6};
 
-	int const ms_totalRequiredFlags = sizeof(ms_requiredFlags)/sizeof(ms_requiredFlags[0]);
+	int const ms_totalRequiredFlags = static_cast<int>(sizeof(ms_requiredFlags)/sizeof(ms_requiredFlags[0]));
 
 	const char * const ms_requiredFlagColors[] = {"\\#FFFFFFCombat",   // Combat
 												"\\#00FF00Crafting",   // Crafting
@@ -1247,13 +1247,13 @@ void SwgCuiQuestBuilder::createSlotMap()
 		return;
 
 	std::vector<CollectionsDataTable::CollectionInfoCollection const *> pageCollections = CollectionsDataTable::getCollectionsInPage(ms_relicPage);
-	for(unsigned int i = 0; i < pageCollections.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(pageCollections.size()); ++i)
 	{
 		int categoryFlags = 0;
 		parseCategoryData(pageCollections[i]->categories[0], categoryFlags);
 
 		std::vector<CollectionsDataTable::CollectionInfoSlot const *> collectionSlots = CollectionsDataTable::getSlotsInCollection(pageCollections[i]->name);
-		for(unsigned int j = 0; j < collectionSlots.size(); ++j)
+		for(unsigned int j = 0; j < static_cast<unsigned int>(collectionSlots.size()); ++j)
 		{
 			if(/*collectionSlots[j]->hidden || */collectionSlots[j]->showIfNotYetEarned == CollectionsDataTable::SE_none)
 				continue;
@@ -2068,7 +2068,7 @@ UIPage* SwgCuiQuestBuilder::addPerformTask(TaskSlotInfo const * taskInfo, std::s
 	std::string actionName = slotInfo->categories[5].substr(strlen("what:"));
 	if(actionName.compare("dance") == 0)
 	{
-		for(unsigned int i = 0; i < m_performDances.size(); ++i)
+		for(unsigned int i = 0; i < static_cast<unsigned int>(m_performDances.size()); ++i)
 		{
 			actionCombo->AddItem(Unicode::narrowToWide(m_performDances[i]), m_performDances[i]);
 		}
@@ -2078,7 +2078,7 @@ UIPage* SwgCuiQuestBuilder::addPerformTask(TaskSlotInfo const * taskInfo, std::s
 	}
 	else
 	{
-		for(unsigned int i = 0; i < m_performSongs.size(); ++i)
+		for(unsigned int i = 0; i < static_cast<unsigned int>(m_performSongs.size()); ++i)
 		{
 			actionCombo->AddItem(Unicode::narrowToWide(m_performSongs[i]), m_performSongs[i]);
 		}

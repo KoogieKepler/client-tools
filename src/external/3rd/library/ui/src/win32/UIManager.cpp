@@ -1241,7 +1241,7 @@ int  UIManager::GetCanvasCount () const
 	for (CanvasShaderMap::Container::const_iterator it = mCanvasShaders->c.begin (); it != mCanvasShaders->c.end (); ++it)
 	{
 		const CanvasShaderMap::CanvasMap & canvases = (*it).second;
-		count += canvases.size ();
+		count += static_cast<int>(canvases.size ());
 	}
 	return count;
 }

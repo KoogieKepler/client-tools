@@ -102,7 +102,10 @@
     <OutDir>.\..\..\..\..\..\..\compile\win32\blat\Optimized\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\blat\Optimized\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\blat\Debug\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\blat\Debug\</IntDir>
@@ -110,6 +113,14 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\blat\Release\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\blat\Release\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
     <ClCompile>
@@ -160,10 +171,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>FirstBlat.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\blat\Optimized/blat.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\blat\Optimized/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\blat\Optimized/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\blat\Optimized/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\blat\Optimized/blat.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\blat\Optimized/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\blat\Optimized/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\blat\Optimized/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -175,12 +186,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Optimized\blat.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Optimized\blat.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Optimized/blat.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Optimized/blat.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -229,10 +240,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>FirstBlat.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\blat\Debug/blat.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\blat\Debug/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\blat\Debug/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\blat\Debug/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\blat\Debug/blat.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\blat\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\blat\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\blat\Debug/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -245,12 +256,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Debug\blat.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Debug\blat.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Debug/blat.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Debug/blat.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -301,10 +312,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>FirstBlat.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\blat\Release/blat.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\blat\Release/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\blat\Release/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\blat\Release/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\blat\Release/blat.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\blat\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\blat\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\blat\Release/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -317,12 +328,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Release\blat.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Release\blat.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\blat\Release/blat.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\blat\Release/blat.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>

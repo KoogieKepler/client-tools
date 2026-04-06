@@ -272,9 +272,9 @@ void SwgCuiCharacterSheetNamespace::getSkillModsForDisplay(UITableModelDefault *
 
 	//Sort the categories by their rank
 	unsigned int ci;
-	for(ci = 0; ci < m_categoriesInRankOrder.size(); ++ci)
+	for(ci = 0; ci < static_cast<unsigned int>(m_categoriesInRankOrder.size()); ++ci)
 	{
-		for(unsigned int cj = ci + 1; cj < m_categoriesInRankOrder.size(); ++cj)
+		for(unsigned int cj = ci + 1; cj < static_cast<unsigned int>(m_categoriesInRankOrder.size()); ++cj)
 		{
 			CategoryRecord *cri = m_categoriesInRankOrder[ci];
 			CategoryRecord *crj = m_categoriesInRankOrder[cj];
@@ -292,14 +292,14 @@ void SwgCuiCharacterSheetNamespace::getSkillModsForDisplay(UITableModelDefault *
 	}
 
 	//Sort the skills in each category
-	for(ci = 0; ci < m_categoriesInRankOrder.size(); ++ci)
+	for(ci = 0; ci < static_cast<unsigned int>(m_categoriesInRankOrder.size()); ++ci)
 	{
 
 		CategoryRecord *cri = m_categoriesInRankOrder[ci];
 		bool isMiscCategory = (cri->categoryName == s_miscCategoryName);
-		for(unsigned int ck = 0; ck < cri->skillModsInThisCategory.size(); ++ck)
+		for(unsigned int ck = 0; ck < static_cast<unsigned int>(cri->skillModsInThisCategory.size()); ++ck)
 		{
-			for(unsigned int cm = ck + 1; cm < cri->skillModsInThisCategory.size(); ++cm)
+			for(unsigned int cm = ck + 1; cm < static_cast<unsigned int>(cri->skillModsInThisCategory.size()); ++cm)
 			{
 				boolean outOfOrder = false;
 				SkillModSubRecord &srk = cri->skillModsInThisCategory[ck];
@@ -321,7 +321,7 @@ void SwgCuiCharacterSheetNamespace::getSkillModsForDisplay(UITableModelDefault *
 	// Now we have a vector of categories, each of which has a vector of skill mods.  Use these to
 	// fill out the UIDataTableModel.
 	int rowCount = 0;
-	for(ci = 0; ci < m_categoriesInRankOrder.size(); ++ci)
+	for(ci = 0; ci < static_cast<unsigned int>(m_categoriesInRankOrder.size()); ++ci)
 	{
 
 		CategoryRecord *cri = m_categoriesInRankOrder[ci];
@@ -334,7 +334,7 @@ void SwgCuiCharacterSheetNamespace::getSkillModsForDisplay(UITableModelDefault *
 		UNREF(data0);
 		UNREF(data1);
 		rowCount++;
-		for(unsigned int ck = 0; ck < cri->skillModsInThisCategory.size(); ++ck)
+		for(unsigned int ck = 0; ck < static_cast<unsigned int>(cri->skillModsInThisCategory.size()); ++ck)
 		{
 			Unicode::String skillModName;
 			skillModName = Unicode::narrowToWide("\\#.\\>040");

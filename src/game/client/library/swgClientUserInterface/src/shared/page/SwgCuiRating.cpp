@@ -77,7 +77,7 @@ m_cancelButton(NULL)
 		}
 	}
 
-	for(unsigned int i = 0; i < ms_ratingBoxes.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(ms_ratingBoxes.size()); ++i)
 	{
 		ms_ratingBoxes[i]->SetChecked(false, false);
 		ms_ratingBoxes[i]->SetRadio(false);
@@ -93,8 +93,8 @@ SwgCuiRating::~SwgCuiRating()
 
 void SwgCuiRating::performActivate()
 {
-	for(unsigned int i = 0; i < ms_ratingBoxes.size(); ++i)
-		ms_ratingBoxes[i]->SetChecked(false, false);	
+	for(unsigned int i = 0; i < static_cast<unsigned int>(ms_ratingBoxes.size()); ++i)
+		ms_ratingBoxes[i]->SetChecked(false, false);
 }
 
 void SwgCuiRating::performDeactivate()
@@ -107,7 +107,7 @@ void SwgCuiRating::OnButtonPressed(UIWidget * context)
 	if(context == m_okButton)
 	{
 		unsigned int i = 0;
-		for(; i < ms_ratingBoxes.size(); ++i)
+		for(; i < static_cast<unsigned int>(ms_ratingBoxes.size()); ++i)
 			if(!ms_ratingBoxes[i]->IsChecked())
 				break;
 			
@@ -123,14 +123,14 @@ void SwgCuiRating::OnButtonPressed(UIWidget * context)
 
 void SwgCuiRating::OnCheckboxSet(UIWidget *context)
 {
-	for(unsigned int i = 0; i < ms_ratingBoxes.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(ms_ratingBoxes.size()); ++i)
 		if(ms_ratingBoxes[i] == context)
 			setupRatingBoxes(i);
 }
 
 void SwgCuiRating::OnCheckboxUnset(UIWidget *context)
 {
-	for(unsigned int i = 0; i < ms_ratingBoxes.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(ms_ratingBoxes.size()); ++i)
 		if(ms_ratingBoxes[i] == context)
 			setupRatingBoxes(i);
 }

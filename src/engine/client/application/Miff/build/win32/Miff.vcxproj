@@ -385,8 +385,8 @@
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\Miff\lex_yy.c" />
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\Miff\parser.c">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\Miff\lex_yy.c" />
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\Miff\parser.c">
       <TreatWarningAsError Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</TreatWarningAsError>
       <TreatWarningAsError Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</TreatWarningAsError>
       <TreatWarningAsError Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">false</TreatWarningAsError>
@@ -399,7 +399,7 @@
     <ClCompile Include="..\..\src\win32\OutputFileHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\Miff\parser.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\Miff\parser.h" />
     <ClInclude Include="..\..\src\win32\InputFileHandler.h" />
     <ClInclude Include="..\..\src\win32\OutputFileHandler.h" />
   </ItemGroup>

@@ -338,7 +338,7 @@ bool UISliderbarStyle::FindPropertyInfo (const char * const str, PropertyType & 
 			const std::string & prefix = prefixes [i];
 			if (!_strnicmp (str + pos, prefix.c_str (), prefix.size ()))
 			{
-				pos += prefix.size ();
+				pos += static_cast<int>(prefix.size ());
 				ptype = static_cast<PropertyType>(i);
 
 				for (int j = 0; j < BT_numButtonTypes; ++j)

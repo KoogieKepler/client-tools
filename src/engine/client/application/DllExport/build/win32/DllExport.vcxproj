@@ -104,6 +104,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -112,6 +114,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -120,6 +124,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -173,7 +179,7 @@
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TypeLibraryName>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.tlb</TypeLibraryName>
+      <TypeLibraryName>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.tlb</TypeLibraryName>
       <HeaderFileName>
       </HeaderFileName>
     </Midl>
@@ -185,10 +191,10 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -200,17 +206,17 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Link>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.dll</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libc; libcp;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.pdb</ProgramDatabaseFile>
-      <ImportLibrary>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.lib</ImportLibrary>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.pdb</ProgramDatabaseFile>
+      <ImportLibrary>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.lib</ImportLibrary>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -265,7 +271,7 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TypeLibraryName>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.tlb</TypeLibraryName>
+      <TypeLibraryName>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.tlb</TypeLibraryName>
       <HeaderFileName>
       </HeaderFileName>
     </Midl>
@@ -279,10 +285,10 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\DllExport\Release/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Release/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Release/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\DllExport\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Release/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -295,15 +301,15 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Link>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.dll</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.pdb</ProgramDatabaseFile>
-      <ImportLibrary>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.lib</ImportLibrary>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.pdb</ProgramDatabaseFile>
+      <ImportLibrary>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.lib</ImportLibrary>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -360,7 +366,7 @@
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TypeLibraryName>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.tlb</TypeLibraryName>
+      <TypeLibraryName>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.tlb</TypeLibraryName>
       <HeaderFileName>
       </HeaderFileName>
     </Midl>
@@ -374,10 +380,10 @@
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -390,17 +396,17 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Link>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.dll</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libc; libcp;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.pdb</ProgramDatabaseFile>
-      <ImportLibrary>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.lib</ImportLibrary>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.pdb</ProgramDatabaseFile>
+      <ImportLibrary>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.lib</ImportLibrary>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>

@@ -490,15 +490,15 @@ void UIListbox::Render( UICanvas &DestinationCanvas ) const
 		if( mStyle->GetLayout() == UIStyle::L_vertical )
 		{
 			Dimensions.x = 1;
-			Dimensions.y = CurrentData.size();
+			Dimensions.y = static_cast<long>(CurrentData.size());
 		}
 		else
 		{
-			Dimensions.x = CurrentData.size();
+			Dimensions.x = static_cast<long>(CurrentData.size());
 			Dimensions.y = 1;
 		}
 
-		const long  DataSize      = CurrentData.size();
+		const long  DataSize      = static_cast<long>(CurrentData.size());
 		//bool *SelectedItems = new bool[DataSize];
 		if(DataSize > mSelectedItemsAllocatedSize)
 		{
@@ -850,7 +850,7 @@ void UIListbox::UpdateSelectionDataItemFromIndex( void )
 		UIDataList & CurrentData = mDataSource->GetData();
 
 		if( mSelection >= (long)CurrentData.size() )
-			mSelection = CurrentData.size() - 1;
+			mSelection = static_cast<long>(CurrentData.size()) - 1;
 
 		long DataItemIndex = 0;
 

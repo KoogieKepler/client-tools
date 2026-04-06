@@ -158,7 +158,9 @@ bool CuiCharacterLoadoutManager::initializeLoadoutMap (const std::string & filen
 		LoadoutVector v;
 		while (iff.enterChunk (Tags::ITEM, true))
 		{
-			v.push_back (ArrangementTemplatePair (iff.read_int32 (), iff.read_stdstring ()));
+			const int value = iff.read_int32();
+			const std::string str = iff.read_string();
+			v.push_back (ArrangementTemplatePair (value, str));
 			iff.exitChunk ();
 		}
 

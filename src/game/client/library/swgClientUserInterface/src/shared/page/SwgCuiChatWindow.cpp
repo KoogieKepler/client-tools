@@ -146,7 +146,7 @@ namespace SwgCuiChatWindowNamespace
 			{ SwgCuiChatWindow::CT_combat, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none },
 		};
 
-		const int count = sizeof(tabs) / sizeof(tabs [0]);
+		const int count = static_cast<int>(sizeof(tabs) / sizeof(tabs [0]));
 	}
 
 	namespace DefaultTabsSpace
@@ -161,7 +161,7 @@ namespace SwgCuiChatWindowNamespace
 			{ SwgCuiChatWindow::CT_combat, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none, SwgCuiChatWindow::CT_none },
 		};
 		
-		const int count = sizeof(tabs) / sizeof(tabs [0]);
+		const int count = static_cast<int>(sizeof(tabs) / sizeof(tabs [0]));
 	}
 
 	const std::string ChatTabDragCommand  = "/ui action chatTab ";
@@ -2218,7 +2218,7 @@ void SwgCuiChatWindow::appendTextToChannel(const ChannelId & id, const Unicode::
 		if (id.type == CT_none || tab->hasChannel(id))
 		{
 #ifdef _DEBUG
-			const unsigned int strSize = str.size();
+			const unsigned int strSize = static_cast<unsigned int>(str.size());
 			UNREF(strSize);
 #endif // _DEBUG
 
@@ -2580,7 +2580,7 @@ void SwgCuiChatWindow::onWhoSearchResultMessageReceived(const PlayerCreatureCont
 			// More than one match
 
 			CuiStringVariablesData data;
-			data.digit_i = unicodeStringList.size();
+			data.digit_i = static_cast<int>(unicodeStringList.size());
 
 			Unicode::String whoCountResultString;
 			CuiStringVariablesManager::process(CuiStringIdsWho::found_many, data, whoCountResultString);

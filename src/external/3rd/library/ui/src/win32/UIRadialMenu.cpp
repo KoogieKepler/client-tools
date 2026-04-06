@@ -835,7 +835,7 @@ void UIRadialMenu::SpawnPopupMenu (int index)
 		SetPopupMenu (pop);
 	}
 
-	const long nodeCount = GetChildrenRef ().size ();
+	const long nodeCount = static_cast<long>(GetChildrenRef ().size ());
 
 	if (nodeCount && mPopupMenu)
 	{

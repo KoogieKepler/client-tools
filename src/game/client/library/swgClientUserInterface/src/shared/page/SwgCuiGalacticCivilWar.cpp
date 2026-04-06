@@ -97,7 +97,7 @@ namespace SwgCuiGalacticCivilWarNamespace
 	const char * ms_gcwLocationPlanets[] = { "tatooine", "talus", "naboo" };
 	const NetworkId::NetworkIdType ms_gcwLocationOIDs[] = { 9835358L, 9805353L, 9865353L }; // Make sure the order corresponds with the planets list in the line above.
 
-	int const ms_totalGcwLocations = sizeof(ms_gcwLocationPlanets) / sizeof(ms_gcwLocationPlanets[0]);
+	int const ms_totalGcwLocations = static_cast<int>(sizeof(ms_gcwLocationPlanets) / sizeof(ms_gcwLocationPlanets[0]));
 
 	std::pair<std::string, int> ms_lastKey;
 
@@ -192,7 +192,7 @@ m_regionImperialIconStyle(NULL)
 	
 	UIBaseObject::UIObjectList historyChildren;
 	historyPage->GetChildren(historyChildren);
-	for(unsigned int i = 0; i < historyChildren.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(historyChildren.size()); ++i)
 	{
 		UIBaseObject::UIObjectList::iterator iter = historyChildren.begin();
 		UIPage * firstPage = static_cast<UIPage*>((*iter));
@@ -472,7 +472,7 @@ void SwgCuiGalacticCivilWar::AdvanceHistoryGraph()
 	}
 
 	unsigned int totalVisible = 0;
-	for(unsigned int i = 0; i < m_historyBars.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(m_historyBars.size()); ++i)
 	{
 		if(m_historyBars[i].first->IsVisible())
 			++totalVisible;
@@ -542,7 +542,7 @@ void SwgCuiGalacticCivilWar::AdvanceHistoryGraph()
 
 void SwgCuiGalacticCivilWar::ResetHistoryGraph()
 {
-	for(unsigned int i = 0; i < m_historyBars.size(); ++i)
+	for(unsigned int i = 0; i < static_cast<unsigned int>(m_historyBars.size()); ++i)
 	{
 		m_historyBars[i].first->SetVisible(false);
 		m_historyBars[i].second->SetVisible(false);

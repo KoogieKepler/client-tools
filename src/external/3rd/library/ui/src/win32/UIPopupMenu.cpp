@@ -505,7 +505,7 @@ void UIPopupMenu::RecreateButtons ()
 		UIWidgetRectangleStyles::PropertyName::MouseOverActivated
 	};
 
-	static const int numProps = sizeof (RStyleProps) / sizeof (RStyleProps [0]);
+	static const int numProps = static_cast<int>(sizeof (RStyleProps) / sizeof (RStyleProps [0]));
 
 	{
 		Unicode::String str;

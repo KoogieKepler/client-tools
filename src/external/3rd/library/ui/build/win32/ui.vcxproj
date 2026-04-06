@@ -102,7 +102,10 @@
     <OutDir>.\..\..\..\..\..\..\compile\win32\ui\Optimized\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\ui\Optimized\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\ui\Debug\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\ui\Debug\</IntDir>
@@ -110,6 +113,14 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\ui\Release\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\ui\Release\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
     <ClCompile>
@@ -156,10 +167,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>_precompile.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\ui\Optimized/ui.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\ui\Optimized/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\ui\Optimized/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\ui\Optimized/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\ui\Optimized/ui.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\ui\Optimized/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\ui\Optimized/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\ui\Optimized/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -171,12 +182,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Optimized\ui.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Optimized\ui.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Optimized/ui.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Optimized/ui.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -227,10 +238,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>_precompile.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\ui\Debug/ui.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\ui\Debug/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\ui\Debug/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\ui\Debug/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\ui\Debug/ui.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\ui\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\ui\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\ui\Debug/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -243,12 +254,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Debug\ui.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Debug\ui.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Debug/ui.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Debug/ui.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -301,10 +312,10 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>_precompile.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\win32\ui\Release/ui.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\win32\ui\Release/</AssemblerListingLocation>
-      <ObjectFileName>.\..\..\..\..\..\..\compile\win32\ui\Release/</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\win32\ui\Release/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\..\..\..\..\..\..\compile\x64\ui\Release/ui.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\..\..\..\..\..\..\compile\x64\ui\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\..\..\..\..\..\..\compile\x64\ui\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\..\..\..\..\..\..\compile\x64\ui\Release/</ProgramDataBaseFileName>
       <WarningLevel>Level4</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -317,12 +328,12 @@
       <Culture>0x0409</Culture>
     </ResourceCompile>
     <Lib>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Release\ui.lib</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Release\ui.lib</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\ui\Release/ui.bsc</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\ui\Release/ui.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>

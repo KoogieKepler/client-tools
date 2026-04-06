@@ -1979,7 +1979,7 @@ void SwgCuiIncubator::setSlot(int slot, Object *obj)
 			bool const result = ObjectAttributeManager::getAttributes(obj->getNetworkId(), attribs, false, true);
 			if(result)
 			{
-				for(unsigned int i = 0; i < attribs.size(); ++i)
+				for(unsigned int i = 0; i < static_cast<unsigned int>(attribs.size()); ++i)
 				{
 					if(attribs[i].first == ms_enzymePointsAttribName)
 					{

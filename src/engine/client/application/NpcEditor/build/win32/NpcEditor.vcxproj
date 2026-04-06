@@ -99,6 +99,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -107,6 +109,8 @@
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -115,6 +119,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir>..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -162,7 +168,7 @@
     <ClCompile>
       <Optimization>Disabled</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\NpcEditor\Debug;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\NpcEditor\Debug;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_MBCS;DEBUG_LEVEL=2;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;CASE_INSENSITIVE;OS_NT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -187,7 +193,7 @@
     <Link>
       <AdditionalDependencies>VideoCapture_debug.lib;ImageCapture_debug.lib;Smart_debug.lib;SoeUtil_debug.lib;ZlibUtil_debug.lib;picn20md.lib;qt-mt334.lib;qtmain.lib;Mss32.lib;dpvs.lib;ws2_32.lib;dxguid.lib;dsound.lib;dinput8.lib;oldnames.lib;libpcre.a;libclient.lib;libsupp.lib;librpc.lib;libxml2-win32-release.lib;winmm.lib;mswsock.lib;nspr4.lib;plc4.lib;profdirserviceprovider_s.lib;xpcom.lib;xul.lib;vivoxSharedWrapper_release.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_d.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt;MSVCRTD;msvcrt;libc;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_d.pdb</ProgramDatabaseFile>
@@ -248,7 +254,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>false</OmitFramePointers>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\NpcEditor\Optimized;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\NpcEditor\Optimized;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_MBCS;DEBUG_LEVEL=1;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;CASE_INSENSITIVE;OS_NT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -272,7 +278,7 @@
     <Link>
       <AdditionalDependencies>VideoCapture_release.lib;ImageCapture_release.lib;Smart_release.lib;SoeUtil_release.lib;ZlibUtil_release.lib;picn20m.lib;qt-mt334.lib;qtmain.lib;Mss32.lib;dpvs.lib;ws2_32.lib;dxguid.lib;dsound.lib;dinput8.lib;oldnames.lib;libpcre.a;libclient.lib;libsupp.lib;librpc.lib;libxml2-win32-release.lib;winmm.lib;mswsock.lib;nspr4.lib;plc4.lib;profdirserviceprovider_s.lib;xpcom.lib;xul.lib;vivoxSharedWrapper_release.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_o.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt;MSVCRTD;msvcrt;libc;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_o.pdb</ProgramDatabaseFile>
@@ -332,7 +338,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\win32\NpcEditor\Release;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\compile\x64\NpcEditor\Release;..\..\..\..\..\..\engine\client\library\clientAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientAudio\include\public;..\..\..\..\..\..\engine\client\library\clientDirectInput\include\public;..\..\..\..\..\..\engine\client\library\clientGame\include\public;..\..\..\..\..\..\engine\client\library\clientGraphics\include\public;..\..\..\..\..\..\engine\client\library\clientObject\include\public;..\..\..\..\..\..\engine\client\library\clientParticle\include\public;..\..\..\..\..\..\engine\client\library\clientSkeletalAnimation\include\public;..\..\..\..\..\..\engine\client\library\clientTerrain\include\public;..\..\..\..\..\..\engine\client\library\clientTextureRenderer\include\public;..\..\..\..\..\..\engine\client\library\clientUserInterface\include\public;..\..\..\..\..\..\engine\client\library\clientBugReporting\include\public;..\..\..\..\..\..\engine\shared\library\sharedCollision\include\public;..\..\..\..\..\..\engine\shared\library\sharedCompression\include\public;..\..\..\..\..\..\engine\shared\library\sharedDebug\include\public;..\..\..\..\..\..\engine\shared\library\sharedFile\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundation\include\public;..\..\..\..\..\..\engine\shared\library\sharedFoundationTypes\include\public;..\..\..\..\..\..\engine\shared\library\sharedGame\include\public;..\..\..\..\..\..\engine\shared\library\sharedImage\include\public;..\..\..\..\..\..\engine\shared\library\sharedInputMap\include\public;..\..\..\..\..\..\engine\shared\library\sharedIoWin\include\public;..\..\..\..\..\..\engine\shared\library\sharedMath\include\public;..\..\..\..\..\..\engine\shared\library\sharedMathArchive\include\public;..\..\..\..\..\..\engine\shared\library\sharedMemoryManager\include\public;..\..\..\..\..\..\engine\shared\library\sharedMessageDispatch\include\public;..\..\..\..\..\..\engine\shared\library\sharedNetworkMessages\include\public;..\..\..\..\..\..\engine\shared\library\sharedObject\include\public;..\..\..\..\..\..\engine\shared\library\sharedRandom\include\public;..\..\..\..\..\..\engine\shared\library\sharedRegex\include\public;..\..\..\..\..\..\engine\shared\library\sharedSkillSystem\include\public;..\..\..\..\..\..\engine\shared\library\sharedSynchronization\include\public;..\..\..\..\..\..\engine\shared\library\sharedTerrain\include\public;..\..\..\..\..\..\engine\shared\library\sharedThread\include\public;..\..\..\..\..\..\engine\shared\library\sharedUtility\include\public;..\..\..\..\..\..\engine\shared\library\sharedXml\include\public;..\..\..\..\..\..\external\3rd\library\boost;..\..\..\..\..\..\external\3rd\library\directx9\include;..\..\..\..\..\..\external\3rd\library\libEverQuestTCG\include\public;..\..\..\..\..\..\external\3rd\library\miles\include;..\..\..\..\..\..\external\3rd\library\perforce\include;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\include;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\include;..\..\..\..\..\..\external\3rd\library\ui\include;..\..\..\..\..\..\external\3rd\library\libMozilla\include\public;..\..\..\..\..\..\external\ours\library\Unicode\include;..\..\..\..\..\..\external\ours\library\UnicodeArchive\include\public;..\..\..\..\..\..\external\ours\library\archive\include;..\..\..\..\..\..\external\ours\library\fileInterface\include\public;..\..\..\..\..\..\external\ours\library\localization\include;..\..\..\..\..\..\external\ours\library\localizationArchive\include\public;..\..\..\..\..\..\external\ours\library\singleton\include;..\..\..\..\..\..\game\shared\library\swgSharedUtility\include\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_MBCS;DEBUG_LEVEL=0;_CRT_SECURE_NO_DEPRECATE=1;_WINDOWS;QT_DLL;QT_NO_STL;QT_ACCESSIBILITY_SUPPORT;CASE_INSENSITIVE;OS_NT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -356,7 +362,7 @@
     <Link>
       <AdditionalDependencies>VideoCapture_release.lib;ImageCapture_release.lib;Smart_release.lib;SoeUtil_release.lib;ZlibUtil_release.lib;picn20m.lib;qt-mt334.lib;qtmain.lib;Mss32.lib;dpvs.lib;ws2_32.lib;dxguid.lib;dsound.lib;dinput8.lib;oldnames.lib;libpcre.a;libclient.lib;libsupp.lib;librpc.lib;libxml2-win32-release.lib;winmm.lib;mswsock.lib;nspr4.lib;plc4.lib;profdirserviceprovider_s.lib;xpcom.lib;xul.lib;vivoxSharedWrapper_release.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)_r.exe</OutputFile>
-      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\..\..\external\3rd\library\miles\lib\win;..\..\..\..\..\..\external\3rd\library\qt\3.3.4\lib;..\..\..\..\..\..\external\3rd\library\directx9\lib\x64;..\..\..\..\..\..\external\3rd\library\dpvs\lib\win32-x86;..\..\..\..\..\..\external\3rd\library\libxml2-2.6.7.win32\lib;..\..\..\..\..\..\external\3rd\library\perforce\lib\win32;..\..\..\..\..\..\external\3rd\library\pcre\4.1\win32\lib;..\..\..\..\..\..\external\3rd\library\libMozilla\include\private\lib\release;..\..\..\..\..\..\external\3rd\library\vivoxSharedWrapper\lib;..\..\..\..\..\..\external\3rd\library\videocapture\VideoCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ImageCapture\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\Smart\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\ZlibUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\SoeUtil\lib\win32;..\..\..\..\..\..\external\3rd\library\videocapture\PICTools\Lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>msvcrt;libc;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)$(ProjectName)_r.pdb</ProgramDatabaseFile>
@@ -368,7 +374,7 @@
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseConsoleWindow_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseConsoleWindow_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -380,7 +386,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseCustomVariableWidget_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseCustomVariableWidget_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -392,7 +398,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseMainWindow_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseMainWindow_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -404,7 +410,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseNewNpcDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseNewNpcDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -416,7 +422,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BasePaletteColorPicker_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BasePaletteColorPicker_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -428,7 +434,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseSaveDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseSaveDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -440,7 +446,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseTemplateConfigDialog_d.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseTemplateConfigDialog_d.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -452,7 +458,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseConsoleWindow_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseConsoleWindow_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -464,7 +470,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseCustomVariableWidget_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseCustomVariableWidget_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -476,7 +482,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseMainWindow_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseMainWindow_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -488,7 +494,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseNewNpcDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseNewNpcDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -500,7 +506,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BasePaletteColorPicker_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BasePaletteColorPicker_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -512,7 +518,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseSaveDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseSaveDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -524,7 +530,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseTemplateConfigDialog_o.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseTemplateConfigDialog_o.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -536,7 +542,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseConsoleWindow_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseConsoleWindow_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -548,7 +554,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseCustomVariableWidget_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseCustomVariableWidget_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -560,7 +566,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseMainWindow_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseMainWindow_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -572,7 +578,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseNewNpcDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseNewNpcDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -584,7 +590,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BasePaletteColorPicker_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BasePaletteColorPicker_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -596,7 +602,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseSaveDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseSaveDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -608,7 +614,7 @@
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Level3</WarningLevel>
       <WarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Level3</WarningLevel>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseTemplateConfigDialog_r.cpp">
+    <ClCompile Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseTemplateConfigDialog_r.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">true</ExcludedFromBuild>
@@ -690,27 +696,27 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseConsoleWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseCustomVariableWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseMainWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseNewNpcDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BasePaletteColorPicker.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseSaveDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Debug\BaseTemplateConfigDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseConsoleWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseCustomVariableWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseMainWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseNewNpcDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BasePaletteColorPicker.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseSaveDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Optimized\BaseTemplateConfigDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseConsoleWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseCustomVariableWidget.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseMainWindow.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseNewNpcDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BasePaletteColorPicker.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseSaveDialog.h" />
-    <ClInclude Include="..\..\..\..\..\..\compile\win32\NpcEditor\Release\BaseTemplateConfigDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseConsoleWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseCustomVariableWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseMainWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseNewNpcDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BasePaletteColorPicker.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseSaveDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Debug\BaseTemplateConfigDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseConsoleWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseCustomVariableWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseMainWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseNewNpcDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BasePaletteColorPicker.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseSaveDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Optimized\BaseTemplateConfigDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseConsoleWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseCustomVariableWidget.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseMainWindow.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseNewNpcDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BasePaletteColorPicker.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseSaveDialog.h" />
+    <ClInclude Include="..\..\..\..\..\..\compile\x64\NpcEditor\Release\BaseTemplateConfigDialog.h" />
     <ClInclude Include="..\..\src\win32\ClientDataFileWriter.h" />
     <CustomBuild Include="..\..\src\win32\CustomVariableWidget.h">
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">moc %(Filename)</Message>

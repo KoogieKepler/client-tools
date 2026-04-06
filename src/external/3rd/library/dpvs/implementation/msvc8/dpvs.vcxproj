@@ -98,6 +98,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\dpvs\Debug\</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\dpvs\Debug\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -106,6 +108,8 @@
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\..\..\..\..\..\..\compile\x64\dpvs\Release</OutDir>
+    <IntDir>.\..\..\..\..\..\..\compile\x64\dpvs\Release</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='IntelCPP|Win32'">
@@ -194,7 +198,7 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\dpvs\Debug\dpvs.dll</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\dpvs\Debug\dpvs.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>..\remotedebugger\lib\;..\hl\lib\win32-x86-msvc\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -202,7 +206,7 @@
       <GenerateMapFile>true</GenerateMapFile>
       <MapFileName>.\debug/dpvsd.map</MapFileName>
       <SubSystem>Windows</SubSystem>
-      <ImportLibrary>.\..\..\..\..\..\..\compile\win32\dpvs\Debug\dpvs.lib</ImportLibrary>
+      <ImportLibrary>.\..\..\..\..\..\..\compile\x64\dpvs\Debug\dpvs.lib</ImportLibrary>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -294,15 +298,15 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>.\..\..\..\..\..\..\compile\win32\dpvs\Release\dpvs.dll</OutputFile>
+      <OutputFile>.\..\..\..\..\..\..\compile\x64\dpvs\Release\dpvs.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>..\flexlm\release;..\..\..\remotedebugger\library\;..\..\..\hl\lib\win32-x86-msvc;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\win32\dpvs\Release\dpvs.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\dpvs\Release\dpvs.pdb</ProgramDatabaseFile>
       <GenerateMapFile>true</GenerateMapFile>
-      <MapFileName>.\..\..\..\..\..\..\compile\win32\dpvs\Release\dpvs.map</MapFileName>
+      <MapFileName>.\..\..\..\..\..\..\compile\x64\dpvs\Release\dpvs.map</MapFileName>
       <SubSystem>Windows</SubSystem>
-      <ImportLibrary>.\..\..\..\..\..\..\compile\win32\dpvs\Release\dpvs.lib</ImportLibrary>
+      <ImportLibrary>.\..\..\..\..\..\..\compile\x64\dpvs\Release\dpvs.lib</ImportLibrary>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
     </Link>
     <Bscmake>
