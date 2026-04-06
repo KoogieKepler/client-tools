@@ -94,7 +94,7 @@ float WaterTestAppearance::LocalShaderPrimitive::getDepthSquaredSortKey () const
 
 INT_PTR WaterTestAppearance::LocalShaderPrimitive::getVertexBufferSortKey () const
 {
-	return reinterpret_cast<int> (&m_appearance.getVertexBuffer ());
+	return reinterpret_cast<INT_PTR> (&m_appearance.getVertexBuffer ());
 }
 
 // ----------------------------------------------------------------------

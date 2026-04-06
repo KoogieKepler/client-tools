@@ -38,7 +38,7 @@ IntSliderVariableControl::IntSliderVariableControl(CWnd *parentWindow, IntVariab
 	r.top    = 20;
 	r.bottom = 40;
 
-	const BOOL scSuccess = m_sliderControl->Create(TBS_HORZ | TBS_NOTICKS | TBS_BOTH | WS_CHILD, r, parentWindow, reinterpret_cast<UINT>(this));
+	const BOOL scSuccess = m_sliderControl->Create(TBS_HORZ | TBS_NOTICKS | TBS_BOTH | WS_CHILD, r, parentWindow, static_cast<UINT>(reinterpret_cast<UINT_PTR>(this)));
 	FATAL(!scSuccess, ("failed to create slider control"));
 
 	//-- create edit control
@@ -47,7 +47,7 @@ IntSliderVariableControl::IntSliderVariableControl(CWnd *parentWindow, IntVariab
 	r.top    = 5;
 	r.bottom = 20;
 
-	const BOOL ecSuccess = m_editControl->Create(ES_LEFT | WS_CHILD, r, parentWindow, reinterpret_cast<UINT>(this));
+	const BOOL ecSuccess = m_editControl->Create(ES_LEFT | WS_CHILD, r, parentWindow, static_cast<UINT>(reinterpret_cast<UINT_PTR>(this)));
 	FATAL(!ecSuccess, ("failed to create edit control"));
 
 	IntVariableElement &element = getIntVariableElement();

@@ -154,7 +154,7 @@ void BasicFileModel::removeModificationListener(ModificationListener listener, c
 	}
 
 	//-- match not found
-	WARNING(true, ("modification listener not found for removal: listener [0x%08x] context [0x%08x].", reinterpret_cast<int>(listener), reinterpret_cast<int>(context)));
+	WARNING(true, ("modification listener not found for removal: listener [%p] context [%p].", static_cast<void *>(listener), static_cast<void *>(context)));
 }
 
 // ======================================================================

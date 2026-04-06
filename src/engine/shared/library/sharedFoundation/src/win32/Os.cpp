@@ -838,7 +838,7 @@ bool Os::handleDebugMenu()
 							;
 
 						HMENU newMenu = CreatePopupMenu();
-						static_cast<void>(InsertMenu(lastSubmenu, insertLocation, MF_BYPOSITION | MF_POPUP, reinterpret_cast<UINT>(newMenu), start));
+						static_cast<void>(InsertMenu(lastSubmenu, insertLocation, MF_BYPOSITION | MF_POPUP, reinterpret_cast<UINT_PTR>(newMenu), start));
 						lastSubmenu = newMenu;
 						map.insert(Map::value_type(DuplicateString(buffer), lastSubmenu));
 					}
@@ -855,7 +855,7 @@ bool Os::handleDebugMenu()
 					;
 
 				HMENU newMenu = CreatePopupMenu();
-				static_cast<void>(InsertMenu(lastSubmenu, insertLocation, MF_BYPOSITION | MF_POPUP, reinterpret_cast<UINT>(newMenu), start));
+				static_cast<void>(InsertMenu(lastSubmenu, insertLocation, MF_BYPOSITION | MF_POPUP, reinterpret_cast<UINT_PTR>(newMenu), start));
 				lastSubmenu = newMenu;
 				map.insert(Map::value_type(DuplicateString(buffer), lastSubmenu));
 			}
@@ -871,7 +871,7 @@ bool Os::handleDebugMenu()
 			DEBUG_FATAL(entry == map.end(), ("Could not find SharedDebug section"));
 
 			HMENU newMenu = CreatePopupMenu();
-			static_cast<void>(AppendMenu(entry->second, MF_POPUP, reinterpret_cast<UINT>(newMenu), "DebugKey"));
+			static_cast<void>(AppendMenu(entry->second, MF_POPUP, reinterpret_cast<UINT_PTR>(newMenu), "DebugKey"));
 			lastSubmenu = newMenu;
 
 			DebugKey::FlagVector::const_iterator end = DebugKey::ms_flags.end();
@@ -1537,7 +1537,7 @@ bool Os::launchBrowser(std::string const & website)
 {
 	std::string URL("http://");
 	URL=website;
-	int result = reinterpret_cast<int>(ShellExecute(NULL, "open", URL.c_str(), NULL, NULL, SW_SHOWNORMAL));
+	INT_PTR result = reinterpret_cast<INT_PTR>(ShellExecute(NULL, "open", URL.c_str(), NULL, NULL, SW_SHOWNORMAL));
 	return (result > 32);
 }
 

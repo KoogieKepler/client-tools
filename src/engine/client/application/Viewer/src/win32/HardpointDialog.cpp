@@ -105,7 +105,7 @@ void HardpointDialog::addObjectToTree(Object const * const object, HTREEITEM par
 
 			HTREEITEM item = m_hardpointTree.InsertItem(appearanceTemplate->getName(), HIL_object, HIL_object, parent);
 			m_hardpointTree.SetItemState(item, TVIS_EXPANDED, TVIS_EXPANDED);
-			m_hardpointTree.SetItemData(item, reinterpret_cast<unsigned long>(object));
+			m_hardpointTree.SetItemData(item, reinterpret_cast<LONG_PTR>(object));
 
 			int const numberOfHardpoints = appearanceTemplate->getHardpointCount();
 
@@ -121,7 +121,7 @@ void HardpointDialog::addObjectToTree(Object const * const object, HTREEITEM par
 			{
 				HTREEITEM hardpointItem = m_hardpointTree.InsertItem(hardpointNameIndex->first.c_str(), HIL_hardpoint, HIL_hardpoint, item);
 				m_hardpointTree.SetItemState(hardpointItem, TVIS_EXPANDED, TVIS_EXPANDED);
-				m_hardpointTree.SetItemData(hardpointItem, reinterpret_cast<unsigned long>(object));
+				m_hardpointTree.SetItemData(hardpointItem, reinterpret_cast<LONG_PTR>(object));
 
 				int numberOfChildObjects = object->getNumberOfChildObjects();
 				Hardpoint const & hardpoint = appearanceTemplate->getHardpoint(hardpointNameIndex->second);
