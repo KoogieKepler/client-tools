@@ -27,7 +27,16 @@
 
 namespace FatalNamespace
 {
-	Mutex ms_criticalSection;
+	// Use a function-local static (Meyers singleton) so the Mutex is
+	// constructed on first use rather than at static-init time.  This
+	// prevents a crash when InternalFatal is called by globals that
+	// initialize before ms_criticalSection's constructor would run.
+	Mutex& getFatalMutex()
+	{
+		static Mutex mutex;
+		return mutex;
+	}
+
 	char  ms_buffer[32 * 1024];
 	bool  ms_throwExceptions;
 	int   ms_numberOfWarnings = 0;
@@ -156,11 +165,11 @@ static void formatMessage(char *buffer, int bufferLength, int stackDepth, const 
 static void InternalFatal(const char *format, va_list va)
 {
 	// if the per-thread-data isn't installed, then we know we're single-threaded and can use the static buffer
-	ms_criticalSection.enter();
+	getFatalMutex().enter();
 		const int bufferSize = sizeof(ms_buffer);
 		const int length = strlen(ms_buffer);
 		formatMessage(ms_buffer+length, bufferSize-length, ConfigSharedFoundation::getFatalCallStackDepth(), "FATAL", format, va);
-	ms_criticalSection.leave();
+	getFatalMutex().leave();
 
 	REPORT(true, Report::RF_print | Report::RF_log | Report::RF_fatal, ("%s", ms_buffer));
 
