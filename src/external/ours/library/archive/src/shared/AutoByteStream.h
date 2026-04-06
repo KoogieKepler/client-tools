@@ -461,7 +461,7 @@ inline void AutoArray<ValueType>::pack(Archive::ByteStream & target) const
 {
 	using Archive::put;
 
-	unsigned int arraySize = static_cast<unsigned int>(array.size());
+	size_t arraySize = array.size();
 	put(target, arraySize);
 
 	typename std::vector<ValueType>::const_iterator i;
@@ -638,7 +638,7 @@ template<class ValueType>
 inline void AutoList<ValueType>::pack(Archive::ByteStream & target) const
 {
 	using Archive::put;
-	unsigned int arraySize = theList.size();
+	size_t arraySize = theList.size();
 	put(target, arraySize);
 
 	typename std::list<ValueType>::const_iterator i;

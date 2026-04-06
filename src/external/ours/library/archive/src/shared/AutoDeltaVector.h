@@ -70,10 +70,10 @@ public:
 	static void        unpack        (ReadIterator & source, std::vector<Command> & data);
 	static void        unpackDelta   (ReadIterator & source, std::vector<Command> & data);
 
-	void               setOnChanged  (ObjectType * owner, void (ObjectType::*onChanged)());
-	void               setOnErase    (ObjectType * owner, void (ObjectType::*onErase)(const unsigned int, const ValueType &));
-	void               setOnInsert   (ObjectType * owner, void (ObjectType::*onInsert)(const unsigned int, const ValueType &));
-	void               setOnSet      (ObjectType * owner, void (ObjectType::*onSet)(const unsigned int, const ValueType &, const ValueType &));
+	void               setOnChanged  (ObjectType * ownerObj, void (ObjectType::*onChanged)());
+	void               setOnErase    (ObjectType * ownerObj, void (ObjectType::*onErase)(const unsigned int, const ValueType &));
+	void               setOnInsert   (ObjectType * ownerObj, void (ObjectType::*onInsert)(const unsigned int, const ValueType &));
+	void               setOnSet      (ObjectType * ownerObj, void (ObjectType::*onSet)(const unsigned int, const ValueType &, const ValueType &));
 
 	const size_t       size          () const;
 	bool               empty         () const;
@@ -445,7 +445,7 @@ template<typename ValueType, typename ObjectType>
 inline void AutoDeltaVector<ValueType, ObjectType>::pop_back()
 {
 	if (v.size() > 0)
-		AutoDeltaVector::erase(v.size() - 1);
+		AutoDeltaVector::erase(static_cast<unsigned int>(v.size() - 1));
 }
 
 //-----------------------------------------------------------------------
@@ -453,7 +453,7 @@ inline void AutoDeltaVector<ValueType, ObjectType>::pop_back()
 template<typename ValueType, typename ObjectType>
 inline void AutoDeltaVector<ValueType, ObjectType>::push_back(const ValueType & t)
 {
-	AutoDeltaVector::insert(v.size(), t);
+	AutoDeltaVector::insert(static_cast<unsigned int>(v.size()), t);
 }
 
 //-----------------------------------------------------------------------
@@ -562,44 +562,44 @@ inline void AutoDeltaVector<ValueType, ObjectType>::set(const VectorType & newVa
 //-----------------------------------------------------------------------
 
 template<typename ValueType, typename ObjectType>
-inline void AutoDeltaVector<ValueType, ObjectType>::setOnChanged(ObjectType * owner, void (ObjectType::*cb)())
+inline void AutoDeltaVector<ValueType, ObjectType>::setOnChanged(ObjectType * ownerObj, void (ObjectType::*cb)())
 {
 	delete onChangedCallback;
 	onChangedCallback = new std::pair<ObjectType *, void (ObjectType::*)()>;
-	onChangedCallback->first = owner;
+	onChangedCallback->first = ownerObj;
 	onChangedCallback->second = cb;
 }
 
 //-----------------------------------------------------------------------
 
 template<typename ValueType, typename ObjectType>
-inline void AutoDeltaVector<ValueType, ObjectType>::setOnErase(ObjectType * owner, void (ObjectType::*cb)(const unsigned int, const ValueType &))
+inline void AutoDeltaVector<ValueType, ObjectType>::setOnErase(ObjectType * ownerObj, void (ObjectType::*cb)(const unsigned int, const ValueType &))
 {
 	delete onEraseCallback;
 	onEraseCallback = new std::pair<ObjectType *, void (ObjectType::*)(const unsigned int, const ValueType &)>;
-	onEraseCallback->first = owner;
+	onEraseCallback->first = ownerObj;
 	onEraseCallback->second = cb;
 }
 
 //-----------------------------------------------------------------------
 
 template<typename ValueType, typename ObjectType>
-inline void AutoDeltaVector<ValueType, ObjectType>::setOnInsert(ObjectType * owner, void (ObjectType::*cb)(const unsigned int, const ValueType &))
+inline void AutoDeltaVector<ValueType, ObjectType>::setOnInsert(ObjectType * ownerObj, void (ObjectType::*cb)(const unsigned int, const ValueType &))
 {
 	delete onInsertCallback;
 	onInsertCallback = new std::pair<ObjectType *, void (ObjectType::*)(const unsigned int, const ValueType &)>;
-	onInsertCallback->first = owner;
+	onInsertCallback->first = ownerObj;
 	onInsertCallback->second = cb;
 }
 
 //-----------------------------------------------------------------------
 
 template<typename ValueType, typename ObjectType>
-inline void AutoDeltaVector<ValueType, ObjectType>::setOnSet(ObjectType * owner, void (ObjectType::*cb)(const unsigned int, const ValueType &, const ValueType &))
+inline void AutoDeltaVector<ValueType, ObjectType>::setOnSet(ObjectType * ownerObj, void (ObjectType::*cb)(const unsigned int, const ValueType &, const ValueType &))
 {
 	delete onSetCallback;
 	onSetCallback = new std::pair<ObjectType *, void (ObjectType::*)(const unsigned int, const ValueType &, const ValueType &)>;
-	onSetCallback->first = owner;
+	onSetCallback->first = ownerObj;
 	onSetCallback->second = cb;
 }
 

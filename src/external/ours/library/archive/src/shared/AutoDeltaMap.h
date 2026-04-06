@@ -76,9 +76,9 @@ public: // methods
 	const_iterator begin() const;
 	const_iterator end() const;
 
-	void setOnErase   (ObjectType * owner, void (ObjectType::*onErase)(const KeyType &, const ValueType &));
-	void setOnInsert  (ObjectType * owner, void (ObjectType::*onInsert)(const KeyType &, const ValueType &));
-	void setOnSet     (ObjectType * owner, void (ObjectType::*onSet)(const KeyType &, const ValueType &, const ValueType &));
+	void setOnErase   (ObjectType * ownerObj, void (ObjectType::*onErase)(const KeyType &, const ValueType &));
+	void setOnInsert  (ObjectType * ownerObj, void (ObjectType::*onInsert)(const KeyType &, const ValueType &));
+	void setOnSet     (ObjectType * ownerObj, void (ObjectType::*onSet)(const KeyType &, const ValueType &, const ValueType &));
 
 private:
 	AutoDeltaMap &operator=(const AutoDeltaMap &);
@@ -728,33 +728,33 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::onInsert(const KeyType
 //-----------------------------------------------------------------------
 
 template<class KeyType, typename ValueType, typename ObjectType>
-inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnErase(ObjectType * owner, void (ObjectType::*cb)(const KeyType &, const ValueType &))
+inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnErase(ObjectType * ownerObj, void (ObjectType::*cb)(const KeyType &, const ValueType &))
 {
 	delete onEraseCallback;
 	onEraseCallback = new std::pair<ObjectType *, void (ObjectType::*)(const KeyType &, const ValueType &)>;
-	onEraseCallback->first = owner;
+	onEraseCallback->first = ownerObj;
 	onEraseCallback->second = cb;
 }
 
 //-----------------------------------------------------------------------
 
 template<class KeyType, typename ValueType, typename ObjectType>
-inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnInsert(ObjectType * owner, void (ObjectType::*cb)(const KeyType &, const ValueType &))
+inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnInsert(ObjectType * ownerObj, void (ObjectType::*cb)(const KeyType &, const ValueType &))
 {
 	delete onInsertCallback;
 	onInsertCallback = new std::pair<ObjectType *, void (ObjectType::*)(const KeyType &, const ValueType &)>;
-	onInsertCallback->first = owner;
+	onInsertCallback->first = ownerObj;
 	onInsertCallback->second = cb;
 }
 
 //-----------------------------------------------------------------------
 
 template<class KeyType, typename ValueType, typename ObjectType>
-inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnSet(ObjectType * owner, void (ObjectType::*cb)(const KeyType &, const ValueType &, const ValueType &))
+inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::setOnSet(ObjectType * ownerObj, void (ObjectType::*cb)(const KeyType &, const ValueType &, const ValueType &))
 {
 	delete onSetCallback;
 	onSetCallback = new std::pair<ObjectType *, void (ObjectType::*)(const KeyType &, const ValueType &, const ValueType &)>;
-	onSetCallback->first = owner;
+	onSetCallback->first = ownerObj;
 	onSetCallback->second = cb;
 }
 
