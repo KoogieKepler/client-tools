@@ -82,11 +82,15 @@ namespace MemoryManagerNamespace
 		size_t m_size;
 		SystemAllocation* m_next = nullptr;
 
-		// if x86 add padding to align to 16 bytes
+		// Pad to match cms_blockSize = (sizeof(Block)+15)&~15
+		// x86: two 4-byte ptrs + bitfields => cms_blockSize=16; need 8 bytes padding
+		// x64: two 8-byte ptrs + bitfields => cms_blockSize=32; need 16 bytes padding
 #ifdef _M_IX86
 		int m_pad1 = 0;
 		int m_pad2 = 0;
-#endif // _M_IX86
+#else // _M_X64
+		char m_pad[16] = {};
+#endif
 	};
 
 
@@ -210,6 +214,10 @@ namespace MemoryManagerNamespace
 	int const             cms_blockSize              = (sizeof(Block) + 15) & (~15);
 	int const             cms_freeBlockSize          = (sizeof(FreeBlock) + 15) & (~15);
 	extern size_t const   cms_allocatedBlockSize     = (sizeof(AllocatedBlock) + 15) & (~15);
+	// In x86: cms_allocatedBlockSize(48) > cms_freeBlockSize(32).
+	// In x64: cms_freeBlockSize(64) > cms_allocatedBlockSize(48).
+	// The subdivision check must use cms_freeBlockSize so remainder blocks
+	// are always large enough to store FreeBlock's tree pointers safely.
 	byte const            cms_guardFillPattern       = 0xAB;
 	byte const            cms_initializeFillPattern  = 0xCD;
 	byte const            cms_freeFillPattern        = 0xEF;
@@ -297,6 +305,8 @@ SystemAllocation::SystemAllocation(size_t size)
 , m_pad2(0)
 #endif // _M_IX86
 {
+	static_assert(sizeof(SystemAllocation) == ((sizeof(Block) + 15) & ~15),
+		"SystemAllocation must equal cms_blockSize; adjust m_pad for this platform");
 	DEBUG_FATAL(sizeof(*this) != cms_blockSize, ("SystemAllocation size is not %d bytes", cms_blockSize));
 
 #if DO_FREE_FILLS
@@ -1235,7 +1245,9 @@ void * MemoryManager::allocate(size_t size, uintptr_t owner, bool array, bool le
 		bestFreeBlock->setFree(false);
 
 		// check to see if we should subdivide this block
-		if (bestFreeBlock->getSize() > (allocSize + cms_allocatedBlockSize + cms_guardBandSize + 1 + cms_guardBandSize))
+		// Remainder must hold a full FreeBlock; in x64 cms_freeBlockSize (64) > cms_allocatedBlockSize (48),
+		// so this threshold is larger than the old (allocSize + cms_allocatedBlockSize + 1) expression.
+		if (bestFreeBlock->getSize() >= (allocSize + static_cast<size_t>(cms_freeBlockSize)))
 		{
 			Block *block = reinterpret_cast<Block *>(reinterpret_cast<byte *>(bestFreeBlock) + allocSize);
 			block->setPrevious(bestFreeBlock);
