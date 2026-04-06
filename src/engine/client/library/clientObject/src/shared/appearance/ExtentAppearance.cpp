@@ -35,7 +35,7 @@ public:
 	virtual Vector const getPosition_w() const;
 	virtual StaticShader const & prepareToView() const;
 	virtual float getDepthSquaredSortKey() const;
-	virtual int getVertexBufferSortKey() const;
+	virtual INT_PTR getVertexBufferSortKey() const;
 	virtual void prepareToDraw() const;
 	virtual void draw() const;
 
@@ -85,7 +85,7 @@ float ExtentAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int ExtentAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR ExtentAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	// not using vertex buffers
 	return 0;

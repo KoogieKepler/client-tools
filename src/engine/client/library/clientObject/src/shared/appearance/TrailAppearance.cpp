@@ -53,7 +53,7 @@ public:
 	virtual float               alter (float time);
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey () const;
-	virtual int                 getVertexBufferSortKey () const;
+	virtual INT_PTR                 getVertexBufferSortKey () const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -157,7 +157,7 @@ float TrailAppearance::LocalShaderPrimitive::getDepthSquaredSortKey () const
 
 // ----------------------------------------------------------------------
 
-int TrailAppearance::LocalShaderPrimitive::getVertexBufferSortKey () const
+INT_PTR TrailAppearance::LocalShaderPrimitive::getVertexBufferSortKey () const
 {
 	return m_vertexBuffer.getSortKey ();
 }

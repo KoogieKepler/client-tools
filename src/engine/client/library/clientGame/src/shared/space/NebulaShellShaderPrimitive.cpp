@@ -180,7 +180,7 @@ float NebulaShellShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int NebulaShellShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR NebulaShellShaderPrimitive::getVertexBufferSortKey() const
 {
 	return 0;
 }

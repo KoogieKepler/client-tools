@@ -63,7 +63,7 @@ float IndexedTriangleListShaderPrimitive::getDepthSquaredSortKey () const
 
 //-------------------------------------------------------------------
 	
-int IndexedTriangleListShaderPrimitive::getVertexBufferSortKey () const
+INT_PTR IndexedTriangleListShaderPrimitive::getVertexBufferSortKey () const
 {
 	return 0;
 }

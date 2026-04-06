@@ -58,9 +58,9 @@ public:
 		bool                    alphaFadeOpacityEnabled;
 		float                   alphaFadeOpacity;
 
-		int                     shaderImplementationSortKey;
-		int                     shaderTemplateSortKey;
-		int                     vertexBufferSortKey;
+		INT_PTR                 shaderImplementationSortKey;
+		INT_PTR                 shaderTemplateSortKey;
+		INT_PTR                 vertexBufferSortKey;
 		int                     textureSortKey;
 		real                    depthSortKey;
 		LightBitSet             lightBitSet;

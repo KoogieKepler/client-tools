@@ -36,7 +36,7 @@ public:
 
 	bool                         containsPrecalculatedVertexLighting() const;
 
-	int                          getShaderImplementationSortKey() const;
+	INT_PTR                      getShaderImplementationSortKey() const;
 	const ShaderImplementation * getActiveShaderImplementation() const;
 
 private:
@@ -87,9 +87,9 @@ inline bool ShaderEffect::containsPrecalculatedVertexLighting() const
 
 // ----------------------------------------------------------------------
 
-inline int ShaderEffect::getShaderImplementationSortKey() const
+inline INT_PTR ShaderEffect::getShaderImplementationSortKey() const
 {
-	return reinterpret_cast<int>(m_implementation);
+	return reinterpret_cast<INT_PTR>(m_implementation);
 }
 
 // ======================================================================

@@ -201,7 +201,7 @@ float TextureRendererShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int TextureRendererShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR TextureRendererShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_shaderPrimitive->getVertexBufferSortKey();
 }

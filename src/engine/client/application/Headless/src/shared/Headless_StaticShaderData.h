@@ -8,7 +8,7 @@ class Headless_StaticShaderData : public StaticShaderGraphicsData
 {
 public:
 	virtual void  update(const StaticShader & ) {}
-	virtual int   getTextureSortKey() const { return 0; }
+	virtual INT_PTR getTextureSortKey() const { return 0; }
 	
 };
 

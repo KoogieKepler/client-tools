@@ -31,7 +31,7 @@ public:
 	
 	Type getType() const;
 
-	virtual int getSortKey() const;
+	virtual INT_PTR getSortKey() const;
 
 protected:
 
@@ -59,7 +59,7 @@ inline HardwareVertexBuffer::Type HardwareVertexBuffer::getType() const
 
 // ----------
 
-inline int HardwareVertexBuffer::getSortKey() const
+inline INT_PTR HardwareVertexBuffer::getSortKey() const
 {
 	return -1;
 }

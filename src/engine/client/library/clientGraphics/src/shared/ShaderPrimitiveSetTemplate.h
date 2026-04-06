@@ -58,7 +58,7 @@ public:
 
 		const Shader *fetchShader() const;
 		Shader       *fetchModifiableShader() const;
-		int           getVertexBufferSortKey() const;
+		INT_PTR       getVertexBufferSortKey() const;
 
 		const ShaderTemplate *getShaderTemplate() const;
 		const StaticVertexBuffer *getVertexBuffer() const;

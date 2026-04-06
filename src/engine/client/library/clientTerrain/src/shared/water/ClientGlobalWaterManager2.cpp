@@ -89,7 +89,7 @@ public:
 	virtual float               alter (float elapsedTime);
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 
 	bool isPotentiallyVisible() const;
@@ -572,7 +572,7 @@ VertexBufferFormat ClientGlobalWaterManager2::LocalShaderPrimitive::_getVertexFo
 
 // ----------------------------------------------------------------------
 
-int ClientGlobalWaterManager2::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR ClientGlobalWaterManager2::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return 0;
 }

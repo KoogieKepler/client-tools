@@ -277,21 +277,21 @@ void StaticShader::createGlData() const
 
 // ----------------------------------------------------------------------
 
-int StaticShader::getTextureSortKey() const
+INT_PTR StaticShader::getTextureSortKey() const
 {
 	return m_textureSortKey;
 }
 
 // ----------------------------------------------------------------------
 
-int StaticShader::getShaderTemplateSortKey() const
+INT_PTR StaticShader::getShaderTemplateSortKey() const
 {
-	return reinterpret_cast<int>(&getStaticShaderTemplate());
+	return reinterpret_cast<INT_PTR>(&getStaticShaderTemplate());
 }
 
 // ----------------------------------------------------------------------
 
-int StaticShader::getShaderImplementationSortKey() const
+INT_PTR StaticShader::getShaderImplementationSortKey() const
 {
 	return m_shaderImplementationSortKey;
 }

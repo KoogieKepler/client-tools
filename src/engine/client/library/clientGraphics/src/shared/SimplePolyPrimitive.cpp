@@ -177,7 +177,7 @@ float SimplePolyPrimitive::getDepthSquaredSortKey() const
 
 // ----------
 
-int SimplePolyPrimitive::getVertexBufferSortKey() const
+INT_PTR SimplePolyPrimitive::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer->getSortKey();
 }

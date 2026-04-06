@@ -1226,7 +1226,7 @@ Shader *ShaderPrimitiveSetTemplate::LocalShaderPrimitiveTemplate::fetchModifiabl
 
 // ----------------------------------------------------------------------
 
-int ShaderPrimitiveSetTemplate::LocalShaderPrimitiveTemplate::getVertexBufferSortKey() const
+INT_PTR ShaderPrimitiveSetTemplate::LocalShaderPrimitiveTemplate::getVertexBufferSortKey() const
 {
 	NOT_NULL(m_vertexBuffer);
 	return m_vertexBuffer->getSortKey();

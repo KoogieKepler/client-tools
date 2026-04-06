@@ -82,7 +82,7 @@ float ShaderPrimitive::getDepthSquaredSortKey() const
  * @return A value to allow sorting by vertex buffer.
  */
 
-int ShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR ShaderPrimitive::getVertexBufferSortKey() const
 {
 	DEBUG_FATAL(true, ("Do not call this routine"));
 	return 0; //lint !e527 // Unreachable // Reachable in release.

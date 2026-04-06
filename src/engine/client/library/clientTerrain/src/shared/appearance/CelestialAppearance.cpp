@@ -40,7 +40,7 @@ public:
 	virtual const StaticShader &prepareToView() const;
 	virtual const Vector        getPosition_w() const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual void                prepareToDraw() const;
 	virtual void                draw() const;
 
@@ -125,7 +125,7 @@ float CelestialAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int CelestialAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR CelestialAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return 0;
 }

@@ -36,7 +36,7 @@ public:
 	virtual const Vector        getPosition_w () const;
 	virtual const StaticShader &prepareToView () const;
 	virtual float               getDepthSquaredSortKey () const;
-	virtual int                 getVertexBufferSortKey () const;
+	virtual INT_PTR                 getVertexBufferSortKey () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
 
@@ -89,7 +89,7 @@ float GridAppearance::LocalShaderPrimitive::getDepthSquaredSortKey () const
 
 // ----------------------------------------------------------------------
 
-int GridAppearance::LocalShaderPrimitive::getVertexBufferSortKey () const
+INT_PTR GridAppearance::LocalShaderPrimitive::getVertexBufferSortKey () const
 {
 	// not using vertex buffers yet
 	return 0;

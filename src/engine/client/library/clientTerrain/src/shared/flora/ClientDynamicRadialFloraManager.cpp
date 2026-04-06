@@ -175,7 +175,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -488,7 +488,7 @@ float ClientDynamicRadialFloraManager::FloraRenderBucket::LocalShaderPrimitive::
 
 // ----------------------------------------------------------------------
 
-int ClientDynamicRadialFloraManager::FloraRenderBucket::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR ClientDynamicRadialFloraManager::FloraRenderBucket::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	// @todo get the id of the dynamic vb
 	return 0;

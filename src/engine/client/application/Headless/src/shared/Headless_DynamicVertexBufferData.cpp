@@ -69,7 +69,7 @@ int Headless_DynamicVertexBufferData::getNumberOfLockableDynamicVertices( bool )
 
 }
 
-int Headless_DynamicVertexBufferData::getSortKey()
+INT_PTR Headless_DynamicVertexBufferData::getSortKey()
 {
 	return 0;
 }

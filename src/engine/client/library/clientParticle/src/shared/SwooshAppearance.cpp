@@ -81,7 +81,7 @@ public:
 	virtual const Vector        getPosition_w() const;
 	virtual const StaticShader &prepareToView() const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual void                prepareToDraw() const;
 	virtual void                draw() const;
 	virtual float               getRadius() const;
@@ -184,7 +184,7 @@ float SwooshAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 }
 
 //-----------------------------------------------------------------------------
-int SwooshAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR SwooshAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey();
 }

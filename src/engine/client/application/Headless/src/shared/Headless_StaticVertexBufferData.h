@@ -24,7 +24,7 @@ public:
 	Headless_StaticVertexBufferData( const StaticVertexBuffer &vb );
 
 	virtual const VertexBufferDescriptor  &getDescriptor() const;
-	virtual int                            getSortKey();
+	virtual INT_PTR                        getSortKey();
 	virtual void                          *lock(bool readOnly);
 	virtual void                           unlock();
 

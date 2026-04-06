@@ -115,7 +115,7 @@ public:
 	virtual float alter(float time);
 	virtual const Vector getPosition_w() const;
 	virtual float getDepthSquaredSortKey() const;
-	virtual int getVertexBufferSortKey() const;
+	virtual INT_PTR getVertexBufferSortKey() const;
 	virtual const StaticShader &prepareToView() const;
 	virtual void prepareToDraw() const;
 	virtual void draw() const;
@@ -206,7 +206,7 @@ float DynamicMeshAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() cons
 
 // ----------------------------------------------------------------------
 
-int DynamicMeshAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR DynamicMeshAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return NON_NULL(m_shaderSet->getVertexBuffer())->getSortKey();
 }

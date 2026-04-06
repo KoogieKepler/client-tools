@@ -101,7 +101,7 @@ public:
 	virtual bool          containsPrecalculatedVertexLighting() const;
 	
 	const ShaderEffect   &getShaderEffect() const;
-	int                   getShaderImplementationSortKey() const;
+	INT_PTR               getShaderImplementationSortKey() const;
 	bool                  getTextureCoordinateSetTag(Tag tag, uint8 &index) const;
 	uint8                 getTextureCoordinateSetUsageMask() const;
 	bool                  hasTextureData(Tag tag) const;

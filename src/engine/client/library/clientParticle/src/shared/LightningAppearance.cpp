@@ -70,7 +70,7 @@ public:
 	virtual const Vector        getPosition_w() const;
 	virtual const StaticShader &prepareToView() const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual void                prepareToDraw() const;
 	virtual void                draw() const;
 
@@ -172,7 +172,7 @@ float LightningAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 }
 
 //-----------------------------------------------------------------------------
-int LightningAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR LightningAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey();
 }

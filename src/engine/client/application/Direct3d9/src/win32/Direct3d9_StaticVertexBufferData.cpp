@@ -126,9 +126,9 @@ void Direct3d9_StaticVertexBufferData::unlock()
 
 // ----------------------------------------------------------------------
 
-int Direct3d9_StaticVertexBufferData::getSortKey()
+INT_PTR Direct3d9_StaticVertexBufferData::getSortKey()
 {
-	return reinterpret_cast<int>(m_d3dVertexBuffer);
+	return reinterpret_cast<INT_PTR>(m_d3dVertexBuffer);
 }
 
 // ----------------------------------------------------------------------

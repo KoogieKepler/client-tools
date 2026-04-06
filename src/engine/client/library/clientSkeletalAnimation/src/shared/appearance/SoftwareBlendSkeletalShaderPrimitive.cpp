@@ -442,7 +442,7 @@ float SoftwareBlendSkeletalShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int SoftwareBlendSkeletalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR SoftwareBlendSkeletalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_dynamicStream->getSortKey();
 }

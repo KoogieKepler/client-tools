@@ -147,7 +147,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey () const;
-	virtual int                 getVertexBufferSortKey () const;
+	virtual INT_PTR                 getVertexBufferSortKey () const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -265,7 +265,7 @@ float ReticleManagerNamespace::ReticleShaderPrimitive::getDepthSquaredSortKey ()
 
 //-------------------------------------------------------------------
 
-int ReticleManagerNamespace::ReticleShaderPrimitive::getVertexBufferSortKey () const
+INT_PTR ReticleManagerNamespace::ReticleShaderPrimitive::getVertexBufferSortKey () const
 {
 	return 0;
 }

@@ -29,7 +29,7 @@ namespace BinkTreeFileIONamespace
 	U32 radopen(const char *name)
 	{
 		AbstractFile *result = TreeFile::open(name, AbstractFile::PriorityAudioVideo, true);
-		return (result) ? U32(result) : U32(-1);
+		return (result) ? static_cast<U32>(reinterpret_cast<UINT_PTR>(result)) : U32(-1);
 	}
 
 	void radseekbegin(U32 fileHandle, int offset)
@@ -492,9 +492,9 @@ RADDEFFUNC S32 RADLINK BinkFileOpen( BINKIO PTR4* bio, const char PTR4* name, U3
 
   if ( flags & BINKFILEHANDLE )
   {
-    BF->FileHandle = (U32) name;
+    BF->FileHandle = static_cast<U32>(reinterpret_cast<UINT_PTR>(name));
     BF->DontClose = 1;
-    BF->StartFile = radseekcur( (U32) name, 0 );
+    BF->StartFile = radseekcur( static_cast<U32>(reinterpret_cast<UINT_PTR>(name)), 0 );
 	 if (BF->StartFile == U32(-1))
 	 {
 		 return 0;

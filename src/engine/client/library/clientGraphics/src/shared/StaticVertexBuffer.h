@@ -24,7 +24,7 @@ public:
 	virtual DLLEXPORT ~StaticVertexBufferGraphicsData();
 
 	virtual const VertexBufferDescriptor  &getDescriptor() const = 0;
-	virtual int                            getSortKey() = 0;
+	virtual INT_PTR                        getSortKey() = 0;
 
 	virtual void                          *lock(bool readOnly) = 0;
 	virtual void                           unlock() = 0;
@@ -57,7 +57,7 @@ public:
 	StaticVertexBuffer(Iff &iff);
 	virtual ~StaticVertexBuffer();
 
-	virtual int                    getSortKey() const;
+	virtual INT_PTR                getSortKey() const;
 
 	int                            getNumberOfVertices() const;
 
@@ -92,7 +92,7 @@ private:
 private:
 
 	StaticVertexBufferGraphicsData         *m_graphicsData;
-	int                                     m_sortKey;
+	INT_PTR                                 m_sortKey;
 	int                                     m_numberOfVertices;
 
 	mutable byte                           *m_data;
@@ -118,7 +118,7 @@ inline int StaticVertexBuffer::getNumberOfVertices() const
 
 // ----------------------------------------------------------------------
 
-inline int StaticVertexBuffer::getSortKey() const
+inline INT_PTR StaticVertexBuffer::getSortKey() const
 {
 	return m_sortKey;
 }

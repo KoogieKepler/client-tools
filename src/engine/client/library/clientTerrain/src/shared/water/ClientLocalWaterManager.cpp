@@ -62,7 +62,7 @@ public:
 	virtual float               alter (float time);
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -430,7 +430,7 @@ float ClientLocalWaterManager::LocalShaderPrimitiveDefault::getDepthSquaredSortK
 
 // ----------------------------------------------------------------------
 
-int ClientLocalWaterManager::LocalShaderPrimitiveDefault::getVertexBufferSortKey() const
+INT_PTR ClientLocalWaterManager::LocalShaderPrimitiveDefault::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer->getSortKey();
 }
@@ -507,7 +507,7 @@ public:
 	virtual float               alter (float time);
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -692,7 +692,7 @@ float ClientLocalWaterManager::LocalShaderPrimitiveRibbonStrip::getDepthSquaredS
 
 // ----------------------------------------------------------------------
 
-int ClientLocalWaterManager::LocalShaderPrimitiveRibbonStrip::getVertexBufferSortKey() const
+INT_PTR ClientLocalWaterManager::LocalShaderPrimitiveRibbonStrip::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer->getSortKey();
 }

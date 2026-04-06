@@ -47,7 +47,7 @@ namespace FullGeometrySkeletalAppearanceBatchRendererNamespace
 		virtual const StaticShader &prepareToView() const;
 		virtual const Vector        getPosition_w() const;
 		virtual float               getDepthSquaredSortKey() const;
-		virtual int                 getVertexBufferSortKey() const;
+		virtual INT_PTR             getVertexBufferSortKey() const;
 		virtual void                prepareToDraw() const;
 		virtual void                draw() const;
 
@@ -280,7 +280,7 @@ float FullGeometrySkeletalAppearanceBatchRendererNamespace::LocalShaderPrimitive
 
 // ----------------------------------------------------------------------
 
-int FullGeometrySkeletalAppearanceBatchRendererNamespace::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR FullGeometrySkeletalAppearanceBatchRendererNamespace::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return s_batchVertexBuffer->getSortKey();
 }

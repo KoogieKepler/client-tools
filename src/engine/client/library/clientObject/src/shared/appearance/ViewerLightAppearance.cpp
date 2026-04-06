@@ -72,7 +72,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -126,7 +126,7 @@ float ViewerLightAppearance::LocalShaderPrimitiveParallel::getDepthSquaredSortKe
 
 //-------------------------------------------------------------------
 
-int ViewerLightAppearance::LocalShaderPrimitiveParallel::getVertexBufferSortKey() const
+INT_PTR ViewerLightAppearance::LocalShaderPrimitiveParallel::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey ();
 }
@@ -207,7 +207,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -261,7 +261,7 @@ float ViewerLightAppearance::LocalShaderPrimitivePoint::getDepthSquaredSortKey()
 
 //-------------------------------------------------------------------
 
-int ViewerLightAppearance::LocalShaderPrimitivePoint::getVertexBufferSortKey() const
+INT_PTR ViewerLightAppearance::LocalShaderPrimitivePoint::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey ();
 }
@@ -339,7 +339,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -395,7 +395,7 @@ float ViewerLightAppearance::LocalShaderPrimitiveSpot::getDepthSquaredSortKey() 
 
 //-------------------------------------------------------------------
 
-int ViewerLightAppearance::LocalShaderPrimitiveSpot::getVertexBufferSortKey() const
+INT_PTR ViewerLightAppearance::LocalShaderPrimitiveSpot::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey ();
 }

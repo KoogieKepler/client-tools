@@ -263,7 +263,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -374,7 +374,7 @@ float ProxyLocalShaderPrimitive::getDepthSquaredSortKey () const
 
 //-------------------------------------------------------------------
 
-int ProxyLocalShaderPrimitive::getVertexBufferSortKey () const
+INT_PTR ProxyLocalShaderPrimitive::getVertexBufferSortKey () const
 {
 	return 0;
 }
@@ -434,7 +434,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -486,7 +486,7 @@ float ShadowVolume::LocalShaderPrimitiveRenderEdgesOneSided::getDepthSquaredSort
 
 // ----------------------------------------------------------------------
 
-int ShadowVolume::LocalShaderPrimitiveRenderEdgesOneSided::getVertexBufferSortKey () const
+INT_PTR ShadowVolume::LocalShaderPrimitiveRenderEdgesOneSided::getVertexBufferSortKey () const
 {
 	return 0;
 }
@@ -525,7 +525,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -579,7 +579,7 @@ float ShadowVolume::LocalShaderPrimitiveRenderCapsOneSided::getDepthSquaredSortK
 
 //-------------------------------------------------------------------
 
-int ShadowVolume::LocalShaderPrimitiveRenderCapsOneSided::getVertexBufferSortKey() const
+INT_PTR ShadowVolume::LocalShaderPrimitiveRenderCapsOneSided::getVertexBufferSortKey() const
 {
 	return 0;
 }
@@ -618,7 +618,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -668,7 +668,7 @@ float ShadowVolume::LocalShaderPrimitiveRenderEdgesTwoSided::getDepthSquaredSort
 
 // ----------------------------------------------------------------------
 
-int ShadowVolume::LocalShaderPrimitiveRenderEdgesTwoSided::getVertexBufferSortKey () const
+INT_PTR ShadowVolume::LocalShaderPrimitiveRenderEdgesTwoSided::getVertexBufferSortKey () const
 {
 	return 0;
 }
@@ -709,7 +709,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -761,7 +761,7 @@ float ShadowVolume::LocalShaderPrimitiveRenderCapsTwoSided::getDepthSquaredSortK
 
 //-------------------------------------------------------------------
 
-int ShadowVolume::LocalShaderPrimitiveRenderCapsTwoSided::getVertexBufferSortKey() const
+INT_PTR ShadowVolume::LocalShaderPrimitiveRenderCapsTwoSided::getVertexBufferSortKey() const
 {
 	return 0;
 }

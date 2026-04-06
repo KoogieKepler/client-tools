@@ -166,7 +166,7 @@ public:
 	virtual const Vector        getPosition_w() const;
 	virtual const StaticShader &prepareToView() const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual void                prepareToDraw() const;
 	virtual void                draw() const;
 	virtual float               getRadius() const;
@@ -273,7 +273,7 @@ float ParticleEmitter::LocalShaderPrimitive::getDepthSquaredSortKey() const
 }
 
 //-----------------------------------------------------------------------------
-int ParticleEmitter::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR ParticleEmitter::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey();
 }

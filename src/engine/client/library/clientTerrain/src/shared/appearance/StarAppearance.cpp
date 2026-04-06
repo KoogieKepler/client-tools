@@ -197,7 +197,7 @@ public:
 
 	virtual Vector const getPosition_w() const;
 	virtual float getDepthSquaredSortKey() const;
-	virtual int getVertexBufferSortKey() const;
+	virtual INT_PTR getVertexBufferSortKey() const;
 	virtual StaticShader const & prepareToView() const;
 	virtual void prepareToDraw() const;
 	virtual void draw() const;
@@ -278,7 +278,7 @@ float StarAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int StarAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR StarAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return 0;
 }

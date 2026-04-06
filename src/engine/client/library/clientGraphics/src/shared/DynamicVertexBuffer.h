@@ -28,7 +28,7 @@ public:
 	virtual void                           unlock(int numberOfVertices) = 0;
 	virtual const VertexBufferDescriptor  &getDescriptor() const = 0;
 	virtual int                            getNumberOfLockableDynamicVertices(bool withDiscard) = 0;
-	virtual int                            getSortKey() = 0;
+	virtual INT_PTR                        getSortKey() = 0;
 };
 
 /**
@@ -61,7 +61,7 @@ public:
 	DynamicVertexBuffer(const VertexBufferFormat &format);
 	virtual ~DynamicVertexBuffer();
 
-	virtual int           getSortKey() const;
+	virtual INT_PTR       getSortKey() const;
 #ifdef _DEBUG
 	int                   getDynamicId() const;
 #endif
@@ -101,7 +101,7 @@ private:
 private:
 
 	DynamicVertexBufferGraphicsData * m_graphicsData;
-	int                               m_sortKey;
+	INT_PTR                           m_sortKey;
 
 	byte *                            m_data;
 	int                               m_numberOfVertices;
@@ -129,7 +129,7 @@ inline int DynamicVertexBuffer::getDynamicGlobalId()
  * Get a unique key for sorting by vertex buffer.
  * @return a unique key for this vertex buffer
  */
-inline int DynamicVertexBuffer::getSortKey() const
+inline INT_PTR DynamicVertexBuffer::getSortKey() const
 {
 	return m_sortKey;
 }

@@ -24,7 +24,7 @@ class StaticShaderGraphicsData
 public:
 	virtual DLLEXPORT ~StaticShaderGraphicsData();
 	virtual void  update(const StaticShader &shader) = 0;
-	virtual int   getTextureSortKey() const = 0;
+	virtual INT_PTR getTextureSortKey() const = 0;
 };
 
 class StaticShader : public Shader
@@ -57,9 +57,9 @@ public:
 	int                         getNumberOfPasses() const;
 	int                         getPhase() const;
 	void                        setPhaseTag(Tag phase);
-	int                         getShaderTemplateSortKey() const;
-	int                         getShaderImplementationSortKey() const;
-	int                         getTextureSortKey() const;
+	INT_PTR                     getShaderTemplateSortKey() const;
+	INT_PTR                     getShaderImplementationSortKey() const;
+	INT_PTR                     getTextureSortKey() const;
 	DLLEXPORT bool              containsPrecalculatedVertexLighting() const;
 
 	bool                        obeysLightScale() const;
@@ -130,8 +130,8 @@ private:
 	mutable bool                                         m_usesVertexShader;
 	mutable int                                          m_phase;
 	mutable int                                          m_numberOfPasses;
-	mutable int                                          m_textureSortKey;
-	const int                                            m_shaderImplementationSortKey;
+	mutable INT_PTR                                      m_textureSortKey;
+	const INT_PTR                                        m_shaderImplementationSortKey;
 	StaticShaderTemplate::MaterialMap                   *m_materialMap;
 	StaticShaderTemplate::TextureDataMap                *m_textureDataMap;
 	StaticShaderTemplate::TextureCoordinateSetMap       *m_textureCoordinateSetMap;

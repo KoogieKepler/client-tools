@@ -42,7 +42,7 @@ public:
 	virtual const Vector        getPosition_w() const = 0;
 	virtual float               getRadius() const;
 	virtual float               getDepthSquaredSortKey() const = 0;
-	virtual int                 getVertexBufferSortKey() const = 0;
+	virtual INT_PTR             getVertexBufferSortKey() const = 0;
 	virtual void                prepareToDraw() const = 0;
 	virtual void                draw() const = 0;
 	virtual void                setCustomizationData(CustomizationData *customizationData);

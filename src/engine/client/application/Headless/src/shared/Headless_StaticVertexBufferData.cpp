@@ -39,7 +39,7 @@ const VertexBufferDescriptor &Headless_StaticVertexBufferData::getDescriptor() c
 	return VertexBufferDescriptorCache::getDescriptor( m_format );
 }
 
-int Headless_StaticVertexBufferData::getSortKey()
+INT_PTR Headless_StaticVertexBufferData::getSortKey()
 {
 	return 0;
 }

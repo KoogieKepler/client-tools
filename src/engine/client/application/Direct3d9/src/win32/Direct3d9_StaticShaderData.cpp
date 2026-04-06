@@ -381,11 +381,11 @@ void Direct3d9_StaticShaderData::Stage::construct(const StaticShader &shader, co
 
 // ----------------------------------------------------------------------
 
-bool Direct3d9_StaticShaderData::Stage::getTextureSortKey(int &value) const
+bool Direct3d9_StaticShaderData::Stage::getTextureSortKey(INT_PTR &value) const
 {
 	if (m_texture)
 	{
-		value = reinterpret_cast<int>((*m_texture)->getBaseTexture());
+		value = reinterpret_cast<INT_PTR>((*m_texture)->getBaseTexture());
 		return true;
 	}
 
@@ -805,7 +805,7 @@ void Direct3d9_StaticShaderData::Pass::construct(const StaticShader &shader, con
 
 // ----------------------------------------------------------------------
 
-bool Direct3d9_StaticShaderData::Pass::getTextureSortKey(int &value) const
+bool Direct3d9_StaticShaderData::Pass::getTextureSortKey(INT_PTR &value) const
 {
 	Stages::const_iterator end = m_stage.end();
 	for (Stages::const_iterator i = m_stage.begin(); i != end; ++i)
@@ -1013,12 +1013,12 @@ void Direct3d9_StaticShaderData::construct(const StaticShader &shader)
 
 // ----------------------------------------------------------------------
 
-int Direct3d9_StaticShaderData::getTextureSortKey() const
+INT_PTR Direct3d9_StaticShaderData::getTextureSortKey() const
 {
 	const Passes::const_iterator end = m_pass.end();
 	for (Passes::const_iterator i = m_pass.begin(); i != end; ++i)
 	{
-		int value = 0;
+		INT_PTR value = 0;
 		if (i->getTextureSortKey(value))
 			return value;
 	}

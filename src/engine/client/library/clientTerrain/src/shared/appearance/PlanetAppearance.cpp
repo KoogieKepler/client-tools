@@ -36,7 +36,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -88,7 +88,7 @@ float PlanetAppearance::LocalShaderPrimitive::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int PlanetAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
+INT_PTR PlanetAppearance::LocalShaderPrimitive::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey ();
 }
@@ -129,7 +129,7 @@ public:
 
 	virtual const Vector        getPosition_w () const;
 	virtual float               getDepthSquaredSortKey() const;
-	virtual int                 getVertexBufferSortKey() const;
+	virtual INT_PTR                 getVertexBufferSortKey() const;
 	virtual const StaticShader& prepareToView () const;
 	virtual void                prepareToDraw () const;
 	virtual void                draw () const;
@@ -186,7 +186,7 @@ float PlanetAppearance::LocalShaderPrimitiveHalo::getDepthSquaredSortKey() const
 
 // ----------------------------------------------------------------------
 
-int PlanetAppearance::LocalShaderPrimitiveHalo::getVertexBufferSortKey() const
+INT_PTR PlanetAppearance::LocalShaderPrimitiveHalo::getVertexBufferSortKey() const
 {
 	return m_vertexBuffer.getSortKey ();
 }

@@ -35,7 +35,7 @@ public:
 	virtual ~Direct3d9_StaticShaderData();
 
 	virtual void                        update(const StaticShader &shader);
-	virtual int                         getTextureSortKey() const;
+	virtual INT_PTR                     getTextureSortKey() const;
 
 	bool                                isValid() const;
 	bool                                apply(int pass) const;
@@ -77,7 +77,7 @@ private:
 #ifdef VSPS
 		void construct(const StaticShader &shader, const ShaderImplementation::Pass::PixelShader::TextureSampler &textureSampler);
 #endif
-		bool getTextureSortKey(int &value) const;
+		bool getTextureSortKey(INT_PTR &value) const;
 		void apply(int stage) const;
 	};
 
@@ -129,7 +129,7 @@ private:
 		static void install();
 
 		void construct(const StaticShader &shader, const ShaderImplementation::Pass &pass);
-		bool getTextureSortKey(int &value) const;
+		bool getTextureSortKey(INT_PTR &value) const;
 		bool apply() const;
 
 	private:
