@@ -886,10 +886,10 @@ void CreatureController::handleMessage (const int message, const float value, co
 				const MessageQueueGenericValueType< std::pair<std::string, std::string> > * const msg = safe_cast<const MessageQueueGenericValueType< std::pair<std::string, std::string> > *>(data);
 				if(msg)
 				{
-					std::string value = msg->getValue().first;
-					value.append("|", 1);
-					value += msg->getValue().second;
-					IGNORE_RETURN(CuiActionManager::performAction(CuiActions::rating, Unicode::narrowToWide(value)));
+					std::string ratingStr = msg->getValue().first;
+					ratingStr.append("|", 1);
+					ratingStr += msg->getValue().second;
+					IGNORE_RETURN(CuiActionManager::performAction(CuiActions::rating, Unicode::narrowToWide(ratingStr)));
 				}
 			}
 			break;
