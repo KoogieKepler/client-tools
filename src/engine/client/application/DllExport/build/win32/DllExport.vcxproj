@@ -173,6 +173,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Optimized/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
     <Midl>
@@ -218,6 +222,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Optimized/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Midl>
@@ -265,6 +273,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Release/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Midl>
@@ -311,6 +323,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Release/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Midl>
@@ -360,6 +376,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\win32\DllExport\Debug/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Midl>
@@ -408,6 +428,10 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\..\..\..\..\..\..\compile\x64\DllExport\Debug/DllExport.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Message>Copy dll</Message>
+      <Command>copy $(TargetPath) "D:\SWG\SWGSource Client v3.0\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\win32\DllExport.cpp" />

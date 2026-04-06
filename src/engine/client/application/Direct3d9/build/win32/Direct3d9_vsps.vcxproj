@@ -103,38 +103,38 @@
     <IntDir>.\..\..\..\..\..\..\compile\win32\Direct3d9_vsps\Debug\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\Direct3d9_vsps\Optimized\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\Direct3d9_vsps\Optimized\</IntDir>
     <LinkIncremental>true</LinkIncremental>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
     <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>.\..\..\..\..\..\..\compile\win32\Direct3d9_vsps\Release\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\win32\Direct3d9_vsps\Release\</IntDir>
     <LinkIncremental>false</LinkIncremental>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</OutDir>
     <IntDir>.\..\..\..\..\..\..\compile\x64\$(ProjectName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
-    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+    <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Midl>
@@ -192,7 +192,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy debug dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_d.dll</Command>
+      <Command>copy "$(OutDir)gl07_d.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -250,7 +250,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy debug dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_d.dll</Command>
+      <Command>copy "$(OutDir)gl07_d.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -306,7 +306,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy optimized dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_o.dll</Command>
+      <Command>copy "$(OutDir)gl07_o.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|x64'">
@@ -361,7 +361,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy optimized dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_o.dll</Command>
+      <Command>copy "$(OutDir)gl07_o.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -420,7 +420,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy production dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_r.dll</Command>
+      <Command>copy "$(OutDir)gl07_r.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -478,7 +478,7 @@
     </Bscmake>
     <PostBuildEvent>
       <Message>Copy production dll</Message>
-      <Command>copy $(TargetPath) ..\..\..\..\..\..\..\dev\win32\gl07_r.dll</Command>
+      <Command>copy "$(OutDir)gl07_r.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
