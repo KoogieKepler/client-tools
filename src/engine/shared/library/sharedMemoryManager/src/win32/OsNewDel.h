@@ -38,20 +38,12 @@ void operator delete(void* pointer, const char* file, int line) noexcept;
 void operator delete[](void* pointer, const char* file, int line) noexcept;
 
 // ----------------------------------------------------------------------
-// C++14 sized delete overloads (optional, avoids warnings in modern compilers)
+// C++14 sized delete overloads — declared here, defined in OsNewDel.cpp.
+// Do NOT define inline versions here; OsNewDel.cpp is the sole definition.
 // ----------------------------------------------------------------------
 
-#if __cplusplus >= 201402L
-inline void operator delete(void* ptr, std::size_t) noexcept
-{
-    operator delete(ptr);
-}
-
-inline void operator delete[](void* ptr, std::size_t) noexcept
-{
-    operator delete[](ptr);
-}
-#endif
+void operator delete(void* pointer, std::size_t) noexcept;
+void operator delete[](void* pointer, std::size_t) noexcept;
 
 // ======================================================================
 
