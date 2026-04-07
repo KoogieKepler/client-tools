@@ -60,6 +60,12 @@ public:
 	static DLLEXPORT void  own(void *pointer);
 	static void *          reallocate(void *userPointer, size_t newSize);
 
+	// Returns true if ptr falls within one of our VirtualAlloc-backed
+	// SystemAllocation ranges.  Safe to call on any pointer — no dereference,
+	// pure address comparison.  Use this in operator delete overrides instead
+	// of _CrtIsValidHeapPointer, which crashes on non-CRT-heap pointers.
+	static bool            isPointerFromOurHeap(void const * ptr) noexcept;
+
 	static void            verify(bool guardPatterns, bool freePatterns);
 	static void            setReportAllocations(bool reportAllocations);
 	static void            report();

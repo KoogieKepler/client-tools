@@ -1624,6 +1624,28 @@ int MemoryManagerNamespace::authoritativeIsValidPointerFromHeap(void const * use
 }
 
 // ----------------------------------------------------------------------
+
+bool MemoryManager::isPointerFromOurHeap(void const * ptr) noexcept
+{
+	if (!ms_installed || !ptr)
+		return false;
+
+	byte const * const p = static_cast<byte const *>(ptr);
+
+	ms_criticalSection->enter();
+	bool found = false;
+	for (SystemAllocation * sa = ms_firstSystemAllocation; sa && !found; sa = sa->getNext())
+	{
+		byte const * const base = reinterpret_cast<byte const *>(sa);
+		if (p >= base && p < base + sa->getSize())
+			found = true;
+	}
+	ms_criticalSection->leave();
+
+	return found;
+}
+
+// ----------------------------------------------------------------------
 /**
  * Take ownership for a block of memory.
  *
