@@ -1273,12 +1273,12 @@ void * MemoryManager::allocate(size_t size, uintptr_t owner, bool array, bool le
 #if DO_TRACK > 1
 		{
 			enum { OFFSET = 3 };
-			uint32 owners[DO_TRACK + OFFSET];
+			uintptr_t owners[DO_TRACK + OFFSET];
 			DebugHelp::getCallStack(owners, DO_TRACK + OFFSET);
 
 			for (int i = 1; i < DO_TRACK; ++i)
 			{
- 				best->setOwner(i, owners[i + OFFSET]);
+ 				best->setOwner(i, static_cast<uint32>(owners[i + OFFSET]));
 
 #ifdef _DEBUG
 				if (ms_debugReportAllocations || ms_debugLogAllocations)
@@ -1652,11 +1652,11 @@ void MemoryManager::own(void * userPointer)
 		// update the owners
 		{
 			enum { OFFSET = 2 };
-			uint32 owners[DO_TRACK + OFFSET];
+			uintptr_t owners[DO_TRACK + OFFSET];
 			DebugHelp::getCallStack(owners, DO_TRACK + OFFSET);
 
 			for (int i = 0; i < DO_TRACK; ++i)
- 				block->setOwner(i, owners[i + OFFSET]);
+ 				block->setOwner(i, static_cast<uint32>(owners[i + OFFSET]));
 		}
 
 	ms_criticalSection->leave();

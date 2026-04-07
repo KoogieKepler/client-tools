@@ -23,7 +23,7 @@ public:
 
 	static bool loadSymbolsForDll(const char *name);
 
-	static void getCallStack(uint32 *callStack, int sizeOfCallStack);
+	static void getCallStack(uintptr_t *callStack, int sizeOfCallStack);
 	static void reportCallStack(int const maxStackDepth = 4);
 	static bool lookupAddress(uintptr_t address, char *libName, char *fileName, int fileNameLength, int &line);
 
