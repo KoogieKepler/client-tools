@@ -78,29 +78,37 @@ void __cdecl operator delete[](void* pointer) noexcept
 // implementation handled CRT-heap pointers correctly. Now that we intercept sized delete
 // we must detect and route non-MemoryManager pointers back to the CRT's own free().
 //
-// We use MemoryManager::isPointerFromOurHeap() rather than _CrtIsValidHeapPointer()
-// because HeapValidate (called internally by _CrtIsValidHeapPointer) triggers an
-// RtlValidateHeap breakpoint when passed a pointer from our VirtualAlloc-backed heap.
-// isPointerFromOurHeap() is a pure address-range check — safe on any pointer.
+// Sized-delete routing:
+//   1. tryFree() validates that ptr is a proper MemoryManager allocation boundary
+//      (range check + block-chain integrity) and frees it if so.
+//   2. If tryFree() returns false the pointer is NOT a valid MM allocation start.
+//      Two sub-cases:
+//      a) ptr IS within our VirtualAlloc heap (isPointerFromOurHeap) — it is
+//         embedded/interior storage (e.g. MSVC STL _Hash_vec sentinel, SSO buffer)
+//         that was never independently allocated.  No-op: the memory belongs to a
+//         larger MM block and will be freed when that block is freed.
+//      b) ptr is NOT in our heap — it came from the CRT allocator.  Route to ::free().
+//
+// We cannot use _CrtIsValidHeapPointer() for the CRT check because HeapValidate
+// (called internally) triggers an RtlValidateHeap breakpoint on VirtualAlloc memory.
+// isPointerFromOurHeap() is a pure address-range walk — safe on any pointer.
 
 void __cdecl operator delete(void* pointer, size_t) noexcept
 {
     if (!pointer)
         return;
-    if (MemoryManager::isPointerFromOurHeap(pointer))
-        MemoryManager::free(pointer, false);
-    else
-        ::free(pointer);
+    if (!MemoryManager::tryFree(pointer, false))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 void __cdecl operator delete[](void* pointer, size_t) noexcept
 {
     if (!pointer)
         return;
-    if (MemoryManager::isPointerFromOurHeap(pointer))
-        MemoryManager::free(pointer, true);
-    else
-        ::free(pointer);
+    if (!MemoryManager::tryFree(pointer, true))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 // Debug variants (file/line versions)

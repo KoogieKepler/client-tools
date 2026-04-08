@@ -60,10 +60,15 @@ public:
 	static DLLEXPORT void  own(void *pointer);
 	static void *          reallocate(void *userPointer, size_t newSize);
 
-	// Returns true if ptr falls within one of our VirtualAlloc-backed
-	// SystemAllocation ranges.  Safe to call on any pointer — no dereference,
-	// pure address comparison.  Use this in operator delete overrides instead
-	// of _CrtIsValidHeapPointer, which crashes on non-CRT-heap pointers.
+	// Attempts to free ptr via MemoryManager if it is a currently-live
+	// MemoryManager allocation.  Returns true if the free was performed.
+	// Returns false if ptr is not in our heap, not a valid allocation start,
+	// or if MemoryManager is not installed — in all those cases the caller
+	// should route ptr to ::free().
+	//
+	// Safe to call on ANY pointer: all address validation is done before any
+	// pointer dereference, so non-MemoryManager pointers never crash.
+	static bool            tryFree(void * ptr, bool array) noexcept;
 	static bool            isPointerFromOurHeap(void const * ptr) noexcept;
 
 	static void            verify(bool guardPatterns, bool freePatterns);

@@ -1625,6 +1625,81 @@ int MemoryManagerNamespace::authoritativeIsValidPointerFromHeap(void const * use
 
 // ----------------------------------------------------------------------
 
+bool MemoryManager::tryFree(void * ptr, bool array) noexcept
+{
+	if (!ms_installed || !ptr)
+		return false;
+
+	byte const * const p = static_cast<byte const *>(ptr);
+	// The AllocatedBlock header sits immediately before the guard prefix,
+	// which in turn sits immediately before the user pointer.
+	byte const * const blockBase = p - (cms_allocatedBlockSize + cms_guardBandSize);
+
+	ms_criticalSection->enter();
+
+	// --- Pass 1: confirm ptr is within one of our SystemAllocation ranges,
+	//     AND that blockBase is too (so we can safely read the header).
+	bool pInRange        = false;
+	bool blockBaseInRange = false;
+	for (SystemAllocation * sa = ms_firstSystemAllocation; sa; sa = sa->getNext())
+	{
+		byte const * const base = reinterpret_cast<byte const *>(sa);
+		byte const * const end  = base + sa->getSize();
+		if (p        >= base && p        < end) pInRange         = true;
+		if (blockBase >= base && blockBase < end) blockBaseInRange = true;
+		if (pInRange && blockBaseInRange) break;
+	}
+
+	if (!pInRange || !blockBaseInRange)
+	{
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	// --- Pass 2: read m_next (offset 8 inside Block) and verify it too
+	//     falls within our ranges before we dereference it.
+	Block const * const nextBlock =
+		*reinterpret_cast<Block * const *>(blockBase + sizeof(Block *));
+
+	byte const * const nextP = reinterpret_cast<byte const *>(nextBlock);
+	bool nextInRange = false;
+	for (SystemAllocation * sa = ms_firstSystemAllocation; sa && !nextInRange; sa = sa->getNext())
+	{
+		byte const * const base = reinterpret_cast<byte const *>(sa);
+		if (nextP >= base && nextP + sizeof(Block) <= base + sa->getSize())
+			nextInRange = true;
+	}
+
+	if (!nextInRange)
+	{
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	// --- Pass 3: verify the doubly-linked list points back to our block,
+	//     and the block is not already marked free.
+	AllocatedBlock * const allocBlock =
+		reinterpret_cast<AllocatedBlock *>(const_cast<byte *>(blockBase));
+
+	if (nextBlock->getPrevious() != allocBlock || allocBlock->isFree())
+	{
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	ms_criticalSection->leave();
+
+	// Block looks valid — hand off to the normal free path.
+	MemoryManager::free(ptr, array);
+	return true;
+}
+
+// ----------------------------------------------------------------------
+// Pure address-range check: returns true if ptr falls anywhere inside one of
+// our VirtualAlloc-backed SystemAllocation regions.  Does NOT validate that
+// ptr is a valid allocation start — use tryFree for that.  Safe to call on
+// any pointer; no dereferences are performed beyond the SystemAllocation list.
+
 bool MemoryManager::isPointerFromOurHeap(void const * ptr) noexcept
 {
 	if (!ms_installed || !ptr)
@@ -1633,16 +1708,15 @@ bool MemoryManager::isPointerFromOurHeap(void const * ptr) noexcept
 	byte const * const p = static_cast<byte const *>(ptr);
 
 	ms_criticalSection->enter();
-	bool found = false;
-	for (SystemAllocation * sa = ms_firstSystemAllocation; sa && !found; sa = sa->getNext())
+	bool inRange = false;
+	for (SystemAllocation * sa = ms_firstSystemAllocation; sa && !inRange; sa = sa->getNext())
 	{
 		byte const * const base = reinterpret_cast<byte const *>(sa);
 		if (p >= base && p < base + sa->getSize())
-			found = true;
+			inRange = true;
 	}
 	ms_criticalSection->leave();
-
-	return found;
+	return inRange;
 }
 
 // ----------------------------------------------------------------------
