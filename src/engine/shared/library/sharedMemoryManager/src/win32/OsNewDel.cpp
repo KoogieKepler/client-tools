@@ -55,18 +55,34 @@ void* __cdecl operator new[](size_t size, const char* file, int line)
 
 // ----------------------------------------------------------------------
 // operator delete overloads (C++14-compliant, noexcept)
+//
+// All four delete overloads use tryFree() + isPointerFromOurHeap() for the
+// same reason: MemoryManager::free() crashes with DEBUG_FATAL("Bad free")
+// if the block-chain check fails, which can happen for:
+//   - Interior/embedded pointers (e.g. MSVC STL sentinels stored inside a
+//     larger MemoryManager allocation that was never independently new'd).
+//   - Pointers whose block headers were corrupted by adjacent overruns.
+//
+// tryFree() validates the block chain before committing to free.  If it
+// returns false, isPointerFromOurHeap() decides the fallback:
+//   - In our heap  → embedded/corrupt storage; silently drop (no-op).
+//   - Not in heap  → CRT-allocated pointer; route to ::free().
 // ----------------------------------------------------------------------
 
 void __cdecl operator delete(void* pointer) noexcept
 {
-    if (pointer)
-        MemoryManager::free(pointer, false);
+    if (!pointer) return;
+    if (!MemoryManager::tryFree(pointer, false))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 void __cdecl operator delete[](void* pointer) noexcept
 {
-    if (pointer)
-        MemoryManager::free(pointer, true);
+    if (!pointer) return;
+    if (!MemoryManager::tryFree(pointer, true))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 // C++14 sized-delete overloads.
@@ -111,14 +127,16 @@ void __cdecl operator delete[](void* pointer, size_t) noexcept
             ::free(pointer);
 }
 
-// Debug variants (file/line versions)
+// Debug variants (file/line versions) — same tryFree routing as all other overloads.
 void __cdecl operator delete(void* pointer, const char* file, int line) noexcept
 {
     UNREF(file);
     UNREF(line);
 
-    if (pointer)
-        MemoryManager::free(pointer, false);
+    if (!pointer) return;
+    if (!MemoryManager::tryFree(pointer, false))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 void __cdecl operator delete[](void* pointer, const char* file, int line) noexcept
@@ -126,8 +144,10 @@ void __cdecl operator delete[](void* pointer, const char* file, int line) noexce
     UNREF(file);
     UNREF(line);
 
-    if (pointer)
-        MemoryManager::free(pointer, true);
+    if (!pointer) return;
+    if (!MemoryManager::tryFree(pointer, true))
+        if (!MemoryManager::isPointerFromOurHeap(pointer))
+            ::free(pointer);
 }
 
 // ----------------------------------------------------------------------
