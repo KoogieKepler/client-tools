@@ -124,7 +124,15 @@ WORD FloatingPointUnit::getControlWord(void)
 void FloatingPointUnit::setControlWord(WORD controlWord)
 {
 	unsigned int cw = controlWord;
+#ifdef _WIN64
+	// x64 uses SSE2 for floating-point arithmetic.  The x87 precision-control
+	// field (_MCW_PC) does not exist on x64 and _controlfp_s raises an invalid
+	// parameter exception if that mask bit is set.  Strip it out; rounding mode
+	// and exception masks are still valid and apply to the SSE2 MXCSR register.
+	_controlfp_s(&cw, cw, 0xFFFFFFFF & ~_MCW_PC);
+#else
 	_controlfp_s(&cw, cw, 0xFFFFFFFF);
+#endif
 }
 
 // ----------------------------------------------------------------------
