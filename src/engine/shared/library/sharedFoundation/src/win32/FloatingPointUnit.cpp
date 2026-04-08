@@ -41,6 +41,79 @@ const WORD EXCEPTION_INVALID     = BINARY4(0000,0000,0000,0001);
 const WORD EXCEPTION_ALL         = BINARY4(0000,0000,0011,1111);
 
 // ======================================================================
+// x64: _controlfp_s uses _MCW_* / _EM_* bit layout, which is different
+// from the x87 control-word bit layout used in the constants above.
+// These two helpers translate between the formats so the rest of the code
+// can continue to use the x87 bit constants unchanged.
+//
+// x87 control word bit mapping (hardware):
+//   bits  5:0  = exception masks (INVALID,DENORMAL,ZERODIV,OVERFLOW,UNDERFLOW,PRECISION)
+//   bits  9:8  = precision control (00=24-bit, 10=53-bit, 11=64-bit)
+//   bits 11:10 = rounding control  (00=nearest, 01=down, 10=up, 11=chop)
+//
+// _controlfp_s on x64 (_MCW_EM = 0x0008001F, _MCW_RC = 0x00000300):
+//   _EM_INVALID    = 0x00000010  (x87 bit 0)
+//   _EM_DENORMAL   = 0x00080000  (no x87 equivalent bit — maps bit 1)
+//   _EM_ZERODIVIDE = 0x00000008  (x87 bit 2)
+//   _EM_OVERFLOW   = 0x00000004  (x87 bit 3)
+//   _EM_UNDERFLOW  = 0x00000002  (x87 bit 4)
+//   _EM_INEXACT    = 0x00000001  (x87 bit 5, called PRECISION above)
+//   _RC_NEAR       = 0x00000000  RC bits 9:8 = 00
+//   _RC_DOWN       = 0x00000100  RC bits 9:8 = 01
+//   _RC_UP         = 0x00000200  RC bits 9:8 = 10
+//   _RC_CHOP       = 0x00000300  RC bits 9:8 = 11
+
+#ifdef _WIN64
+
+static unsigned int x87ToMCW(WORD x87)
+{
+    unsigned int mcw = 0;
+
+    // Exception mask bits (set = masked/disabled in both formats)
+    if (x87 & EXCEPTION_INVALID)    mcw |= _EM_INVALID;
+    if (x87 & EXCEPTION_DENORMAL)   mcw |= _EM_DENORMAL;
+    if (x87 & EXCEPTION_ZERO_DIVIDE) mcw |= _EM_ZERODIVIDE;
+    if (x87 & EXCEPTION_OVERFLOW)   mcw |= _EM_OVERFLOW;
+    if (x87 & EXCEPTION_UNDERFLOW)  mcw |= _EM_UNDERFLOW;
+    if (x87 & EXCEPTION_PRECISION)  mcw |= _EM_INEXACT;
+
+    // Rounding control (bits 11:10 of x87 → _RC_* values)
+    WORD roundBits = x87 & ROUND_MASK;
+    if      (roundBits == ROUND_DOWN)    mcw |= _RC_DOWN;
+    else if (roundBits == ROUND_UP)      mcw |= _RC_UP;
+    else if (roundBits == ROUND_CHOP)    mcw |= _RC_CHOP;
+    else                                 mcw |= _RC_NEAR;
+
+    // Precision control does not exist on x64 SSE2 — omit _MCW_PC entirely.
+
+    return mcw;
+}
+
+static WORD mcwToX87(unsigned int mcw)
+{
+    WORD x87 = 0;
+
+    // Exception mask bits
+    if (mcw & _EM_INVALID)    x87 |= EXCEPTION_INVALID;
+    if (mcw & _EM_DENORMAL)   x87 |= EXCEPTION_DENORMAL;
+    if (mcw & _EM_ZERODIVIDE) x87 |= EXCEPTION_ZERO_DIVIDE;
+    if (mcw & _EM_OVERFLOW)   x87 |= EXCEPTION_OVERFLOW;
+    if (mcw & _EM_UNDERFLOW)  x87 |= EXCEPTION_UNDERFLOW;
+    if (mcw & _EM_INEXACT)    x87 |= EXCEPTION_PRECISION;
+
+    // Rounding control
+    unsigned int rc = mcw & _MCW_RC;
+    if      (rc == _RC_DOWN) x87 |= ROUND_DOWN;
+    else if (rc == _RC_UP)   x87 |= ROUND_UP;
+    else if (rc == _RC_CHOP) x87 |= ROUND_CHOP;
+    else                     x87 |= ROUND_NEAREST;
+
+    return x87;
+}
+
+#endif // _WIN64
+
+// ======================================================================
 
 void FloatingPointUnit::install(void)
 {
@@ -116,21 +189,28 @@ WORD FloatingPointUnit::getControlWord(void)
 {
 	unsigned int controlWord = 0;
 	_controlfp_s(&controlWord, 0, 0);
+#ifdef _WIN64
+	// _controlfp_s returns _MCW_* format on x64; translate back to x87 format
+	// so the rest of the code can use the x87 bit constants unchanged.
+	return mcwToX87(controlWord);
+#else
 	return static_cast<WORD>(controlWord);
+#endif
 }
 
 // ----------------------------------------------------------------------
 
 void FloatingPointUnit::setControlWord(WORD controlWord)
 {
-	unsigned int cw = controlWord;
 #ifdef _WIN64
-	// x64 uses SSE2 for floating-point arithmetic.  The x87 precision-control
-	// field (_MCW_PC) does not exist on x64 and _controlfp_s raises an invalid
-	// parameter exception if that mask bit is set.  Strip it out; rounding mode
-	// and exception masks are still valid and apply to the SSE2 MXCSR register.
-	_controlfp_s(&cw, cw, 0xFFFFFFFF & ~_MCW_PC);
+	// x64 uses SSE2; _controlfp_s expects _MCW_*/_EM_* bit format, not raw x87.
+	// Translate the x87-format value and apply only the bits that exist on x64
+	// (exception masks + rounding; precision control _MCW_PC does not exist).
+	unsigned int mcw = x87ToMCW(controlWord);
+	unsigned int cw  = 0;
+	_controlfp_s(&cw, mcw, _MCW_EM | _MCW_RC);
 #else
+	unsigned int cw = controlWord;
 	_controlfp_s(&cw, cw, 0xFFFFFFFF);
 #endif
 }
