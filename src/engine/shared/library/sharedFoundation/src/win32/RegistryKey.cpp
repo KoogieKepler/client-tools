@@ -199,22 +199,6 @@ RegistryKey *RegistryKey::createSubkey(const char *subkeyName,	uint32 accessFlag
 		&newKey,
 		&disposition);
 
-	// SWG Source Fix 2021 - Aconite
-	// ACCESS_DENIED is 99% a Windows UAC issue, in which case we should
-	// prompt to the user they need to escalate privileges before we FATAL
-	// out so they know how to fix the issue
-	//
-	// Note: This process flow only happens the first time the SWG Client
-	// is ran on a machine that doesn't have existing SOE registry values,
-	// so there's no need to require a more permanent escalation by e.g.
-	// setting requireAdministrator in the SwgClient UAC linker manifest 
-	if (result == ERROR_ACCESS_DENIED)
-	{
-		// in theory, it would actually be better to force re-start the application
-		// from this point with a requested run as admin prompt but to preserve some
-		// backwards compatibility with Windows XP (god help us) we won't do that
-		MessageBox(nullptr, "Error: SwgClient requires Administrator Permissions to run correctly. Please right click the application and select Run as Administrator.", nullptr, MB_OK | MB_ICONSTOP);
-	}
 	FATAL(result != ERROR_SUCCESS, ("failed to create registry subkey \"%s\", error = %ld\n", subkeyName, result));
 
 	// Create the RegistryKey object.  Assume the key must be closed upon
@@ -856,8 +840,32 @@ void RegistryKey::install(const char *productKeyRelativePath)
 	// create/open the product user key
 	productUserKey = currentUserKey->createSubkey(useRegistryPath, AF_READ | AF_WRITE);
 
-	// create/open the product machine key
-	productMachineKey = localMachineKey->createSubkey(useRegistryPath, AF_READ);
+	// Create/open the product machine key.
+	// On x64, registry virtualization is disabled so writing to HKLM requires
+	// admin privileges.  Try HKLM first (works if elevated or key already exists);
+	// if access is denied fall back to HKCU so the game runs without elevation.
+	{
+		HKEY   hKey        = 0;
+		DWORD  disposition = 0;
+		LONG   r = RegCreateKeyEx(
+			HKEY_LOCAL_MACHINE, useRegistryPath,
+			0, const_cast<char *>(""), REG_OPTION_NON_VOLATILE,
+			KEY_READ | KEY_WRITE, NULL, &hKey, &disposition);
+
+		if (r == ERROR_ACCESS_DENIED)
+		{
+			// Not running as admin — fall back to HKCU so we can still store
+			// machine-level defaults without requiring elevation.
+			r = RegCreateKeyEx(
+				HKEY_CURRENT_USER, useRegistryPath,
+				0, const_cast<char *>(""), REG_OPTION_NON_VOLATILE,
+				KEY_READ | KEY_WRITE, NULL, &hKey, &disposition);
+		}
+
+		FATAL(r != ERROR_SUCCESS,
+			("failed to create registry subkey \"%s\", error = %ld\n", useRegistryPath, r));
+		productMachineKey = new RegistryKey(hKey, true);
+	}
 
 	delete [] useRegistryPath;
 
@@ -929,7 +937,27 @@ void RegistryKey::setProductKeyPath(const char *productKeyRelativePath)
 	delete productMachineKey;
 
 	productUserKey    = currentUserKey->createSubkey(productKeyRelativePath, AF_READ | AF_WRITE);
-	productMachineKey = localMachineKey->createSubkey(productKeyRelativePath, AF_READ | AF_WRITE);
+	// Try HKLM; fall back to HKCU if not running as admin (x64 has no registry virtualization).
+	{
+		HKEY  hKey        = 0;
+		DWORD disposition = 0;
+		LONG  r = RegCreateKeyEx(
+			HKEY_LOCAL_MACHINE, productKeyRelativePath,
+			0, const_cast<char *>(""), REG_OPTION_NON_VOLATILE,
+			KEY_READ | KEY_WRITE, NULL, &hKey, &disposition);
+
+		if (r == ERROR_ACCESS_DENIED)
+		{
+			r = RegCreateKeyEx(
+				HKEY_CURRENT_USER, productKeyRelativePath,
+				0, const_cast<char *>(""), REG_OPTION_NON_VOLATILE,
+				KEY_READ | KEY_WRITE, NULL, &hKey, &disposition);
+		}
+
+		FATAL(r != ERROR_SUCCESS,
+			("failed to create registry subkey \"%s\", error = %ld\n", productKeyRelativePath, r));
+		productMachineKey = new RegistryKey(hKey, true);
+	}
 }
 
 // ======================================================================
