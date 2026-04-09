@@ -6,6 +6,7 @@
 // ============================================================================
 
 #include "clientAudio/FirstClientAudio.h"
+#include "AudioMilesStub.h"
 #include "clientAudio/SoundObject3d.h"
 
 // ============================================================================

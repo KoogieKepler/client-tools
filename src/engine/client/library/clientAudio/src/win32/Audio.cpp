@@ -6,6 +6,7 @@
 // ============================================================================
 
 #include "clientAudio/FirstClientAudio.h"
+#include "AudioMilesStub.h"
 #include "clientAudio/Audio.h"
 
 #include "clientAudio/AudioSampleInformation.h"
@@ -1208,6 +1209,16 @@ void Audio::debugDumpAudioText()
 bool Audio::install()
 {
 	DEBUG_FATAL(s_installed, ("Already installed"));
+
+#ifdef _WIN64
+	// AUDIO_STUB: Miles Sound System (MSS64.DLL) is not available for x64 builds.
+	// Replace this block with Unreal audio initialisation when migrating.
+	// All AIL_* calls below are macro-stubbed to no-ops via AudioMilesStub.h;
+	// returning here keeps s_installed=false so every per-frame call-site's
+	// "if (s_installed)" guard stays silent until a real backend is wired in.
+	REPORT_LOG(true, ("Audio: Miles Sound System unavailable on x64 — audio disabled.\n"));
+	return false;
+#endif
 
 	s_disableMiles = ConfigFile::getKeyBool("ClientAudio", "disableMiles", false);
 
@@ -2448,6 +2459,9 @@ void Audio::alter(float const deltaTime, Object const *listener)
 //-----------------------------------------------------------------------------
 void Audio::setSamplePosition_w(SampleId const &sampleId, Vector const &position_w)
 {
+	// AUDIO_STUB: position_w
+	UNREFERENCED_PARAMETER(position_w);
+
 	SampleIdToSample3dMap::const_iterator iterSampleIdToSample3dMap = s_sampleIdToSample3dMap.find(sampleId);
 
 	if (iterSampleIdToSample3dMap != s_sampleIdToSample3dMap.end())
