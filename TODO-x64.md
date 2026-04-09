@@ -48,64 +48,52 @@ Items identified during x64 upgrade work that are non-blocking but worth revisit
 
 ---
 
-## Precompiled Binary Dependencies — x64 Availability
+## Precompiled Binary Dependencies — x64 Audit (Confirmed via Build Log)
 
-The following static libs are consumed as precompiled binaries (no source built in `swg.sln`). All are Win32-only unless noted. They are grouped by urgency for the x64 upgrade.
+Analysed using `/VERBOSE` linker output from a `Debug|x64` build of `SwgClient`.
 
-### Critical — Game Client Runtime, No x64 Binary
+### How the build currently "succeeds"
 
-These are required at link time for `SwgClient.exe` and have no x64 version on disk.
+Every Win32-only `.lib` triggers `LNK4272` (machine type 'x86' conflicts with 'x64'). The linker rejects them and cannot resolve any symbols from them. Where those symbols are referenced, `LNK2001` unresolved external errors are produced. `/FORCE` converts all of these errors to warnings and produces the `.exe` anyway. `/SAFESEH:NO` suppresses the resulting exception-table inconsistency. The executable is built but contains dangling function pointers that will crash on first call.
 
-| Library | File(s) | Location | Notes |
-|---------|---------|----------|-------|
-| **Bink Video** | `binkw32.lib` | `src/external/3rd/library/bink/lib/win32/` | RAD Game Tools commercial. Need x64 DLL+import lib from RAD or swap codec. |
-| **Miles Sound System** | `Mss32.lib` | `src/external/3rd/library/miles*/lib/win/` | RAD Game Tools commercial. Need x64 MSS from RAD or replace with OpenAL/XAudio2. |
-| **Vivox VoIP SDK** | `vivoxplatform.lib`, `vivoxsdk.lib`, `libsndfile-1.lib` | `src/external/3rd/library/vivox/lib/` | Platform/SDK binaries only. `vivoxSharedWrapper` has source and a vcxproj. |
-| **SOE Platform / ChatAPI** | `Base.lib`, `Base_vchat.lib`, `ChatAPI.lib`, `ChatMono.lib`, `CommodityAPI.lib`, `Network.lib`, `NetworkSupport.lib`, `TcpLibrary.lib`, `VChatAPI.lib`, `monapi.lib`, `rdp.lib`, `dbgutil.lib` | `src/external/3rd/library/soePlatform/libs/Win32-{Debug,Release}/` | SOE internal SDK — no source. Win32-Debug / Win32-Release variants only. Likely replaceable with open SWGSource platform libs. |
-| **StationAPI** | `989crypt.lib` | `src/external/3rd/library/stationapi/` | Binary only. Has C source stubs alongside it but the crypto lib itself has no source. |
-| **ATI Texture Compression** | `AtiDXTC.lib`, `ATI_Compress.lib` | `src/external/3rd/library/atiDxtc/`, `ati_compress/` | Used by clientGraphics for DXT compression. AMD released open-source Compressonator as a replacement. |
+**The only external precompiled lib that links correctly is `dpvs.lib`**, loaded from `src\compile\x64\dpvs\Debug\dpvs.lib` (built from source via `dpvs.vcxproj`).
 
-### Rebuild from Source — Open Source, Win32 Build Included
+### Critical — Real LNK2001 Errors Masked by /FORCE
 
-These are precompiled but open-source; they can be rebuilt for x64.
+These libs have symbols actively referenced by x64 object code. Calling into them at runtime will crash immediately.
 
-| Library | File(s) | Location | Notes |
-|---------|---------|----------|-------|
-| **NvTriStrip** | `NvTriStrip.lib` | `src/external/3rd/library/nvtristrip/` | NVIDIA open source. Header + lib only. Rebuild or inline the source. |
-| **libxml2** | `libxml2-win32-debug.lib`, `libxml2-win32-release.lib` | `src/external/3rd/library/libxml2-2.6.7.win32/lib/` | Open source. Upgrade to current libxml2 and build x64. |
-| **PCRE** | `libpcre.a` | `src/external/3rd/library/pcre/4.1/win32/lib/` | Open source. PCRE2 is current; rebuild for x64 or switch to `std::regex`. |
-| **DPVS** | `dpvs.lib` | Built to `src/compile/win32/dpvs/` | Has `dpvs.vcxproj` at `src/external/3rd/library/dpvs/implementation/msvc8/`. x64 output dir exists — build the vcxproj for x64. |
+| Library | Unresolved Symbols (source) | Impact |
+|---------|----------------------------|--------|
+| **Miles Sound System** `Mss32.lib` | Hundreds of `AIL_*` functions in `clientAudio.lib(Audio.obj)`, `clientAudio.lib(SoundObject3d.obj)` | All game audio dead — `Audio::install()`, playback, 3D positioning, streaming all crash |
+| **Vivox VoIP SDK** `vivoxplatform.lib`, `vivoxsdk.lib` | Dozens of `vx_*` functions in `clientUserInterface.lib(CuiVoiceChatManager.obj)` | Voice chat crashes on any VoIP call |
+| **vivoxSharedWrapper** `vivoxSharedWrapper_Debug.lib` | `shVivoxDll`, `sGetKeyState`, `sReleaseVivoxSystemMutex` in `CuiVoiceChatManager.obj` | Same — wrapper glue missing; has source, can be rebuilt for x64 |
 
-### Already Has x64
+**Fix required:** Miles needs an x64 `Mss32.lib` from RAD Game Tools, or replace with XAudio2/OpenAL. Vivox needs x64 SDK binaries (or the Vivox integration can be disabled if voice chat is not required).
 
-| Library | x64 Path |
-|---------|---------|
-| `jpeg.lib` | `src/external/3rd/library/libjpeg/lib/x64/jpeg.lib` |
-| DirectX 9 (`d3d9`, `d3dx9`, `ddraw`, `dxguid`, `DxErr`) | `src/external/3rd/library/directx9/lib/x64/` |
-| Windows SDK (`ws2_32`, `winmm`, `mswsock`, `dinput8`, `dsound`, `dsetup`, `legacy_stdio_definitions`) | Provided by Windows SDK — always x64 |
+### Dead Entries — Safe to Remove from AdditionalDependencies
 
-### Tool-Only — Lower Priority
+These libs trigger `LNK4272` but have **no corresponding LNK2001 errors** — nothing in the x64 build references them. Removing them from `AdditionalDependencies` has no effect on the binary; it just eliminates the warnings and allows `/FORCE` and `/SAFESEH:NO` to eventually be dropped.
 
-These are referenced by `SwgClient.vcxproj` but are only exercised by editor/tool projects, not by the game client at runtime. Address after the client links cleanly.
-
-| Group | Libs | Notes |
-|-------|------|-------|
-| Maya SDK | `Foundation.lib`, `Image.lib`, `OpenMaya*.lib`, `libMDtAPI.lib`, `libMocap.lib`, `cg.lib`, `cgGL.lib`, `Cloth.lib`, `libfbxfilesdk.lib`, OpenEXR (`libHalf`, `libIex`, `libIlmImf`, `libImath`) | Asset pipeline tools only. Multiple Maya versions (4/5/7/8). |
-| Qt 3.3.4 + 4.1.0 | `qt-mt334.lib`, `QtCored4.lib`, and ~90 others | Tool UI framework only. Qt 4 still ships x86 libs. Qt 6 would be the x64 path. |
-| ATL/MFC VS2005 | `mfc80d.lib`, `mfc80ud.lib`, `atl.lib`, and ~20 others | Tool UI. Supplied from `src/external/3rd/library/atlmfc/`. Modern VS provides x64 ATL/MFC. |
-| Video Capture | `VideoCapture*.lib`, `ImageCapture*.lib`, `AudioCapture.lib`, `CaptureCommon*.lib`, `Smart*.lib`, `SoeUtil*.lib`, `ZlibUtil*.lib`, `picn20m*.lib` | Internal SOE capture tooling. No source. |
-| TinyXML | `tinyxmld.lib`, `tinyxmld_STL.lib` | Has source at `src/external/3rd/library/tinyxml/`. Rebuild for x64. |
-| Deja Insight | `DejaDLL.Win32.lib`, `DejaLib.Win32.lib` | Debug/profiling tool. Win32-specific name; check if x64 build is available from vendor. |
-| Logitech LCD | `lgLcd.lib` | G-series keyboard LCD display integration. Likely unused. |
-| Alienbrain | `NxN_alienbrain_XDK_110_D.lib`, `NxN_alienbrain_XDK_122.lib`, `NxN_alienbrain_XDK_123_D.lib` | Deprecated asset VCS. Can be removed. |
-
-### Deprecated — Remove, Do Not Port
-
-| Library | File(s) | Reason |
-|---------|---------|--------|
-| libMozilla | `nspr4.lib`, `plc4.lib`, `profdirserviceprovider_s.lib`, `xpcom.lib`, `xul.lib` | In-game browser removed per project policy. |
-| Perforce | `libclient.lib`, `librpc.lib`, `libsupp.lib` | Deprecated per project policy. |
-| `unicows.lib` | `ms_unicode/unicows.lib` | Win9x Unicode shim — irrelevant on x64 Windows. |
+- Alienbrain: `NxN_alienbrain_XDK_110_D.lib`, `NxN_alienbrain_XDK_122.lib`, `NxN_alienbrain_XDK_123_D.lib`
+- ATI compress: `AtiDXTC.lib`, `ATI_Compress.lib`
+- ATL/MFC VS2005: `atldload.lib`, `atlsd.lib`, `eafxisd.lib`, `atl.lib`, `EAFXISD.lib`, `MFCM80D.lib`, `MFCM80UD.lib`, `MFCS80D.lib`, `MFCS80UD.lib`, `NafxcWD.lib`, `NAFXISD.lib`, `UafxcWD.lib`, `mfc80d.lib`, `mfc80ud.lib`, `mfcdload.lib`, `mfcs80d.lib`, `mfcs80ud.lib`, `nafxcwd.lib`, `nafxisd.lib`, `uafxcwd.lib`
+- Bink: `binkw32.lib`
+- Deja Insight: `DejaDLL.Win32.lib`, `DejaLib.Win32.lib`
+- libMozilla: `nspr4.lib`, `plc4.lib`, `profdirserviceprovider_s.lib`, `xpcom.lib`, `xul.lib`
+- libxml2: `libxml2-win32-debug.lib`, `libxml2-win32-release.lib`
+- Logitech LCD: `lgLcd.lib`
+- Maya SDK: `Foundation.lib`, `Image.lib`, `libMDtAPI.lib`, `libMocap.lib`, `OpenMaya.lib`, `OpenMayaAnim.lib`, `OpenMayaFX.lib`, `OpenMayaRender.lib`, `OpenMayaUI.lib`, `libMDtApi.lib`, `libmocap.lib`, `cg.lib`, `cgGL.lib`, `Cloth.lib`, `IMF.lib`, `libfbxfilesdk.lib`, `libHalf.lib`, `libIex.lib`, `libIlmImf.lib`, `libImath.lib`
+- NvTriStrip: `NvTriStrip.lib`
+- PCRE: `libpcre.a`
+- Perforce: `libclient.lib`, `librpc.lib`, `libsupp.lib`
+- Qt 3.3.4 + 4.1.0: `qt-mt334.lib`, `qtmain.lib`, `qui.lib`, and all ~90 Qt plugin libs
+- SOE Platform: `Base.lib`, `Base_vchat.lib`, `ChatAPI.lib`, `ChatMono.lib`, `CommodityAPI.lib`, `dbgutil.lib`, `monapi.lib`, `Network.lib`, `rdp.lib`, `TcpLibrary.lib`, `VChatAPI.lib`
+- StationAPI: `989crypt.lib`
+- TinyXML: `tinyxmld.lib`, `tinyxmld_STL.lib`
+- unicows: `unicows.lib`
+- Video Capture: `AudioCapture.lib`, `CaptureCommon_debug/release.lib`, `ImageCapture_debug/release.lib`, `picn20md.lib`, `picn20m.lib`, `Smart_debug/release.lib`, `SoeUtil_debug/release.lib`, `VideoCapture_debug/release.lib`, `ZlibUtil_debug/release.lib`
+- zlib (external win32): `src/external/3rd/library/zlib/lib/win32/zlib.lib` *(compiled x64 version in `src/compile/x64/zlib/` is used instead)*
+- `libsndfile-1.lib` *(Vivox dependency — only needed once Vivox is fixed)*
 
 ---
 
