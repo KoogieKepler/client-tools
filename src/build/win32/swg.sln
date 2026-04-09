@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.1.11312.151
@@ -769,6 +769,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SwgClient", "..\..\game\cli
 		{C87164F5-14A9-403C-8BC4-217FD40731EA} = {C87164F5-14A9-403C-8BC4-217FD40731EA}
 		{F1B57BF8-072E-4E69-940A-C254A98DA10D} = {F1B57BF8-072E-4E69-940A-C254A98DA10D}
 		{ECBDFCFF-F4AE-475A-AA90-729EB96430A0} = {ECBDFCFF-F4AE-475A-AA90-729EB96430A0}
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SwgClientSetup", "..\..\game\client\application\SwgClientSetup\build\win32\SwgClientSetup.vcxproj", "{9080903C-CB60-41C9-BDA0-3BDE29CFF1B3}"
@@ -1476,6 +1477,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sharedUtility", "..\..\engi
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sharedXml", "..\..\engine\shared\library\sharedXml\build\win32\sharedXml.vcxproj", "{51E2988C-CE2D-42D7-A27C-06A322B4AAC2}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libxml2", "..\..\external\3rd\library\libxml\build\win32\libxml2.vcxproj", "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "singleton", "..\..\external\ours\library\singleton\build\win32\singleton.vcxproj", "{D409A18E-F788-4F1B-BAD1-ED58EE4D458F}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "swgClientUserInterface", "..\..\game\client\library\swgClientUserInterface\build\win32\swgClientUserInterface.vcxproj", "{EAA23F07-4419-4AED-83D2-06654119B6F6}"
@@ -1612,6 +1615,18 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Win32.Build.0 = Debug|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|x64.ActiveCfg = Debug|x64
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|x64.Build.0 = Debug|x64
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Optimized|Win32.ActiveCfg = Optimized|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Optimized|Win32.Build.0 = Optimized|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Optimized|x64.ActiveCfg = Optimized|x64
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Optimized|x64.Build.0 = Optimized|x64
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|Win32.ActiveCfg = Release|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|Win32.Build.0 = Release|Win32
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|x64.ActiveCfg = Release|x64
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|x64.Build.0 = Release|x64
 		{AB9A58E2-734B-45E4-B4BB-C7E9FF6ACA3F}.Debug|Win32.ActiveCfg = Debug|Win32
 		{AB9A58E2-734B-45E4-B4BB-C7E9FF6ACA3F}.Debug|Win32.Build.0 = Debug|Win32
 		{AB9A58E2-734B-45E4-B4BB-C7E9FF6ACA3F}.Debug|x64.ActiveCfg = Debug|x64
