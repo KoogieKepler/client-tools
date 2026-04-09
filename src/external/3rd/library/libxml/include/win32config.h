@@ -82,8 +82,11 @@ static int isnan (double d) {
 
 #if defined(_MSC_VER) || defined(__MINGW32__)
 #define mkdir(p,m) mkdir(p)
+#if defined(_MSC_VER) && _MSC_VER < 1900
+/* VS 2015+ (1900) has proper C99 snprintf; only remap on older MSVC */
 #define snprintf _snprintf
 #define vsnprintf(b,c,f,a) _vsnprintf(b,c,f,a)
+#endif
 #endif
 
 /* Threading API to use should be specified here for compatibility reasons.

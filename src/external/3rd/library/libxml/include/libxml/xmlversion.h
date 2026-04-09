@@ -167,7 +167,7 @@ extern void xmlCheckVersion(int version);
  *
  * Whether iconv support is available
  */
-#if 1
+#if 0  /* disabled: no native iconv on Windows */
 #define LIBXML_ICONV_ENABLED
 #endif
 
