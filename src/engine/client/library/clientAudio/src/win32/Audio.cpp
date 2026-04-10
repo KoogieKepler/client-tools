@@ -7,6 +7,18 @@
 
 #include "clientAudio/FirstClientAudio.h"
 #include "AudioMilesStub.h"
+
+#ifdef _WIN64
+// The AIL_* stub macros discard their arguments, leaving many locals and
+// parameters referenced only by those calls. Suppress the resulting
+// dead-code warnings for this translation unit on x64 only.
+// C4100 = unreferenced formal parameter
+// C4189 = local variable initialised but not referenced
+// C4244 = conversion / possible loss of data (stub return-type mismatches)
+// C4505 = unreferenced local function (callbacks only passed to AIL_*)
+#pragma warning(disable: 4100 4189 4244 4505)
+#endif
+
 #include "clientAudio/Audio.h"
 
 #include "clientAudio/AudioSampleInformation.h"
@@ -2459,9 +2471,6 @@ void Audio::alter(float const deltaTime, Object const *listener)
 //-----------------------------------------------------------------------------
 void Audio::setSamplePosition_w(SampleId const &sampleId, Vector const &position_w)
 {
-	// AUDIO_STUB: position_w
-	UNREFERENCED_PARAMETER(position_w);
-
 	SampleIdToSample3dMap::const_iterator iterSampleIdToSample3dMap = s_sampleIdToSample3dMap.find(sampleId);
 
 	if (iterSampleIdToSample3dMap != s_sampleIdToSample3dMap.end())
@@ -3289,8 +3298,8 @@ float Audio::getSampleVolume(SampleId const &sampleId)
 
 	if (isSample2d(sampleId, iterSampleIdToSample2dMap))
 	{
-		float leftLevel;
-		float rightLevel;
+		float leftLevel = 0.0f;
+		float rightLevel = 0.0f;
 
 		AIL_sample_volume_levels(iterSampleIdToSample2dMap->second.m_sample, &leftLevel, &rightLevel);
 
@@ -3706,7 +3715,7 @@ AudioSampleInformation Audio::getSampleInformation(std::string const &path)
 	{
 		if (!path.empty())
 		{
-			AILSOUNDINFO soundInfo;
+			AILSOUNDINFO soundInfo = {};
 
 			AbstractFile *file = TreeFile::open(path.c_str(), AbstractFile::PriorityData, true);
 			if (file)

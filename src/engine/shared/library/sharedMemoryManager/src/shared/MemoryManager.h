@@ -46,7 +46,7 @@ public:
 
 	static int             getCurrentNumberOfAllocations();
 	static size_t   getCurrentNumberOfBytesAllocated(const int processId = 0);
-	static unsigned long   getCurrentNumberOfBytesAllocatedNoLeakTest();
+	static size_t          getCurrentNumberOfBytesAllocatedNoLeakTest();
 	static int             getMaximumNumberOfAllocations();
 	static size_t		   getMaximumNumberOfBytesAllocated();
 	static size_t          getSystemMemoryAllocatedMegabytes();

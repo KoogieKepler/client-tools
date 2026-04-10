@@ -47,9 +47,9 @@
 
 #define DO_TRACK               0
 #define DO_SCALAR              0
-#define DO_GUARDS              0
-#define DO_INITIALIZE_FILLS    0
-#define DO_FREE_FILLS          0
+#define DO_GUARDS              1
+#define DO_INITIALIZE_FILLS    1
+#define DO_FREE_FILLS          1
 
 #ifdef PLATFORM_LINUX
 	#undef DO_TRACK
@@ -745,7 +745,7 @@ size_t MemoryManager::getCurrentNumberOfBytesAllocated(const int processId)
 
 // ----------------------------------------------------------------------
 
-unsigned long MemoryManager::getCurrentNumberOfBytesAllocatedNoLeakTest()
+size_t MemoryManager::getCurrentNumberOfBytesAllocatedNoLeakTest()
 {
 #if DO_TRACK
 	return ms_currentBytesAllocatedNoLeakTest;
@@ -1656,32 +1656,44 @@ bool MemoryManager::tryFree(void * ptr, bool array) noexcept
 		return false;
 	}
 
-	// --- Pass 2: read m_next (offset 8 inside Block) and verify it too
-	//     falls within our ranges before we dereference it.
+	// --- Pass 2: read m_previous (offset 0) and m_next (offset 8) from the
+	//     block header and verify both fall within our SA ranges before we
+	//     dereference either.  This lets pass 3 safely check BOTH directions
+	//     of the doubly-linked chain without risk of a wild-pointer dereference.
+	Block const * const prevBlock =
+		*reinterpret_cast<Block * const *>(blockBase);
 	Block const * const nextBlock =
 		*reinterpret_cast<Block * const *>(blockBase + sizeof(Block *));
 
+	byte const * const prevP = reinterpret_cast<byte const *>(prevBlock);
 	byte const * const nextP = reinterpret_cast<byte const *>(nextBlock);
+	bool prevInRange = false;
 	bool nextInRange = false;
-	for (SystemAllocation * sa = ms_firstSystemAllocation; sa && !nextInRange; sa = sa->getNext())
+	for (SystemAllocation * sa = ms_firstSystemAllocation; sa; sa = sa->getNext())
 	{
 		byte const * const base = reinterpret_cast<byte const *>(sa);
-		if (nextP >= base && nextP + sizeof(Block) <= base + sa->getSize())
-			nextInRange = true;
+		byte const * const end  = base + sa->getSize();
+		if (!prevInRange && prevP >= base && prevP + sizeof(Block) <= end) prevInRange = true;
+		if (!nextInRange && nextP >= base && nextP + sizeof(Block) <= end) nextInRange = true;
+		if (prevInRange && nextInRange) break;
 	}
 
-	if (!nextInRange)
+	if (!prevInRange || !nextInRange)
 	{
 		ms_criticalSection->leave();
 		return false;
 	}
 
-	// --- Pass 3: verify the doubly-linked list points back to our block,
-	//     and the block is not already marked free.
+	// --- Pass 3: verify BOTH directions of the doubly-linked list and that
+	//     the block is not already marked free.
+	//     Forward:  nextBlock->getPrevious() == allocBlock  (Bad free 1 guard)
+	//     Backward: prevBlock->getNext()     == allocBlock  (Bad free 2 guard)
 	AllocatedBlock * const allocBlock =
 		reinterpret_cast<AllocatedBlock *>(const_cast<byte *>(blockBase));
 
-	if (nextBlock->getPrevious() != allocBlock || allocBlock->isFree())
+	if (nextBlock->getPrevious() != allocBlock ||
+	    prevBlock->getNext()     != allocBlock ||
+	    allocBlock->isFree())
 	{
 		ms_criticalSection->leave();
 		return false;
@@ -2121,7 +2133,7 @@ unsigned long MemoryManager::getCurrentNumberOfBytesAllocated(const int processI
 
 // ----------------------------------------------------------------------
 
-unsigned long MemoryManager::getCurrentNumberOfBytesAllocatedNoLeakTest()
+size_t MemoryManager::getCurrentNumberOfBytesAllocatedNoLeakTest()
 {
 	return 0;
 }
