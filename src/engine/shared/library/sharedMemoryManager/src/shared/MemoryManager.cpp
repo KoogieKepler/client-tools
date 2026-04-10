@@ -1792,7 +1792,7 @@ void MemoryManager::verify(bool guardPatterns, bool freePatterns)
 					{
 						bool   corrupt = false;
 						byte * memory  = reinterpret_cast<byte *>(block) + cms_freeBlockSize;
-						int   freeSize = block->getSize() - cms_freeBlockSize;
+						int   freeSize = static_cast<int>(block->getSize() - cms_freeBlockSize);
 
 						for (int i = 0; i < freeSize; ++i, ++memory)
 							if (*memory != cms_freeFillPattern)
