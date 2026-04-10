@@ -311,7 +311,7 @@ SystemAllocation::SystemAllocation(size_t size)
 
 #if DO_FREE_FILLS
 	// fill the newly allocated user memory with the free pattern
-	imemset(reinterpret_cast<byte*>(this) + cms_blockSize, cms_freeFillPattern, m_size - cms_blockSize);
+	imemset(reinterpret_cast<byte*>(this) + cms_blockSize, cms_freeFillPattern, static_cast<int>(m_size - cms_blockSize));
 #endif
 
 	Block * firstMemoryBlock = getFirstMemoryBlock();
@@ -1514,7 +1514,7 @@ void MemoryManager::free(void * userPointer, bool array)
 
 		// wipe the user memory
 #if DO_FREE_FILLS
-		imemset(reinterpret_cast<byte *>(allocatedBlock) + cms_allocatedBlockSize, cms_freeFillPattern, memorySize - cms_allocatedBlockSize);
+		imemset(reinterpret_cast<byte *>(allocatedBlock) + cms_allocatedBlockSize, cms_freeFillPattern, static_cast<int>(memorySize - cms_allocatedBlockSize));
 #endif
 
 		allocatedBlock->setFree(true);
