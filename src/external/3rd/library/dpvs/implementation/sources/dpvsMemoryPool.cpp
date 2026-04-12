@@ -387,13 +387,17 @@ DPVS_FORCE_INLINE int MemoryPool::getFreeListIndex	(FreeHeader* f)
 {
 	size_t size  = getBlockSize(f);
 	DPVS_ASSERT(size>0);
-	return static_cast<int>((sizeof(size_t) * 8 - 1) - getHighestSetBit(size));
+	// Use a fixed 31-bit basis so the index is always in [0,31], matching
+	// the 32-entry m_freeList[] array.  On x64, sizeof(size_t)*8-1 == 63
+	// which would map typical block sizes to indices 48-63 — out of bounds.
+	return static_cast<int>(31 - getHighestSetBit(size));
 }
 
 DPVS_FORCE_INLINE int MemoryPool::getFreeListIndex	(size_t size)
 {
 	DPVS_ASSERT(size>0);
-	return static_cast<int>((sizeof(size_t) * 8 - 1) - getHighestSetBit(size));
+	// See comment in the FreeHeader* overload above.
+	return static_cast<int>(31 - getHighestSetBit(size));
 }
 
 DPVS_FORCE_INLINE void MemoryPool::unlinkBlock (FreeHeader* f)
@@ -561,9 +565,9 @@ DPVS_FORCE_INLINE void MemoryPool::createPool (void* data, size_t size)
 
 	Pool*	p	= reinterpret_cast<Pool*>(udata);
 	char*	d	= reinterpret_cast<char*>(p+1);	// skip past pool header
-	int		sz  = (int)((((reinterpret_cast<char*>(data) + size)-d)) &~ (UPTR)(ALIGNMENT-1));
+	size_t	sz  = (((reinterpret_cast<char*>(data) + size)-d)) &~ (UPTR)(ALIGNMENT-1);
 
-	DPVS_ASSERT(sz >= (int)(2*sizeof(Header)+sizeof(FreeHeader)));	// minimum size!
+	DPVS_ASSERT(sz >= 2*sizeof(Header)+sizeof(FreeHeader));	// minimum size!
 
 	// d  = pointer in memory where we can assign first block
 	// sz = adjusted size of the pool 
@@ -587,7 +591,7 @@ DPVS_FORCE_INLINE void MemoryPool::createPool (void* data, size_t size)
 	//------------------------------------------------------------------------
 
 	Header*		head	= reinterpret_cast<Header*>(d);
-	Header*		tail	= reinterpret_cast<Header*>(d+sz-(int)sizeof(Header));
+	Header*		tail	= reinterpret_cast<Header*>(d+sz-sizeof(Header));
 	FreeHeader* h		= reinterpret_cast<FreeHeader*>(head+1);
 
 	head->set	(Header::BLOCK_SENTINEL, null,	h);
@@ -822,8 +826,8 @@ void* MemoryPool::allocate (size_t bytes)
 		// null. Otherwise we *will* succeed on next attempt to allocate..
 		//----------------------------------------------------------------
 
-		const int ALLOC_GRANULARITY = (8192+sizeof(FixedPoolHeader) + ALIGNMENT+sizeof(Header)*2+sizeof(FreeHeader))*4;	// must be a power of two
-		int size = (int)(bytes+MINIMUM_POOL_SIZE);	// + ALLOC_GRANULARITY) &~ (ALLOC_GRANULARITY-1);
+		const size_t ALLOC_GRANULARITY = (8192+sizeof(FixedPoolHeader) + ALIGNMENT+sizeof(Header)*2+sizeof(FreeHeader))*4;	// must be a power of two
+		size_t size = bytes + MINIMUM_POOL_SIZE;	// + ALLOC_GRANULARITY) &~ (ALLOC_GRANULARITY-1);
 		if (size < ALLOC_GRANULARITY)
 			size = ALLOC_GRANULARITY;
 
