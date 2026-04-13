@@ -12,7 +12,11 @@
 
 #include "LCDOutput.h"
 
+// lgLcd.dll is a 32-bit Logitech SDK with no x64 equivalent bundled.
+// Only link it on Win32 builds; the feature is disabled on x64.
+#if !defined(_WIN64) && !defined(_M_X64)
 #pragma comment(lib, "lgLcd.lib")
+#endif
 
 // to keep track of clients that use multiple CLCDOutput instances
 // within the same app

@@ -26,7 +26,11 @@
 #include "EZ_LCD.h"
 
 //#undef this if the LCD causes problems
+// lgLcd.dll is a 32-bit Logitech SDK; no x64 version is bundled, so
+// disable the G15 LCD feature on 64-bit builds entirely.
+#if !defined(_WIN64) && !defined(_M_X64)
 #define USE_LCD
+#endif
 
 // ======================================================================
 
