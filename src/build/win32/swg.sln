@@ -770,7 +770,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SwgClient", "..\..\game\cli
 		{F1B57BF8-072E-4E69-940A-C254A98DA10D} = {F1B57BF8-072E-4E69-940A-C254A98DA10D}
 		{ECBDFCFF-F4AE-475A-AA90-729EB96430A0} = {ECBDFCFF-F4AE-475A-AA90-729EB96430A0}
 		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+		{183A8271-8C3A-490A-BF12-A69995B787C0} = {183A8271-8C3A-490A-BF12-A69995B787C0}
 	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "vivoxSharedWrapper", "..\..\external\3rd\library\vivoxSharedWrapper\build\vivoxSharedWrapper.vcxproj", "{183A8271-8C3A-490A-BF12-A69995B787C0}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SwgClientSetup", "..\..\game\client\application\SwgClientSetup\build\win32\SwgClientSetup.vcxproj", "{9080903C-CB60-41C9-BDA0-3BDE29CFF1B3}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -3175,6 +3178,18 @@ Global
 		{9496A020-65AD-45A6-9ACF-AE4F3358B027}.Release|Win32.Build.0 = Release|Win32
 		{9496A020-65AD-45A6-9ACF-AE4F3358B027}.Release|x64.ActiveCfg = Release|x64
 		{9496A020-65AD-45A6-9ACF-AE4F3358B027}.Release|x64.Build.0 = Release|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Debug|Win32.ActiveCfg = Debug|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Debug|Win32.Build.0 = Debug|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Debug|x64.ActiveCfg = Debug|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Debug|x64.Build.0 = Debug|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Optimized|Win32.ActiveCfg = Release|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Optimized|Win32.Build.0 = Release|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Optimized|x64.ActiveCfg = Release|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Optimized|x64.Build.0 = Release|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Release|Win32.ActiveCfg = Release|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Release|Win32.Build.0 = Release|Win32
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Release|x64.ActiveCfg = Release|x64
+		{183A8271-8C3A-490A-BF12-A69995B787C0}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

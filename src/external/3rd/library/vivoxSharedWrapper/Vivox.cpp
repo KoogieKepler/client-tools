@@ -208,6 +208,17 @@ sStartService( const char* sExe, const char* /*sIP*/, int log_level )
 bool
 sLoadVivoxDLL( void (*onLoadFunc)( void ), void (*onWarning)( const char* file, int line, const char* pattern, ... ) )
 {
+#if defined(_WIN64) || defined(_M_X64)
+	// The bundled vivoxsdk.dll is x86-only. On x64 a system-installed
+	// 64-bit vivoxsdk.dll from another game may be found in the DLL
+	// search path; its API version is incompatible and will crash on
+	// first call. Disable Vivox on x64 until a matching 64-bit SDK is
+	// integrated. (vivoxSharedWrapper source is available for rebuild.)
+	(void)onLoadFunc;
+	(void)onWarning;
+	return false;
+#endif
+
 	if ( shVivoxDll )
 		return true;
 
@@ -358,6 +369,7 @@ sCheckMic( const std::string& sDevice, bool bFix /*=false*/ )
         // Determine once
         OSVERSIONINFOEX info;
         info.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEX);
+#pragma warning(suppress: 4996)  // GetVersionEx deprecated since Win8.1; Vista check is always false on x64
         ::GetVersionEx( (OSVERSIONINFO*)&info );
         const bool kbIsVista = ( 6 == info.dwMajorVersion &&
                                  0 == info.dwMinorVersion &&
