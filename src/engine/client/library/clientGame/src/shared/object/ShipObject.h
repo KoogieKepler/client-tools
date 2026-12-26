@@ -197,7 +197,8 @@ public:
 	bool hasAmmoForAShot(int const weaponIndex) const;
 
 	virtual void           endBaselines();
-	virtual void addToWorld();
+	virtual void           addToWorld();
+	virtual void           removeFromWorld();
 
 	//-- Target lead indicator.
 	bool getTargetLeadPosition_w(Vector & targetPosition_w, Object const & lookAtShip) const;
@@ -440,6 +441,8 @@ public:
 
 public:
 	void createDefaultController();
+	static char const * const cms_incomingMissileSound;
+	static void playIncomingMissileWarning();
 	void onCreateMissileMessage(NetworkId const & missileTarget);
 
 	Vector const & getMissileTargetPosition() const;
