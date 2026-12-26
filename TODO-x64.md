@@ -1,102 +1,145 @@
-# x64 Migration — Low Priority TODO
+# x64 Migration — TODO
 
-Items identified during x64 upgrade work that are non-blocking but worth revisiting.
+Items identified during x64 upgrade work. Grouped by status.
 
 ---
 
-## MemoryManager
+## Disabled on x64 — Source Available, Needs Proper Port
 
-### Owner address truncation in `AllocatedBlock`
+These features were crashing on x64 and have been guarded off. Full source is available to do a proper rebuild, but the underlying SDK dependencies also need x64 binaries.
+
+### Vivox Voice Chat
+
+- **Wrapper source:** `src/external/3rd/library/vivoxSharedWrapper/` (Vivox.cpp / Vivox.h / Vivox.inl — ~7 000 lines, SOE-authored, full source)
+- **SDK binaries:** `src/external/3rd/library/vivox/lib/` — all x86 (`vivoxsdk.dll`, `vivoxplatform.dll`, `alut.dll`, `ortp.dll`, `libsndfile-1.dll`, `wrap_oal.dll`)
+- **Current state:** `sLoadVivoxDLL()` returns false immediately on `_WIN64` (added this session) so voice chat silently does nothing. The crash path was: a system-installed x64 `vivoxsdk.dll` from another game was being found in the DLL search path; its API version was incompatible and crashed on first `vx_get_message` call.
+- **Fix required:** Integrate a matching x64 Vivox SDK from Unity/Vivox (API has changed significantly since the ~2008-era version used here). The wrapper already uses `LoadLibrary`/`GetProcAddress` which is the right pattern.
+
+### Logitech G15 LCD
+
+- **Wrapper source:** `src/external/3rd/library/lcdui_src/` (EZ_LCD, LCDOutput, LCDManager — full source; `lcdui.vcxproj` already has x64 configurations)
+- **SDK binary:** `src/external/3rd/library/lcdui/lib/lgLcd.lib` + `lgLcd.dll` (runtime, 32-bit only, Logitech 2005-era SDK)
+- **Current state:** `USE_LCD` is now guarded `#if !defined(_WIN64)` in `SwgCuiG15Lcd.cpp`; the `#pragma comment(lib, "lgLcd.lib")` is similarly guarded in `LCDOutput.cpp`.
+- **Fix required:** Locate a 64-bit `lgLcd.dll` (Logitech never shipped one for this SDK generation) or replace with a modern Logitech SDK / LGHUB API.
+
+---
+
+## Critical — Unresolved Externals Hidden by `/FORCE`
+
+`SwgClient` still links with `/FORCE` (`LNK4088: image being generated due to /FORCE option; image may not run`). Every `LNK2019`/`LNK2001` below becomes a call to an unresolved address that crashes when reached. **Goal: drive this list to zero and drop `/FORCE` + `/SAFESEH:NO`** so new link errors can't silently slip in again.
+
+Current state (x64 Debug build, 2026-12-26 — 24 unresolved):
+
+| Source | Unresolved Symbols | Impact | Status |
+|--------|-------------------|--------|--------|
+| **udplibrary** `UdpMisc::PutVariableValue` / `GetVariableValue` | 2 | Every UDP packet encode/decode — would crash on first login/connection | **Fixed** — members were declared in `UdpLibrary.hpp` but only free `*32`/`*64` helpers were defined; added forwarding definitions. Relink `SwgClient` to confirm. |
+| **VideoCapture / SoeUtil** (`clientGraphics` → `SwgVideoCapture.obj`) | 22 (`VideoCapture::*`, `SoeUtil::ThreadLocalVoid::*`) | In-game video capture crashes on use | Open — precompiled libs are x86 only. Guard `SwgVideoCapture.cpp` out on `_WIN64` (feature is effectively dead). |
+
+Previously listed, now resolved at link level:
+
+- **Miles Sound System** — stubbed for x64 in `baa9be545`; no more `AIL_*` unresolved. Audio is silent rather than crashing. Real fix still needed: x64 Miles from RAD Game Tools, or port to XAudio2/OpenAL.
+- **Vivox** — `vivoxSharedWrapper` now builds x64 (`d6c2fb536`) and the SDK is loaded via `LoadLibrary`, so no `vx_*` unresolved. `vivoxsdk.lib`/`vivoxplatform.lib` still raise `LNK4272` and can be dropped from x64 `AdditionalDependencies`.
+
+---
+
+## Rendering — Black Screen (Only Hardware Cursor Visible)
+
+### Root cause found: loose `vertex_program/include` override in the game dir
+
+- **Where:** `D:\SWG\SWGSource Client v3.0\vertex_program\include\{vertex_shader_constants.inc,functions.inc}` (hand-edited 2026-04-14). Loose files in the run dir override `.tre` contents.
+- **Issue:** The override stripped every `register(cN)` binding, assuming declaration order is preserved. HLSL drops unused constants and packs the rest from `c0`, so the engine's `SetVertexShaderConstantF` writes (fixed slots from `Direct3d9_VertexShaderConstantRegisters.h`, e.g. `VSCR_viewportData = 9`) land in the wrong registers → all geometry/UI off-screen. It also omits `userConstant0-7` (c52–59) and `extendedLightData` (c60), so shaders that use them fail to compile. The cursor is still visible because it's a D3D hardware cursor (`SetCursorProperties`).
+- **Action taken:** Folder renamed to `vertex_program.disabled` so the `.tre` versions load. **Verify the login screen renders**, then delete it.
+- **Rule:** Never remove `register(cN)` bindings — they must match `VSCR_xxx`. If a specific shader hits X4016, fix that shader.
+
+### Verify: runtime shader-source rewriting in `Direct3d9_VertexShaderData.cpp`
+
+- Strips `: register(vN)` from VS input struct members (X3202 on modern compiler). Safe — D3D9 binds inputs by semantic via the vertex declaration.
+- Strips `#pragma def(vs, ...)` lines. **Unverified** — shader sources live in `.tre` so usage couldn't be checked. If any shader relies on `#pragma def` to supply literal constant values, those constants become zero. If rendering is still wrong after the fix above, extract the `.vsh`/`.inc` files and check.
+
+---
+
+## Medium — Pointer Truncation & Format Warnings (x64 Debug build, 2026-12-26)
+
+Warning totals: C4267 ×679, C4244 ×361, C4456 ×217, LNK4272 ×133, C4005 ×81, C4311 ×53, C4477 ×33, C4840 ×28, C4312 ×13. Most are noise; these are real x64 hazards (break once addresses exceed 4 GB — more likely under ASLR / high-entropy VA):
+
+- **libxml** — ~50× C4311/C4312 casting `xmlChar*`/`void*` ↔ `long` (`valid.c`, `tree.c:3115,3420`, `xmlIO.c:297,312,325,1989,2044`, `SAX.c:1239`, `xmlmemory.c:349`). `long` is 32-bit on Win64. Change to `intptr_t`/`ptrdiff_t`, or replace the vendored 2.x libxml with a modern release.
+- **dpvs** — `dpvsMemory.cpp:148,149,274,275` cast `UINT32*` → `UINT32` (C4311/C4302) in debug guard code.
+- **Bink** — `BinkTreeFileIO.cpp:37,43,56,66` cast `unsigned int` → `AbstractFile*` (C4312). Bink file handle is stored in a 32-bit field; must become pointer-sized. (Bink itself is also x86-only — see Dead Entries.)
+- **VoidBindSecond.h:48** — C4312 `int` → pointer-sized `SecondArgumentType` cast.
+- **printf format mismatches** (C4477/C4840/C4313) — e.g. `SetupSharedFoundation.cpp:63` prints a `PVOID` with `%x`. Use `%p` / `%zu` / `%llx`; passing non-POD (C4840) to varargs is UB.
+- **LNK4281** — base address `0x62A00000` is below 4 GB; set x64 DLL base addresses above 4 GB (or remove fixed bases) for ASLR.
+- **LNK4217** — `xmlFree` imported by `sharedXml` but defined in static `libxml2.lib`; fix `LIBXML_STATIC`/dllimport define mismatch.
+
+---
+
+## Low Priority — Code Quality / Diagnostic Issues
+
+### MemoryManager: Owner address truncation in `AllocatedBlock`
+
 - **File:** `src/engine/shared/library/sharedMemoryManager/src/shared/MemoryManager.cpp`
 - **Issue:** `m_owners` array stores caller addresses as `uint32`. On x64 these are silently truncated to the low 32 bits, so leak reports show wrong/missing symbols.
-- **Fix:** Change stored type to `uintptr_t`. Remove the `static_cast<uint32>` truncation casts added to the `owners[]` arrays in `allocate`. `sizeof(AllocatedBlock)` and `cms_allocatedBlockSize` will recompute automatically via `sizeof()`.
-- **Risk:** Low — contained to AllocatedBlock layout. Only affects diagnostic output, not allocator correctness.
+- **Fix:** Change stored type to `uintptr_t`. Remove the `static_cast<uint32>` truncation casts in the `owners[]` arrays in `allocate`. `sizeof(AllocatedBlock)` and `cms_allocatedBlockSize` will recompute automatically via `sizeof()`.
+- **Risk:** Low — contained to `AllocatedBlock` layout. Only affects diagnostic output, not allocator correctness.
 
-### Investigate ZlibCompressor "Bad free (2)" root cause
+### MemoryManager: ZlibCompressor "Bad free (2)" root cause
+
 - **File:** `src/engine/shared/library/sharedMemoryManager/src/shared/MemoryManager.cpp`, triggered from `ZlibCompressor::install` → `std::vector<void*>::_Emplace_reallocate` → `std::allocator::deallocate`
-- **Issue:** `allocatedBlock->getPrevious()->getNext() != allocatedBlock` — the backward chain of a `std::vector<void*>` backing-buffer block is corrupted before the vector grows and frees the old buffer. `tryFree` previously only checked the forward link (Bad free 1) so it called `MemoryManager::free` which then crashed on the backward check (Bad free 2). Fixed by extending `tryFree` to also range-check `m_previous` and verify the backward link — if either fails, `tryFree` returns false and the delete operator no-ops the block.
-- **Fix:** Run with guard bands enabled and reproduce to find which adjacent allocation overwrites the header of the `std::vector<void*>` buffer. Check any `char[]`/`int[]` allocations sized near the vector's initial capacity buffer that might be written past their end.
-- **Risk:** Medium — the backward-link corruption may indicate a real buffer overrun that could affect other allocations beyond this one.
+- **Issue:** `allocatedBlock->getPrevious()->getNext() != allocatedBlock` — the backward chain of a `std::vector<void*>` backing-buffer block is corrupted before the vector grows and frees the old buffer. The `tryFree` guard now catches this, but the root overrun is unfound.
+- **Fix:** Run with guard bands enabled and reproduce to find which adjacent allocation overwrites the header of the `std::vector<void*>` buffer.
+- **Risk:** Medium — the backward-link corruption may indicate a real buffer overrun affecting other allocations.
 
-### Investigate ConfigFile "Bad free (1)" root cause
+### MemoryManager: ConfigFile "Bad free (1)" root cause
+
 - **File:** `src/engine/shared/library/sharedFoundation/src/shared/ConfigFile.cpp` around line 518
-- **Issue:** `delete[] value` triggered "Bad free (1)" (block-chain check failure) in `MemoryManager::free`. Masked by routing all delete operators through `tryFree`, but the underlying cause (likely an adjacent-block buffer overrun corrupting the block header) was not found.
-- **Fix:** Run with guard bands enabled and/or use a heap checker to find the overrun. Check `int valueLength = endValue - beginValue` casts (`ptrdiff_t` → `int` truncation on x64) as a starting point.
-- **Risk:** Medium — silent corruption if the overrun is real and affects non-debug builds.
+- **Issue:** `delete[] value` triggered "Bad free (1)" (block-chain check failure). Masked by `tryFree`, root cause not found.
+- **Fix:** Run with guard bands / heap checker. Start with `int valueLength = endValue - beginValue` — `ptrdiff_t` → `int` truncation on x64.
+- **Risk:** Medium — silent corruption if overrun is real and affects non-debug builds.
 
----
+### dpvsMemory: `MALLOC` truncates `size_t` to `int`
 
-## DebugHelp
+- **File:** `src/external/3rd/library/vivoxSharedWrapper/../dpvs/implementation/sources/dpvsMemory.cpp` line 475
+- **Issue:** `MALLOC(size_t s)` calls `Memory::allocate((int)s)` — truncates 64-bit size to 32-bit. `Memory::allocate` and `Memory::allocateInternal` both take `int sz`. For game-scale allocations (all << 2 GB) this is harmless but is technically broken for x64.
+- **Fix:** Change `Memory::allocate` / `Memory::allocateInternal` signatures to `size_t`, propagate through debug guard code. Note the debug path stores `sz` in a `UINT32` field — that cast would remain.
+- **Risk:** Low — no real allocation in dpvs approaches 2 GB.
 
-### `functionTableAccess` truncates 64-bit address
+### DebugHelp: `functionTableAccess` truncates 64-bit address
+
 - **File:** `src/engine/shared/library/sharedDebug/src/win32/DebugHelp.cpp`
-- **Issue:** `_functionTableLookup(DWORD(dwAddr))` truncates the 64-bit `dwAddr` to 32 bits before the lookup. Stack unwinding may fail for addresses above 4 GB.
-- **Fix:** Pass `dwAddr` directly (as `DWORD64`) if the lookup function accepts it, or find the correct x64 API alternative.
-- **Risk:** Low for correctness (game still runs), but call stacks in error logs may be wrong or incomplete for high-address frames.
+- **Issue:** `_functionTableLookup(DWORD(dwAddr))` truncates 64-bit `dwAddr` to 32 bits. Stack unwinding may fail for addresses above 4 GB.
+- **Fix:** Pass `dwAddr` as `DWORD64` using the correct x64 API alternative.
+- **Risk:** Low for correctness (game still runs), but call stacks in error logs may be wrong or incomplete.
 
----
+### RegistryKey: Dead code
 
-## RegistryKey
-
-### productMachineKey / productUserKey appear to be dead code
 - **File:** `src/engine/shared/library/sharedFoundation/src/win32/RegistryKey.cpp`
-- **Issue:** `getProductMachineKey()` and `getProductUserKey()` are defined but never called anywhere in the client codebase. The keys are created at startup and immediately forgotten. The only other consumer is `#if USE_REGISTRY_EXECUTION_STATISTICS` which is compiled out.
-- **Fix:** Remove the subkey creation from `install()` entirely, or at minimum verify the server/tools repos don't use these accessors before removing.
-- **Risk:** Low for client — zero callers found. Check shared repo first.
+- **Issue:** `getProductMachineKey()` and `getProductUserKey()` are defined but never called in the client codebase. Keys created at startup and immediately forgotten.
+- **Fix:** Remove subkey creation from `install()`. Verify shared/server repo has no callers first.
+- **Risk:** Low for client — zero callers found.
 
 ---
 
----
+## Dead Entries — Safe to Remove from `AdditionalDependencies`
 
-## Precompiled Binary Dependencies — x64 Audit (Confirmed via Build Log)
+These libs trigger `LNK4272` but have **no corresponding `LNK2001` errors** — nothing in the x64 build references them. Removing them eliminates warnings and brings `/FORCE`/`/SAFESEH:NO` closer to being droppable.
 
-Analysed using `/VERBOSE` linker output from a `Debug|x64` build of `SwgClient`.
-
-### How the build currently "succeeds"
-
-Every Win32-only `.lib` triggers `LNK4272` (machine type 'x86' conflicts with 'x64'). The linker rejects them and cannot resolve any symbols from them. Where those symbols are referenced, `LNK2001` unresolved external errors are produced. `/FORCE` converts all of these errors to warnings and produces the `.exe` anyway. `/SAFESEH:NO` suppresses the resulting exception-table inconsistency. The executable is built but contains dangling function pointers that will crash on first call.
-
-**The only external precompiled lib that links correctly is `dpvs.lib`**, loaded from `src\compile\x64\dpvs\Debug\dpvs.lib` (built from source via `dpvs.vcxproj`).
-
-### Critical — Real LNK2001 Errors Masked by /FORCE
-
-These libs have symbols actively referenced by x64 object code. Calling into them at runtime will crash immediately.
-
-| Library | Unresolved Symbols (source) | Impact |
-|---------|----------------------------|--------|
-| **Miles Sound System** `Mss32.lib` | Hundreds of `AIL_*` functions in `clientAudio.lib(Audio.obj)`, `clientAudio.lib(SoundObject3d.obj)` | All game audio dead — `Audio::install()`, playback, 3D positioning, streaming all crash |
-| **Vivox VoIP SDK** `vivoxplatform.lib`, `vivoxsdk.lib` | Dozens of `vx_*` functions in `clientUserInterface.lib(CuiVoiceChatManager.obj)` | Voice chat crashes on any VoIP call |
-| **vivoxSharedWrapper** `vivoxSharedWrapper_Debug.lib` | `shVivoxDll`, `sGetKeyState`, `sReleaseVivoxSystemMutex` in `CuiVoiceChatManager.obj` | Same — wrapper glue missing; has source, can be rebuilt for x64 |
-
-**Fix required:** Miles needs an x64 `Mss32.lib` from RAD Game Tools, or replace with XAudio2/OpenAL. Vivox needs x64 SDK binaries (or the Vivox integration can be disabled if voice chat is not required).
-
-### Dead Entries — Safe to Remove from AdditionalDependencies
-
-These libs trigger `LNK4272` but have **no corresponding LNK2001 errors** — nothing in the x64 build references them. Removing them from `AdditionalDependencies` has no effect on the binary; it just eliminates the warnings and allows `/FORCE` and `/SAFESEH:NO` to eventually be dropped.
-
-- Alienbrain: `NxN_alienbrain_XDK_110_D.lib`, `NxN_alienbrain_XDK_122.lib`, `NxN_alienbrain_XDK_123_D.lib`
-- ATI compress: `AtiDXTC.lib`, `ATI_Compress.lib`
-- ATL/MFC VS2005: `atldload.lib`, `atlsd.lib`, `eafxisd.lib`, `atl.lib`, `EAFXISD.lib`, `MFCM80D.lib`, `MFCM80UD.lib`, `MFCS80D.lib`, `MFCS80UD.lib`, `NafxcWD.lib`, `NAFXISD.lib`, `UafxcWD.lib`, `mfc80d.lib`, `mfc80ud.lib`, `mfcdload.lib`, `mfcs80d.lib`, `mfcs80ud.lib`, `nafxcwd.lib`, `nafxisd.lib`, `uafxcwd.lib`
-- Bink: `binkw32.lib`
-- Deja Insight: `DejaDLL.Win32.lib`, `DejaLib.Win32.lib`
-- libMozilla: `nspr4.lib`, `plc4.lib`, `profdirserviceprovider_s.lib`, `xpcom.lib`, `xul.lib`
-- libxml2: `libxml2-win32-debug.lib`, `libxml2-win32-release.lib`
-- Logitech LCD: `lgLcd.lib`
-- Maya SDK: `Foundation.lib`, `Image.lib`, `libMDtAPI.lib`, `libMocap.lib`, `OpenMaya.lib`, `OpenMayaAnim.lib`, `OpenMayaFX.lib`, `OpenMayaRender.lib`, `OpenMayaUI.lib`, `libMDtApi.lib`, `libmocap.lib`, `cg.lib`, `cgGL.lib`, `Cloth.lib`, `IMF.lib`, `libfbxfilesdk.lib`, `libHalf.lib`, `libIex.lib`, `libIlmImf.lib`, `libImath.lib`
-- NvTriStrip: `NvTriStrip.lib`
-- PCRE: `libpcre.a`
-- Perforce: `libclient.lib`, `librpc.lib`, `libsupp.lib`
-- Qt 3.3.4 + 4.1.0: `qt-mt334.lib`, `qtmain.lib`, `qui.lib`, and all ~90 Qt plugin libs
-- SOE Platform: `Base.lib`, `Base_vchat.lib`, `ChatAPI.lib`, `ChatMono.lib`, `CommodityAPI.lib`, `dbgutil.lib`, `monapi.lib`, `Network.lib`, `rdp.lib`, `TcpLibrary.lib`, `VChatAPI.lib`
-- StationAPI: `989crypt.lib`
-- TinyXML: `tinyxmld.lib`, `tinyxmld_STL.lib`
-- unicows: `unicows.lib`
-- Video Capture: `AudioCapture.lib`, `CaptureCommon_debug/release.lib`, `ImageCapture_debug/release.lib`, `picn20md.lib`, `picn20m.lib`, `Smart_debug/release.lib`, `SoeUtil_debug/release.lib`, `VideoCapture_debug/release.lib`, `ZlibUtil_debug/release.lib`
-- zlib (external win32): `src/external/3rd/library/zlib/lib/win32/zlib.lib` *(compiled x64 version in `src/compile/x64/zlib/` is used instead)*
-- `libsndfile-1.lib` *(Vivox dependency — only needed once Vivox is fixed)*
-
----
-
-## Notes
-- All items here are diagnostic/tooling quality issues, not runtime correctness blockers.
-- The allocator's block chain, size constants, and free/allocate logic are already self-consistent on x64 (use `sizeof()` and typed pointers).
+- **Alienbrain:** `NxN_alienbrain_XDK_110_D.lib`, `NxN_alienbrain_XDK_122.lib`, `NxN_alienbrain_XDK_123_D.lib`
+- **ATI Compress:** `AtiDXTC.lib`, `ATI_Compress.lib`
+- **ATL/MFC VS2005:** `atldload.lib`, `atlsd.lib`, `eafxisd.lib`, `atl.lib`, `EAFXISD.lib`, `MFCM80D.lib`, `MFCM80UD.lib`, `MFCS80D.lib`, `MFCS80UD.lib`, `NafxcWD.lib`, `NAFXISD.lib`, `UafxcWD.lib`, `mfc80d.lib`, `mfc80ud.lib`, `mfcdload.lib`, `mfcs80d.lib`, `mfcs80ud.lib`, `nafxcwd.lib`, `nafxisd.lib`, `uafxcwd.lib`
+- **Bink:** `binkw32.lib`
+- **Deja Insight:** `DejaDLL.Win32.lib`, `DejaLib.Win32.lib`
+- **lgLcd (Logitech):** `lgLcd.lib` *(guarded out of the build on x64 this session — confirm it can be dropped from `AdditionalDependencies` for x64 configs entirely)*
+- **libMozilla:** `nspr4.lib`, `plc4.lib`, `profdirserviceprovider_s.lib`, `xpcom.lib`, `xul.lib`
+- **libxml2:** `libxml2-win32-debug.lib`, `libxml2-win32-release.lib`
+- **Maya SDK:** `Foundation.lib`, `Image.lib`, `libMDtAPI.lib`, `libMocap.lib`, `OpenMaya.lib`, `OpenMayaAnim.lib`, `OpenMayaFX.lib`, `OpenMayaRender.lib`, `OpenMayaUI.lib`, `libMDtApi.lib`, `libmocap.lib`, `cg.lib`, `cgGL.lib`, `Cloth.lib`, `IMF.lib`, `libfbxfilesdk.lib`, `libHalf.lib`, `libIex.lib`, `libIlmImf.lib`, `libImath.lib`
+- **NvTriStrip:** `NvTriStrip.lib`
+- **PCRE:** `libpcre.a`
+- **Perforce:** `libclient.lib`, `librpc.lib`, `libsupp.lib`
+- **Qt 3.3.4 + 4.1.0:** `qt-mt334.lib`, `qtmain.lib`, `qui.lib`, and all ~90 Qt plugin libs
+- **SOE Platform:** `Base.lib`, `Base_vchat.lib`, `ChatAPI.lib`, `ChatMono.lib`, `CommodityAPI.lib`, `dbgutil.lib`, `monapi.lib`, `Network.lib`, `rdp.lib`, `TcpLibrary.lib`, `VChatAPI.lib`
+- **StationAPI:** `989crypt.lib`
+- **TinyXML:** `tinyxmld.lib`, `tinyxmld_STL.lib`
+- **unicows:** `unicows.lib`
+- **Video Capture:** `AudioCapture.lib`, `CaptureCommon_debug/release.lib`, `ImageCapture_debug/release.lib`, `picn20md.lib`, `picn20m.lib`, `Smart_debug/release.lib`, `SoeUtil_debug/release.lib`, `VideoCapture_debug/release.lib`, `ZlibUtil_debug/release.lib` *(**not** dead yet — `SwgVideoCapture.obj` references `VideoCapture`/`SoeUtil`; guard that out first, see Critical section)*
+- **Vivox:** `vivoxsdk.lib`, `vivoxplatform.lib` *(loaded dynamically now)*
+- **zlib (external win32):** `src/external/3rd/library/zlib/lib/win32/zlib.lib` *(compiled x64 version in `src/compile/x64/zlib/` is used instead)*
+- **libsndfile-1.lib** *(Vivox dependency — revisit once Vivox is properly ported)*
