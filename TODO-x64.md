@@ -28,12 +28,12 @@ These features were crashing on x64 and have been guarded off. Full source is av
 
 `SwgClient` still links with `/FORCE` (`LNK4088: image being generated due to /FORCE option; image may not run`). Every `LNK2019`/`LNK2001` below becomes a call to an unresolved address that crashes when reached. **Goal: drive this list to zero and drop `/FORCE` + `/SAFESEH:NO`** so new link errors can't silently slip in again.
 
-Current state (x64 Debug build, 2026-12-26 — 24 unresolved):
+Current state (x64 Debug build, 2026-12-27): **✅ Done — 0 unresolved.** `/FORCE` (`ForceFileOutput`) removed from `SwgClient` Debug|x64, and the x86-only SAFESEH settings (`/SAFESEH:NO`, `ImageHasSafeExceptionHandlers`) removed from the x64 configs. A new unresolved external now fails the x64 link. (Win32 Debug still uses `/FORCE`.)
 
 | Source | Unresolved Symbols | Impact | Status |
 |--------|-------------------|--------|--------|
-| **udplibrary** `UdpMisc::PutVariableValue` / `GetVariableValue` | 2 | Every UDP packet encode/decode — would crash on first login/connection | **Fixed** — members were declared in `UdpLibrary.hpp` but only free `*32`/`*64` helpers were defined; added forwarding definitions. Relink `SwgClient` to confirm. |
-| **VideoCapture / SoeUtil** (`clientGraphics` → `SwgVideoCapture.obj`) | 22 (`VideoCapture::*`, `SoeUtil::ThreadLocalVoid::*`) | In-game video capture crashes on use | Open — precompiled libs are x86 only. Guard `SwgVideoCapture.cpp` out on `_WIN64` (feature is effectively dead). |
+| **udplibrary** `UdpMisc::PutVariableValue` / `GetVariableValue` | 2 | Every UDP packet encode/decode — would crash on first login/connection | **Fixed**: confirmed by relink on 2026-12-26. Members were declared in `UdpLibrary.hpp` but only free `*32`/`*64` helpers were defined; added forwarding definitions. |
+| **VideoCapture / SoeUtil** (`clientGraphics` → `SwgVideoCapture.obj`) | 22 (`VideoCapture::*`, `SoeUtil::ThreadLocalVoid::*`) | In-game video capture crashes on use | **Disabled on x64**: `SwgVideoCapture.h` defines `SWG_VIDEO_CAPTURE_ENABLED` (`PRODUCTION == 0 && !_WIN64`); `SwgVideoCapture.cpp` and the `CuiIoWin.cpp` call site test it. Out of scope per the branch goal. |
 
 Previously listed, now resolved at link level:
 
@@ -143,7 +143,7 @@ These libs trigger `LNK4272` but have **no corresponding `LNK2001` errors** — 
 - **StationAPI:** `989crypt.lib`
 - **TinyXML:** `tinyxmld.lib`, `tinyxmld_STL.lib`
 - **unicows:** `unicows.lib`
-- **Video Capture:** `AudioCapture.lib`, `CaptureCommon_debug/release.lib`, `ImageCapture_debug/release.lib`, `picn20md.lib`, `picn20m.lib`, `Smart_debug/release.lib`, `SoeUtil_debug/release.lib`, `VideoCapture_debug/release.lib`, `ZlibUtil_debug/release.lib` *(**not** dead yet — `SwgVideoCapture.obj` references `VideoCapture`/`SoeUtil`; guard that out first, see Critical section)*
+- **Video Capture:** `AudioCapture.lib`, `CaptureCommon_debug/release.lib`, `ImageCapture_debug/release.lib`, `picn20md.lib`, `picn20m.lib`, `Smart_debug/release.lib`, `SoeUtil_debug/release.lib`, `VideoCapture_debug/release.lib`, `ZlibUtil_debug/release.lib` *(removed from `SwgClient` x64 `AdditionalDependencies` on 2026-12-27; `SwgVideoCapture.cpp` is compiled out on x64)*
 - **Vivox:** `vivoxsdk.lib`, `vivoxplatform.lib` *(loaded dynamically now)*
 - **zlib (external win32):** `src/external/3rd/library/zlib/lib/win32/zlib.lib` *(compiled x64 version in `src/compile/x64/zlib/` is used instead)*
 - **libsndfile-1.lib** *(Vivox dependency — revisit once Vivox is properly ported)*

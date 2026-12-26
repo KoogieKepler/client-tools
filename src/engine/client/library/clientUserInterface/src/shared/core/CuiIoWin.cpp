@@ -205,9 +205,9 @@ void CuiIoWin::draw () const
 
 	IoWin::draw ();
 
-#if PRODUCTION == 0
+#if SWG_VIDEO_CAPTURE_ENABLED
 	VideoCapture::SingleUse::run();
-#endif // PRODUCTION
+#endif // SWG_VIDEO_CAPTURE_ENABLED
 
 	Bloom::postSceneRender();
 	PostProcessingEffectsManager::postSceneRender();

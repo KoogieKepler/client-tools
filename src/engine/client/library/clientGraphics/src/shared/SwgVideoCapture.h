@@ -10,7 +10,16 @@
 
 #include "../../../../../../engine/shared/library/sharedFoundation/include/public/sharedFoundation/Production.h"
 
-#if PRODUCTION == 0
+// Video capture depends on precompiled x86-only libs (VideoCapture, SoeUtil,
+// AudioCapture, ...), so it is compiled out on x64. Callers must test
+// SWG_VIDEO_CAPTURE_ENABLED rather than PRODUCTION.
+#if PRODUCTION == 0 && !defined(_WIN64)
+#define SWG_VIDEO_CAPTURE_ENABLED 1
+#else
+#define SWG_VIDEO_CAPTURE_ENABLED 0
+#endif
+
+#if SWG_VIDEO_CAPTURE_ENABLED
 
 namespace AudioCapture
 {
@@ -44,6 +53,6 @@ void run();
 
 } // VideoCapture
 
-#endif // PRODUCTION
+#endif // SWG_VIDEO_CAPTURE_ENABLED
 
 #endif // VIDEOCAPTURE_SWGVIDEOCAPTURE_H

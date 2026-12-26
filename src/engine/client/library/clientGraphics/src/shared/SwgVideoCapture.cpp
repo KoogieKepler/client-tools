@@ -10,11 +10,12 @@
 #include "clientGraphics/Graphics.h"
 #include "clientGraphics/SwgVideoCapture.h"
 #include "sharedFoundation/FirstSharedFoundation.h"
+
+#if SWG_VIDEO_CAPTURE_ENABLED
+
 #include "AudioCapture/AudioCapture.h"
 #include "VideoCapture/VideoCapture.h"
 #include "SoeUtil/String.h"
-
-#if PRODUCTION == 0
 
 namespace VideoCapture
 {
@@ -654,4 +655,4 @@ void run()
 
 } // VideoCapture
 
-#endif // PRODUCTION
+#endif // SWG_VIDEO_CAPTURE_ENABLED
