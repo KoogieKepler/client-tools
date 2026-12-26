@@ -4387,6 +4387,19 @@ size_t GetVariableValue32(const void* buffer, uint* value) noexcept
 	return consumed;
 }
 
+// UdpMisc members declared in UdpLibrary.hpp. These were previously never defined
+// (only the free *32/*64 helpers above existed), producing LNK2019 that /FORCE hid —
+// every packet encode/decode would have jumped to an unresolved address.
+size_t UdpMisc::PutVariableValue(void *buffer, uint value)
+{
+	return PutVariableValue32(buffer, value);
+}
+
+size_t UdpMisc::GetVariableValue(const void *buffer, uint *value)
+{
+	return GetVariableValue32(buffer, value);
+}
+
 LogicalPacket *UdpMisc::CreateQuickLogicalPacket(const void *data, int dataLen, const void *data2, int dataLen2)
 {
 	enum { cQuickFactor = 128 };
