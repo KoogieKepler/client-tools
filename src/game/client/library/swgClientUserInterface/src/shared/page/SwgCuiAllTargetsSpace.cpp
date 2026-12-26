@@ -25,6 +25,8 @@
 #include "clientGame/GroundScene.h"
 #include "clientGame/MissileManager.h"
 #include "clientGame/PlayerShipController.h"
+#include "clientGame/ProjectileManager.h"
+#include "clientGame/ShipWeaponGroupManager.h"
 #include "clientGame/ShipObject.h"
 #include "clientGame/ShipObjectAttachments.h"
 #include "clientGame/ShipStation.h"
@@ -40,13 +42,17 @@
 #include "clientUserInterface/CuiPreferences.h"
 #include "clientUserInterface/CuiUtils.h"
 #include "sharedCollision/BoxExtent.h"
+#include "sharedCollision/CollisionProperty.h"
 #include "sharedDebug/DebugFlags.h"
+#include "sharedDebug/Report.h"
+#include "sharedFoundation/ConfigFile.h"
 #include "sharedFoundation/PointerDeleter.h"
 #include "sharedGame/SharedCreatureObjectTemplate.h"
 #include "sharedMath/Sphere.h"
 #include "sharedMessageDispatch/Transceiver.h"
 #include "sharedNetworkMessages/ShipDamageMessage.h"
 #include "sharedObject/Appearance.h"
+#include "sharedMath/AxialBox.h"
 #include "sharedObject/CachedNetworkId.h"
 #include "sharedObject/CellProperty.h"
 #include "sharedObject/ContainedByProperty.h"
@@ -60,6 +66,20 @@
 
 namespace SwgCuiAllTargetsSpaceNamespace
 {
+	bool s_atmosphericAimValid = false;
+	Vector s_atmosphericAimPoint;
+	bool s_ratDiagnosticValid = false;
+	Vector s_ratDiagnosticCenter;
+	NetworkId s_ratDiagnosticTarget;
+	float s_ratDiagnosticNextLog = 0.f;
+
+	void drawProjectedAimPoint(Camera const & camera, Vector const & point, int radius, VectorArgb const & color)
+	{
+		Vector screen;
+		if (camera.projectInWorldSpace(point, &screen.x, &screen.y, 0))
+			Graphics::drawCircle(static_cast<int>(screen.x), static_cast<int>(screen.y), radius, color);
+	}
+
 	float const c_damagerTimer = 3.3f;
 	float const c_damageTimerMax = 15.f;
 
@@ -288,6 +308,8 @@ void SwgCuiAllTargetsSpace::update(float const deltaTimeSecs)
 
 void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 {
+	s_atmosphericAimValid = false;
+	s_ratDiagnosticValid = false;
 	bool screenCenterSet = false;
 	bool hideTargetLeadIndicator = true;
 	bool hideVirtualJoystick = true;
@@ -345,9 +367,43 @@ void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 
 				//-- Draw weapon crosshair.
 				Object const * const lookAtTarget = player->getLookAtTarget().getObject();
+				bool const atmosphericGroundTarget = ClientShipTargeting::isAtmosphericGroundTarget(lookAtTarget);
+				bool const ratTarget = atmosphericGroundTarget && lookAtTarget->asClientObject()->asTangibleObject()->hasCondition(TangibleObject::C_atmosphericTargetPractice);
+				bool const patrolTarget = atmosphericGroundTarget && lookAtTarget->asClientObject()->asCreatureObject() &&
+					lookAtTarget->asClientObject()->asTangibleObject()->hasCondition(TangibleObject::C_atmosphericHqTurret);
+				bool groundShotGeometry = false;
+				if (ratTarget || patrolTarget)
+				{
+					int const weaponIndex = gunnerWeaponIndex != -1 ? gunnerWeaponIndex : ShipWeaponGroupManager::getWeaponIndexFromCurrentGroup(ShipWeaponGroupManager::GT_Projectile);
+					// Atmospheric targets are outdoors: parent space is world space.
+					groundShotGeometry = ProjectileManager::getProjectileTransform_p(*ship, weaponIndex, muzzleTransform);
+					if (groundShotGeometry)
+					{
+						shotDirection = muzzleTransform.getLocalFrameK_p();
+						weaponCrosshairRange = ship->getWeaponRange(weaponIndex);
+						minimumRange = 1.f;
+					}
+				}
+
 
 				Vector newTargetLocation_w;
-				isTargetOutOfRange = !lookAtTarget || !ship->getTargetLeadPosition_w(newTargetLocation_w, *lookAtTarget);
+				if (atmosphericGroundTarget)
+				{
+					Appearance const * const targetAppearance = lookAtTarget->getAppearance();
+					newTargetLocation_w = targetAppearance ? lookAtTarget->rotateTranslate_o2w(targetAppearance->getSphere().getCenter()) : lookAtTarget->getPosition_w();
+					CollisionProperty const * const collision = lookAtTarget->getCollisionProperty();
+					if (ratTarget && collision)
+						newTargetLocation_w = lookAtTarget->rotateTranslate_o2w(collision->getBoundingSphere_l().getCenter());
+					if (patrolTarget && targetAppearance)
+					{
+						AxialBox const box = targetAppearance->getTangibleExtent();
+						if (!box.isEmpty())
+							newTargetLocation_w = lookAtTarget->rotateTranslate_o2w(box.getCenter());
+					}
+					isTargetOutOfRange = false;
+				}
+				else
+					isTargetOutOfRange = !lookAtTarget || !ship->getTargetLeadPosition_w(newTargetLocation_w, *lookAtTarget);
 
 				if (isTargetOutOfRange) 
 				{
@@ -355,9 +411,20 @@ void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 				}
 				else
 				{
-					float const distanceToTarget = (newTargetLocation_w - ship->getPosition_w()).approximateMagnitude();
-					s_currentDistanceToTarget = linearInterpolate(s_currentDistanceToTarget, distanceToTarget, std::min(m_timeDelta, 1.f));
-					isTargetOutOfRange = distanceToTarget > weaponCrosshairRange || distanceToTarget < minimumRange;
+					float const distanceToTarget = (newTargetLocation_w - muzzleTransform.getPosition_p()).magnitude();
+					if (groundShotGeometry)
+					{
+						// Project onto the fired ray at the target depth. Smoothing this distance
+						// makes the crosshair lag behind close ground targets during a pass.
+						s_currentDistanceToTarget = (newTargetLocation_w - muzzleTransform.getPosition_p()).dot(shotDirection);
+						isTargetOutOfRange = distanceToTarget > weaponCrosshairRange || s_currentDistanceToTarget < minimumRange;
+					}
+					else
+					{
+						float const legacyDistance = (newTargetLocation_w - ship->getPosition_w()).approximateMagnitude();
+						s_currentDistanceToTarget = linearInterpolate(s_currentDistanceToTarget, legacyDistance, std::min(m_timeDelta, 1.f));
+						isTargetOutOfRange = legacyDistance > weaponCrosshairRange || legacyDistance < minimumRange;
+					}
 				}
 				weaponCrosshairRange = std::max(minimumRange, weaponCrosshairRange);
 
@@ -366,6 +433,15 @@ void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 
 				//-- Display
 				Vector const & targetPoint_w = muzzleTransform.getPosition_p() + (shotDirection * s_currentDistanceToTarget);
+				// Keep the atmospheric gun aim visible independently of diagnostic markers.
+				s_atmosphericAimValid = !Game::isSpace() && !Game::isViewFreeCamera();
+				s_atmosphericAimPoint = targetPoint_w;
+				if (ratTarget && groundShotGeometry && ConfigFile::getKeyBool("ClientGame", "atmosphericRatDiagnostics", false))
+				{
+					s_ratDiagnosticValid = true;
+					s_ratDiagnosticCenter = newTargetLocation_w;
+					s_ratDiagnosticTarget = lookAtTarget->getNetworkId();
+				}
 				Vector screenCoords;
 				UIPoint screenCenterOffset;
 				
@@ -398,6 +474,17 @@ void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 				screenCenterSet = true;					
 				
 				CuiManager::getIoWin().getScreenCenterOffset(screenCenterOffset);
+				if (s_ratDiagnosticValid && Game::getElapsedTime() >= s_ratDiagnosticNextLog)
+				{
+					s_ratDiagnosticNextLog = Game::getElapsedTime() + 1.f;
+					Vector centerScreen, rayScreen;
+					bool const centerVisible = camera.projectInWorldSpace(newTargetLocation_w, &centerScreen.x, &centerScreen.y, 0);
+					bool const rayVisible = camera.projectInWorldSpace(targetPoint_w, &rayScreen.x, &rayScreen.y, 0);
+					REPORT_LOG(true, ("RAT_DIAG_HUD target=%s center=(%.3f,%.3f,%.3f) ray=(%.3f,%.3f,%.3f) centerScreen=(%.1f,%.1f,%d) rayScreen=(%.1f,%.1f,%d) reticle=(%ld,%ld) offset=(%ld,%ld)\n",
+						s_ratDiagnosticTarget.getValueString().c_str(),newTargetLocation_w.x,newTargetLocation_w.y,newTargetLocation_w.z,
+						targetPoint_w.x,targetPoint_w.y,targetPoint_w.z,centerScreen.x,centerScreen.y,centerVisible,rayScreen.x,rayScreen.y,rayVisible,
+						centerLocation.x,centerLocation.y,screenCenterOffset.x,screenCenterOffset.y));
+				}
 				
 				if (!CuiManager::getPointerToggledOn() && !Game::isViewFirstPerson())
 				{
@@ -443,7 +530,7 @@ void SwgCuiAllTargetsSpace::updateShipTarget(Camera const & camera)
 					if (validLeadTarget)
 					{						
 						//-- Smooth out the lead indicator position relative to the target
-						if (s_useTargetLeadSmoothing)
+						if (s_useTargetLeadSmoothing && !atmosphericGroundTarget)
 						{
 							Vector const &newTargetLocation_o = lookAtTarget->rotateTranslate_w2o(newTargetLocation_w);
 							s_lastTargetLeadLocation_o = Vector::linearInterpolate(s_lastTargetLeadLocation_o, newTargetLocation_o, std::min(m_timeDelta, 1.f));
@@ -942,6 +1029,34 @@ void SwgCuiAllTargetsSpace::updateOnRender()
 					}
 				}
 			}
+		}
+	}
+
+	// Raw camera projection deliberately bypasses the shifted HUD page hierarchy.
+	if (s_atmosphericAimValid && !Game::isSpace() && !Game::isViewFreeCamera() && player &&
+		ShipObject::getContainingShip(*player) &&
+		(player->getShipStation() == ShipStation::ShipStation_Pilot ||
+		 ShipStation::getWeaponIndexForGunnerStation(player->getShipStation()) != -1))
+	{
+		CuiLayerRenderer::flushRenderQueue();
+		Graphics::setStaticShader(ShaderTemplateList::get2dVertexColorAStaticShader());
+		drawProjectedAimPoint(*camera, s_atmosphericAimPoint, 12, VectorArgb(1.f,0.f,1.f,1.f));
+	}
+
+	if (s_ratDiagnosticValid && player && player->getLookAtTarget() == s_ratDiagnosticTarget &&
+		ConfigFile::getKeyBool("ClientGame", "atmosphericRatDiagnostics", false))
+	{
+		CuiLayerRenderer::flushRenderQueue();
+		Graphics::setStaticShader(ShaderTemplateList::get2dVertexColorAStaticShader());
+		drawProjectedAimPoint(*camera, s_ratDiagnosticCenter, 8, VectorArgb::solidYellow);
+		Transform fired;
+		if (ProjectileManager::getRatDiagnosticShot(s_ratDiagnosticTarget, fired))
+		{
+			Vector const & origin = fired.getPosition_p();
+			Vector const & direction = fired.getLocalFrameK_p();
+			float const depth = (s_ratDiagnosticCenter - origin).dot(direction);
+			if (depth > 0.f)
+				drawProjectedAimPoint(*camera, origin + direction * depth, 16, VectorArgb(1.f,1.f,0.f,1.f));
 		}
 	}
 

@@ -18,6 +18,7 @@
 #include "clientGame/RoadmapManager.h"
 #include "clientGame/RoleIconManager.h"
 #include "clientGame/ShipObject.h"
+#include "clientGame/ClientShipTargeting.h"
 #include "clientSkeletalAnimation/SkeletalAppearance2.h"
 #include "clientUserInterface/ConfigClientUserInterface.h"
 #include "clientUserInterface/CuiCombatManager.h"
@@ -1191,7 +1192,14 @@ void SwgCuiStatusGround::update(float deltaTimeSecs)
 
 				updateTargetName(*tangible);
 				updateDirectionArrow(player, *tangible);
-				updateDistance(player, player->getDistanceBetweenCollisionSpheres_w(*tangible));
+				// Use the same world-space origin and range as the atmospheric ship target panel.
+				ShipObject const * const ship = !Game::isSpace() && !tangible->asShipObject() &&
+					(tangible->hasCondition(TangibleObject::C_atmosphericHqTurret) ||
+					 tangible->hasCondition(TangibleObject::C_atmosphericTargetPractice)) ? Game::getPlayerContainingShip() : NULL;
+				if (ship && ClientShipTargeting::isAtmosphericGroundTarget(tangible))
+					updateDistance(player, floorf(ship->getPosition_w().magnitudeBetween(tangible->getPosition_w()) + 0.5f));
+				else
+					updateDistance(player, player->getDistanceBetweenCollisionSpheres_w(*tangible));
 				updateFaction(*tangible);
 				updateVoiceChatIcon(*tangible);
 
@@ -2607,6 +2615,24 @@ void SwgCuiStatusGround::hideEliteStatus()
 }
 
 //----------------------------------------------------------------------
+
+// Anchor the visible information, never the oversized outer template page.
+// The name supplies horizontal alignment; visible name/range/debug/HAM content
+// supplies the bottom edge, leaving the complete label above the projected head.
+UIPoint SwgCuiStatusGround::getOverheadAnchorOffset() const
+{
+	UIPoint const root = getPage().GetWorldLocation();
+	UIRect const name = m_textName ? m_textName->GetWorldRect() : getPage().GetWorldRect();
+	UIPoint anchor((name.left + name.right) / 2, name.bottom);
+	UIWidget const * const content[] = { m_textName, m_textDistance, m_textDebug, m_hamBarParent };
+	for (unsigned i = 0; i < sizeof(content) / sizeof(content[0]); ++i)
+	{
+		UIWidget const * const widget = content[i];
+		if (widget && widget->WillDraw())
+			anchor.y = std::max(anchor.y, widget->GetWorldRect().bottom);
+	}
+	return anchor - root;
+}
 
 UIScalar SwgCuiStatusGround::getRenderHeight() const
 {
