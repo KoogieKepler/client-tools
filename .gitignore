@@ -19,6 +19,7 @@ src/external/3rd/library/vivoxSharedWrapper/build/.vs/
 src/external/3rd/library/vivoxSharedWrapper/build/Backup/
 src/external/3rd/library/vivoxSharedWrapper/build/Debug/
 src/external/3rd/library/vivoxSharedWrapper/build/Release/
+src/external/3rd/library/vivoxSharedWrapper/build/x64/
 src/external/3rd/library/vivoxSharedWrapper/build/UpgradeLog.htm
 
 src/external/3rd/library/dpvs/implementation/msvc8/release/
