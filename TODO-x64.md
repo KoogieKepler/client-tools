@@ -42,19 +42,23 @@ Previously listed, now resolved at link level:
 
 ---
 
-## Rendering — Black Screen (Only Hardware Cursor Visible)
+## Rendering — Black Screen (Only Hardware Cursor Visible) — ✅ Resolved 2026-12-26
+
+Confirmed fixed in-game (x64 Debug, `rasterMajor=7`): loose override removed + shader-source sanitizing applied to includes.
 
 ### Root cause found: loose `vertex_program/include` override in the game dir
 
 - **Where:** `D:\SWG\SWGSource Client v3.0\vertex_program\include\{vertex_shader_constants.inc,functions.inc}` (hand-edited 2026-04-14). Loose files in the run dir override `.tre` contents.
 - **Issue:** The override stripped every `register(cN)` binding, assuming declaration order is preserved. HLSL drops unused constants and packs the rest from `c0`, so the engine's `SetVertexShaderConstantF` writes (fixed slots from `Direct3d9_VertexShaderConstantRegisters.h`, e.g. `VSCR_viewportData = 9`) land in the wrong registers → all geometry/UI off-screen. It also omits `userConstant0-7` (c52–59) and `extendedLightData` (c60), so shaders that use them fail to compile. The cursor is still visible because it's a D3D hardware cursor (`SetCursorProperties`).
-- **Action taken:** Folder renamed to `vertex_program.disabled` so the `.tre` versions load. **Verify the login screen renders**, then delete it.
+- **Action taken:** Folder renamed to `vertex_program.disabled` so the `.tre` versions load. Rendering confirmed working; `vertex_program.disabled` can be deleted from the game dir.
 - **Rule:** Never remove `register(cN)` bindings — they must match `VSCR_xxx`. If a specific shader hits X4016, fix that shader.
 
-### Verify: runtime shader-source rewriting in `Direct3d9_VertexShaderData.cpp`
+### Runtime shader-source rewriting in `Direct3d9_VertexShaderData.cpp`
 
+- All rewriting lives in `sanitizeHlslSource()` and is applied to the top-level `.vsh` **and every `#include`** (includes were previously passed to the compiler raw).
+- Renames identifiers that modern HLSL reserved (`point`, `line`, `triangle`, `lineadj`, `triangleadj`, `sample`) by appending `_` — fixes `X3000: unexpected token 'point'` in `vertex_shader_constants.inc(81)` (`LightData::point[]`). Applied consistently to declarations and uses; string literals and directive names are skipped. If a new `X3000 unexpected token` appears, add that keyword to `isReservedInModernHlsl()`.
 - Strips `: register(vN)` from VS input struct members (X3202 on modern compiler). Safe — D3D9 binds inputs by semantic via the vertex declaration.
-- Strips `#pragma def(vs, ...)` lines. **Unverified** — shader sources live in `.tre` so usage couldn't be checked. If any shader relies on `#pragma def` to supply literal constant values, those constants become zero. If rendering is still wrong after the fix above, extract the `.vsh`/`.inc` files and check.
+- Strips `#pragma def(vs, ...)` lines. **Unverified** — shader sources live in `.tre` so usage couldn't be checked. If any shader relies on `#pragma def` to supply literal constant values, those constants become zero. UI/login renders correctly, so no breakage seen yet — if specific materials/effects in-world look wrong (black, untextured, unlit), extract the `.vsh`/`.inc` files and check for `#pragma def` usage first.
 
 ---
 
