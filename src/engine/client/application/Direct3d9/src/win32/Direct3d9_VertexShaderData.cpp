@@ -24,6 +24,7 @@
 #include "sharedFoundation/PersistentCrcString.h"
 
 #include <map>
+#include <string>
 #include <vector>
 #include <d3dx9.h>
 #include <d3dx9shader.h>
@@ -410,9 +411,8 @@ IDirect3DVertexShader9 * Direct3d9_VertexShaderData::createVertexShader(uint32 t
 						SCRATCH_INT(i);
 						SCRATCH_STRING(" : TEXCOORD", 11);
 						SCRATCH_INT(i);
-						SCRATCH_STRING(" : register(v", 13);
- 						SCRATCH_INT(VSVR_textureCoordinateSet0 + i);
-						SCRATCH_STRING(");", 2);
+						// 'register(vN)' on input struct members is rejected by modern HLSL (X3202); semantics alone suffice in vs_2_0+
+						SCRATCH_STRING(";", 1);
 					}
 
 				SCRATCH_DONE();
@@ -428,9 +428,88 @@ IDirect3DVertexShader9 * Direct3d9_VertexShaderData::createVertexShader(uint32 t
 			ms_defines.push_back(empty);
 		}
 
+		// Modern HLSL compilers (VS2022 era) reject one old-style annotation:
+		//
+		//  1. ': register(vN)' on vertex-shader INPUT struct members (X3202).
+		//     In vs_2_0+ semantics alone determine the register; this syntax is invalid.
+		//     NOTE: ': register(bN)' (bool registers) and ': register(cN)' (constant
+		//     registers) are NOT stripped — the explicit cN bindings must be preserved
+		//     because the VSCR_xxx enum in Direct3d9_VertexShaderConstantRegisters.h has
+		//     intentional gaps (e.g. c46 is unused; VSCR_textureScroll = 47).  Stripping
+		//     them would cause d3dcompiler to pack constants without gaps, shifting all
+		//     subsequent registers by one and breaking every SetVertexShaderConstantF call.
+		//
+		//  2. '#pragma def(vs, ...)' — a D3DX9-only pragma that newer d3dcompiler may
+		//     misinterpret.  Safe to strip because the HLSL compiler handles float
+		//     literals independently.
+		//
+		// If an X4016 "overlapping register semantics" error appears for a specific .vsh,
+		// fix that shader directly rather than blanket-stripping register(cN) here.
+		std::string strippedSource;
+		{
+			const char *src    = m_compileText;
+			const char *srcEnd = m_compileText + m_compileTextLength;
+			strippedSource.reserve(static_cast<size_t>(m_compileTextLength));
+			while (src < srcEnd)
+			{
+				// --- strip '#pragma def(vs, ...)' lines ---
+				if (*src == '#' && (srcEnd - src) >= 11)
+				{
+					const char *p = src + 1;
+					while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
+					if ((srcEnd - p) >= 9 &&
+						p[0]=='p' && p[1]=='r' && p[2]=='a' && p[3]=='g' && p[4]=='m' &&
+						p[5]=='a' && p[6]==' ')
+					{
+						const char *q = p + 7;
+						while (q < srcEnd && (*q == ' ' || *q == '\t')) ++q;
+						// need at least 4 chars: "def" + one delimiter
+						if ((srcEnd - q) >= 4 && q[0]=='d' && q[1]=='e' && q[2]=='f' &&
+							(q[3]=='(' || q[3]==' ' || q[3]=='\t'))
+						{
+							// skip to end of line
+							while (src < srcEnd && *src != '\n') ++src;
+							continue;
+						}
+					}
+				}
+
+				// --- strip ': register(vN)' only — NOT register(cN) or register(bN) ---
+				if (*src == ':' && (src + 14) <= srcEnd)
+				{
+					const char *p = src;
+					if (p > m_compileText && (*(p-1) == ' ' || *(p-1) == '\t'))
+					{
+						++p; // skip ':'
+						while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
+						if ((srcEnd - p) >= 11 &&
+							p[0]=='r' && p[1]=='e' && p[2]=='g' && p[3]=='i' && p[4]=='s' &&
+							p[5]=='t' && p[6]=='e' && p[7]=='r' && p[8]=='(')
+						{
+							char regType = p[9];
+							if (regType == 'v' && (p[10] >= '0' && p[10] <= '9'))
+							{
+								// skip to closing ')'
+								while (p < srcEnd && *p != ')') ++p;
+								if (p < srcEnd) ++p;
+								// trim trailing whitespace we already emitted
+								if (!strippedSource.empty() &&
+									(strippedSource.back() == ' ' || strippedSource.back() == '\t'))
+									strippedSource.pop_back();
+								src = p;
+								continue;
+							}
+						}
+					}
+				}
+
+				strippedSource += *src++;
+			}
+		}
+
 		IncludeHandler includeHandler;
 		ID3DXBuffer *error = NULL;
-		HRESULT result = D3DXCompileShader(m_compileText, m_compileTextLength, &(ms_defines.front()), &includeHandler, "main", target, 0, &compiledShader, &error, NULL);
+		HRESULT result = D3DXCompileShader(strippedSource.c_str(), static_cast<UINT>(strippedSource.size()), &(ms_defines.front()), &includeHandler, "main", target, 0, &compiledShader, &error, NULL);
 
 		//-----------------------------------------------------------------------------------
 		// DBE - I was getting strange Float Invalid Operation Exceptions (0xC0000090) in the 
