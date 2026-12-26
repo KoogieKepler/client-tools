@@ -64,6 +64,8 @@ namespace Direct3d9_VertexShaderDataNamespace
 
 	void getToken(char const *& s, char * d);
 	void skipRestOfTheLine(char const *& s);
+	std::string sanitizeHlslSource(char const * source, size_t length);
+	byte * sanitizeHlslBuffer(byte * data, int & length);
 
 	const Tag TAG_DOT3 = TAG(D,O,T,3);
 
@@ -89,6 +91,7 @@ Direct3d9_VertexShaderDataNamespace::Include::Include(CrcString const &fileName,
 	m_length(file->length()),
 	m_data(file->readEntireFileAndClose())
 {
+	m_data = sanitizeHlslBuffer(m_data, m_length);
 }
 
 // ----------------------------------------------------------------------
@@ -137,9 +140,12 @@ HRESULT Direct3d9_VertexShaderDataNamespace::IncludeHandler::Open(D3DXINCLUDE_TY
 			return STG_E_FILENOTFOUND;
 		}
 
-		*pBytes = file->length();
-		*ppData = file->readEntireFileAndClose();
+		int length = file->length();
+		byte *data = sanitizeHlslBuffer(file->readEntireFileAndClose(), length);
 		delete file;
+
+		*pBytes = static_cast<UINT>(length);
+		*ppData = data;
 	}
 
 	return S_OK;
@@ -154,6 +160,150 @@ HRESULT Direct3d9_VertexShaderDataNamespace::IncludeHandler::Close(LPCVOID data)
 		delete [] (const_cast<byte *>(reinterpret_cast<byte const *>(data)));
 
 	return 0;
+}
+
+// ----------------------------------------------------------------------
+// Rewrites legacy (D3DX9-era) HLSL so the modern compiler accepts it.
+// Applied to both the top-level .vsh text and every #include.
+//
+//  1. ': register(vN)' on vertex-shader INPUT struct members is stripped (X3202).
+//     In vs_2_0+ the vertex declaration binds inputs by semantic.
+//     ': register(cN)' and ': register(bN)' are deliberately NOT touched — they must
+//     match the VSCR_xxx slots in Direct3d9_VertexShaderConstantRegisters.h (which has
+//     gaps, e.g. c46).  Removing them makes the compiler pack constants from c0 and
+//     breaks every SetVertexShaderConstantF call (black screen).
+//
+//  2. '#pragma def(vs, ...)' lines are stripped (D3DX9-only pragma).
+//
+//  3. Identifiers that later HLSL versions reserved as keywords (X3000 "unexpected
+//     token") are renamed by appending '_', e.g. 'PointLight point[4]' in
+//     vertex_shader_constants.inc.  Renaming is applied to every source and include,
+//     so declarations and uses ('lightData.point[0]') stay consistent.  String
+//     literals (#include paths) and preprocessor directive names ('#line') are skipped.
+
+namespace Direct3d9_VertexShaderDataNamespace
+{
+	inline bool isIdentifierStart(char c)
+	{
+		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+	}
+
+	inline bool isIdentifierChar(char c)
+	{
+		return isIdentifierStart(c) || (c >= '0' && c <= '9');
+	}
+
+	bool isReservedInModernHlsl(char const * identifier, size_t length)
+	{
+		static char const * const cs_reserved[] =
+		{
+			"point", "line", "triangle", "lineadj", "triangleadj", "sample"
+		};
+
+		for (size_t i = 0; i < sizeof(cs_reserved) / sizeof(cs_reserved[0]); ++i)
+			if (strlen(cs_reserved[i]) == length && strncmp(cs_reserved[i], identifier, length) == 0)
+				return true;
+
+		return false;
+	}
+}
+
+std::string Direct3d9_VertexShaderDataNamespace::sanitizeHlslSource(char const * const source, size_t const length)
+{
+	std::string result;
+	result.reserve(length + 64);
+
+	char const *       src    = source;
+	char const * const srcEnd = source + length;
+
+	while (src < srcEnd)
+	{
+		// --- copy string literals verbatim (#include "...") ---
+		if (*src == '"')
+		{
+			result += *src++;
+			while (src < srcEnd && *src != '"' && *src != '\n')
+				result += *src++;
+			if (src < srcEnd && *src == '"')
+				result += *src++;
+			continue;
+		}
+
+		// --- strip '#pragma def(vs, ...)' lines ---
+		if (*src == '#')
+		{
+			char const *p = src + 1;
+			while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
+			if ((srcEnd - p) >= 7 && strncmp(p, "pragma", 6) == 0 && (p[6] == ' ' || p[6] == '\t'))
+			{
+				char const *q = p + 7;
+				while (q < srcEnd && (*q == ' ' || *q == '\t')) ++q;
+				if ((srcEnd - q) >= 4 && strncmp(q, "def", 3) == 0 && (q[3] == '(' || q[3] == ' ' || q[3] == '\t'))
+				{
+					while (src < srcEnd && *src != '\n') ++src;
+					continue;
+				}
+			}
+
+			// copy '#' and the directive name untouched so '#line' is never renamed
+			result.append(src, p);
+			src = p;
+			while (src < srcEnd && isIdentifierChar(*src))
+				result += *src++;
+			continue;
+		}
+
+		// --- strip ': register(vN)' only — NOT register(cN) or register(bN) ---
+		if (*src == ':' && src > source && (src[-1] == ' ' || src[-1] == '\t'))
+		{
+			char const *p = src + 1;
+			while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
+			if ((srcEnd - p) >= 11 && strncmp(p, "register(", 9) == 0 && p[9] == 'v' && p[10] >= '0' && p[10] <= '9')
+			{
+				while (p < srcEnd && *p != ')') ++p;
+				if (p < srcEnd) ++p;
+				while (!result.empty() && (result.back() == ' ' || result.back() == '\t'))
+					result.pop_back();
+				src = p;
+				continue;
+			}
+		}
+
+		// --- rename identifiers that are reserved keywords in modern HLSL ---
+		if (isIdentifierStart(*src) && (src == source || !isIdentifierChar(src[-1])))
+		{
+			char const *end = src;
+			while (end < srcEnd && isIdentifierChar(*end)) ++end;
+
+			result.append(src, end);
+			if (isReservedInModernHlsl(src, static_cast<size_t>(end - src)))
+				result += '_';
+
+			src = end;
+			continue;
+		}
+
+		result += *src++;
+	}
+
+	return result;
+}
+
+// ----------------------------------------------------------------------
+
+byte * Direct3d9_VertexShaderDataNamespace::sanitizeHlslBuffer(byte * const data, int & length)
+{
+	if (!data)
+		return data;
+
+	std::string const sanitized = sanitizeHlslSource(reinterpret_cast<char const *>(data), static_cast<size_t>(length));
+	delete [] data;
+
+	length = static_cast<int>(sanitized.size());
+	byte * const result = new byte[sanitized.size() + 1];
+	memcpy(result, sanitized.data(), sanitized.size());
+	result[sanitized.size()] = '\0';
+	return result;
 }
 
 // ----------------------------------------------------------------------
@@ -428,84 +578,9 @@ IDirect3DVertexShader9 * Direct3d9_VertexShaderData::createVertexShader(uint32 t
 			ms_defines.push_back(empty);
 		}
 
-		// Modern HLSL compilers (VS2022 era) reject one old-style annotation:
-		//
-		//  1. ': register(vN)' on vertex-shader INPUT struct members (X3202).
-		//     In vs_2_0+ semantics alone determine the register; this syntax is invalid.
-		//     NOTE: ': register(bN)' (bool registers) and ': register(cN)' (constant
-		//     registers) are NOT stripped — the explicit cN bindings must be preserved
-		//     because the VSCR_xxx enum in Direct3d9_VertexShaderConstantRegisters.h has
-		//     intentional gaps (e.g. c46 is unused; VSCR_textureScroll = 47).  Stripping
-		//     them would cause d3dcompiler to pack constants without gaps, shifting all
-		//     subsequent registers by one and breaking every SetVertexShaderConstantF call.
-		//
-		//  2. '#pragma def(vs, ...)' — a D3DX9-only pragma that newer d3dcompiler may
-		//     misinterpret.  Safe to strip because the HLSL compiler handles float
-		//     literals independently.
-		//
-		// If an X4016 "overlapping register semantics" error appears for a specific .vsh,
-		// fix that shader directly rather than blanket-stripping register(cN) here.
-		std::string strippedSource;
-		{
-			const char *src    = m_compileText;
-			const char *srcEnd = m_compileText + m_compileTextLength;
-			strippedSource.reserve(static_cast<size_t>(m_compileTextLength));
-			while (src < srcEnd)
-			{
-				// --- strip '#pragma def(vs, ...)' lines ---
-				if (*src == '#' && (srcEnd - src) >= 11)
-				{
-					const char *p = src + 1;
-					while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
-					if ((srcEnd - p) >= 9 &&
-						p[0]=='p' && p[1]=='r' && p[2]=='a' && p[3]=='g' && p[4]=='m' &&
-						p[5]=='a' && p[6]==' ')
-					{
-						const char *q = p + 7;
-						while (q < srcEnd && (*q == ' ' || *q == '\t')) ++q;
-						// need at least 4 chars: "def" + one delimiter
-						if ((srcEnd - q) >= 4 && q[0]=='d' && q[1]=='e' && q[2]=='f' &&
-							(q[3]=='(' || q[3]==' ' || q[3]=='\t'))
-						{
-							// skip to end of line
-							while (src < srcEnd && *src != '\n') ++src;
-							continue;
-						}
-					}
-				}
-
-				// --- strip ': register(vN)' only — NOT register(cN) or register(bN) ---
-				if (*src == ':' && (src + 14) <= srcEnd)
-				{
-					const char *p = src;
-					if (p > m_compileText && (*(p-1) == ' ' || *(p-1) == '\t'))
-					{
-						++p; // skip ':'
-						while (p < srcEnd && (*p == ' ' || *p == '\t')) ++p;
-						if ((srcEnd - p) >= 11 &&
-							p[0]=='r' && p[1]=='e' && p[2]=='g' && p[3]=='i' && p[4]=='s' &&
-							p[5]=='t' && p[6]=='e' && p[7]=='r' && p[8]=='(')
-						{
-							char regType = p[9];
-							if (regType == 'v' && (p[10] >= '0' && p[10] <= '9'))
-							{
-								// skip to closing ')'
-								while (p < srcEnd && *p != ')') ++p;
-								if (p < srcEnd) ++p;
-								// trim trailing whitespace we already emitted
-								if (!strippedSource.empty() &&
-									(strippedSource.back() == ' ' || strippedSource.back() == '\t'))
-									strippedSource.pop_back();
-								src = p;
-								continue;
-							}
-						}
-					}
-				}
-
-				strippedSource += *src++;
-			}
-		}
+		// Legacy HLSL is rewritten for the modern compiler; includes get the same
+		// treatment in IncludeHandler::Open.  See sanitizeHlslSource().
+		std::string const strippedSource = sanitizeHlslSource(m_compileText, static_cast<size_t>(m_compileTextLength));
 
 		IncludeHandler includeHandler;
 		ID3DXBuffer *error = NULL;
