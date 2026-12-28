@@ -2762,14 +2762,18 @@ void CuiCombatManager::updateDeferredCombatActions(float deltaTime)
 			processCombatActions(itr, defenderId, updateExpiredOnly);
 		}
 
-		// if there are no more combat actions for this key, remove it
-		combatActions = (*itr).second;
-
-		if (combatActions.begin() == combatActions.end())
+		// if there are no more combat actions for this key, remove it.
+		// erase() invalidates itr, so continue from the iterator it returns;
+		// the old code incremented the erased iterator (undefined behaviour,
+		// caught by the checked x64 Debug STL).
+		if (combatActions.empty())
 		{
-			s_delayedDamageAction.erase(itr);
+			itr = s_delayedDamageAction.erase(itr);
 		}
-		++itr;
+		else
+		{
+			++itr;
+		}
 	}
 }
 

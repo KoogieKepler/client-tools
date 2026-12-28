@@ -162,14 +162,16 @@ std::string & DataTableWriterNamespace::unquotify(std::string &s)
 	{
 		if (*i == '"')
 		{
+			// erase() invalidates i; continue from the iterator it returns
+			// (the character after the removed quote).
 			if ( (i+1) != s.end() && *(i+1) == '"' )
 			{
-				s.erase(i);
+				i = s.erase(i);
 				++i;
 			}
 			else
 			{
-				s.erase(i);
+				i = s.erase(i);
 			}
 		}
 		else
