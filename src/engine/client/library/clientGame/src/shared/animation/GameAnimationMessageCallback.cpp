@@ -335,7 +335,7 @@ void GameAnimationMessageCallback::animationMessageToClientEventCallback(void *c
 			return;
 		}
 
-		const CrcLowerString hardpointName(hardpointName);
+		const CrcLowerString hardpointCrcName(hardpointName);
 
 		//-- Signal client event with same name as animation message name.
 
@@ -354,7 +354,7 @@ void GameAnimationMessageCallback::animationMessageToClientEventCallback(void *c
 			}
 
 			DEBUG_REPORT_LOG(!ms_ignoreFootstepAnimationEvents && ms_logAnimationEvents, ("ANIM: %s firing hardpoint event [%s] at hardpoint [%s].\n", object ? object->getObjectTemplateName() : "invalid object", endHardpointName + 1, hardpointName));
-			IGNORE_RETURN(ClientEventManager::playEvent(CrcLowerString(buffer), object, hardpointName));
+			IGNORE_RETURN(ClientEventManager::playEvent(CrcLowerString(buffer), object, hardpointCrcName));
 		}
 		else
 		{
@@ -364,7 +364,7 @@ void GameAnimationMessageCallback::animationMessageToClientEventCallback(void *c
 			}
 
 			DEBUG_REPORT_LOG(ms_logAnimationEvents, ("ANIM: %s firing hardpoint event [%s] at hardpoint [%s].\n", object ? object->getObjectTemplateName() : "invalid object", endHardpointName + 1, hardpointName));
-			IGNORE_RETURN(ClientEventManager::playEvent(CrcLowerString(endHardpointName + 1), object, hardpointName));
+			IGNORE_RETURN(ClientEventManager::playEvent(CrcLowerString(endHardpointName + 1), object, hardpointCrcName));
 		}
 	}
 	else if ((messageNameLength > cms_swingMessageNamePrefixLength) && (strncmp(cMessageName, cms_swingMessageNamePrefix, cms_swingMessageNamePrefixLength) == 0))
