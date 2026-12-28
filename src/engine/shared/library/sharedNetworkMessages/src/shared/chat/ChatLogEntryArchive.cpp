@@ -9,6 +9,7 @@
 #include "unicodeArchive/UnicodeArchive.h"
 #include "ChatLogEntryArchive.h"
 #include "ChatLogEntry.h"
+#include "sharedNetworkMessages/NetworkMessageTimestamp.h"
 
 //----------------------------------------------------------------------
 namespace Archive
@@ -19,7 +20,10 @@ namespace Archive
 		get(source, target.m_to);
 		get(source, target.m_channel);
 		get(source, target.m_message);
-		get(source, target.m_time);
+		// The wire carries signed 32-bit seconds; time_t is 64-bit on MSVC.
+		int32_t wireTime = 0;
+		get(source, wireTime);
+		target.m_time = wireTime;
 	}
 
 	void put(ByteStream& target, const ChatLogEntry& source)
@@ -28,7 +32,7 @@ namespace Archive
 		put(target, source.m_to);
 		put(target, source.m_channel);
 		put(target, source.m_message);
-		put(target, source.m_time);
+		put(target, NetworkMessageTimestamp::fromTime(source.m_time));
 	}
 }
 
