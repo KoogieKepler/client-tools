@@ -232,7 +232,10 @@ inline typename AutoDeltaMap<KeyType, ValueType, ObjectType>::const_iterator Aut
 		++baselineCommandCount;
 		container.erase(f++);
 		touch();
-		onErase(key, c.value);
+		// Pass the copied key: 'key' may refer to the key stored in the node just
+		// erased (erase(const_iterator &) and clear() pass (*i).first), so it is
+		// dangling here. Matches AutoDeltaSet::erase, which passes c.value.
+		onErase(c.key, c.value);
 	}
 	return f;
 }
