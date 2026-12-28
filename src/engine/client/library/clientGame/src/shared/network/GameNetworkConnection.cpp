@@ -10,6 +10,8 @@
 #include "sharedFoundation/Clock.h"
 #include "sharedFoundation/ExitChain.h"
 #include "sharedNetwork/NetworkSetupData.h"
+#include "sharedNetworkMessages/BaselinesMessage.h"
+#include "sharedNetworkMessages/DeltasMessage.h"
 #include "sharedNetworkMessages/GameNetworkMessage.h"
 #include <map>
 #include <algorithm>
@@ -167,7 +169,47 @@ void GameNetworkConnection::onReceive(const Archive::ByteStream & message)
 
 	ri = message.begin();
 	GameNetworkMessage m(ri);
-	emitMessage(m);
+	try
+	{
+		emitMessage(m);
+	}
+	catch (Archive::ReadException const & readException)
+	{
+		// Name the message that failed to parse: NetworkHandler::dispatch only
+		// knows that some message on the connection overran its buffer, which
+		// makes client/server serialisation mismatches hard to find.
+		char typeBuffer[5] = { 0 };
+		int packageId = -1;
+		std::string target;
+		if (m.isType("BaselinesMessage") || m.isType("DeltasMessage"))
+		{
+			try
+			{
+				Archive::ReadIterator detailIterator = message.begin();
+				if (m.isType("BaselinesMessage"))
+				{
+					BaselinesMessage const detail(detailIterator);
+					ConvertTagToString(detail.getTypeId(), typeBuffer);
+					packageId = detail.getPackageId();
+					target = detail.getTarget().getValueString();
+				}
+				else
+				{
+					DeltasMessage const detail(detailIterator);
+					ConvertTagToString(detail.getTypeId(), typeBuffer);
+					packageId = detail.getPackageId();
+					target = detail.getTarget().getValueString();
+				}
+			}
+			catch (Archive::ReadException const &)
+			{
+			}
+		}
+
+		WARNING(true, ("GameNetworkConnection: read error (%s) handling [%s] (%u bytes) object type [%s] package [%d] target [%s]",
+			readException.what(), m.getCmdName().c_str(), static_cast<unsigned int>(message.getSize()), typeBuffer, packageId, target.c_str()));
+		throw;
+	}
 	m_inboundTrafficBytes += static_cast<long>(message.getSize());
 
 	DEBUG_REPORT_LOG (s_logNetworkTraffic, ("Network: received %i bytes\n", message.getSize()));
