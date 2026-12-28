@@ -176,7 +176,7 @@
       <EnableDpiAwareness>true</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "D:\SWG\client-tools\src\compile\win32\$(ProjectName)\$(Configuration)\$(projectname)_d.exe" "D:\SWG\SWGSource Client v3.0\"</Command>
+      <Command>copy "$(OutDir)$(ProjectName)_d.exe" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -223,8 +223,8 @@
       <EnableDpiAwareness>true</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "D:\SWG\client-tools\src\compile\x64\$(ProjectName)\$(Configuration)\$(projectname)_d.exe" "D:\SWG\SWGSource Client v3.0\"
-copy "D:\SWG\client-tools\src\compile\x64\dpvs\$(Configuration)\dpvs.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
+      <Command>copy "$(OutDir)$(ProjectName)_d.exe" "D:\SWG\SWGSource Client v3.0\"
+copy "$(OutDir)..\..\dpvs\$(Configuration)\dpvs.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Optimized|Win32'">
@@ -358,7 +358,7 @@ copy "D:\SWG\client-tools\src\compile\x64\dpvs\$(Configuration)\dpvs.dll" "D:\SW
       <EnableDpiAwareness>true</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "D:\SWG\client-tools\src\compile\win32\$(ProjectName)\$(Configuration)\$(projectname)_r.exe" "D:\SWG\SWGSource Client v3.0\"</Command>
+      <Command>copy "$(OutDir)$(ProjectName)_r.exe" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -405,8 +405,8 @@ copy "D:\SWG\client-tools\src\compile\x64\dpvs\$(Configuration)\dpvs.dll" "D:\SW
       <EnableDpiAwareness>true</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "D:\SWG\client-tools\src\compile\x64\$(ProjectName)\$(Configuration)\$(projectname)_r.exe" "D:\SWG\SWGSource Client v3.0\"
-copy "D:\SWG\client-tools\src\compile\x64\dpvs\$(Configuration)\dpvs.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
+      <Command>copy "$(OutDir)$(ProjectName)_r.exe" "D:\SWG\SWGSource Client v3.0\"
+copy "$(OutDir)..\..\dpvs\$(Configuration)\dpvs.dll" "D:\SWG\SWGSource Client v3.0\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
