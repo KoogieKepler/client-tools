@@ -208,6 +208,20 @@ void GameNetworkConnection::onReceive(const Archive::ByteStream & message)
 
 		WARNING(true, ("GameNetworkConnection: read error (%s) handling [%s] (%u bytes) object type [%s] package [%d] target [%s]",
 			readException.what(), m.getCmdName().c_str(), static_cast<unsigned int>(message.getSize()), typeBuffer, packageId, target.c_str()));
+
+		// Dump the leading bytes so the failing field can be decoded by hand.
+		{
+			std::string hex;
+			char byteText[4];
+			unsigned char const * const bytes = message.getBuffer();
+			unsigned int const dumpSize = std::min(static_cast<unsigned int>(message.getSize()), 256u);
+			for (unsigned int i = 0; i < dumpSize; ++i)
+			{
+				snprintf(byteText, sizeof(byteText), "%02x ", bytes[i]);
+				hex += byteText;
+			}
+			WARNING(true, ("GameNetworkConnection: bytes [%s]", hex.c_str()));
+		}
 		throw;
 	}
 	m_inboundTrafficBytes += static_cast<long>(message.getSize());
