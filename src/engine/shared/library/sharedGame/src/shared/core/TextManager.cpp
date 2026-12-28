@@ -120,7 +120,7 @@ void TextManagerNamespace::getAppropriateWord(Unicode::String &text)
 			// Sub-string search time for words that are listed for sub-string searches
 
 			Unicode::String lowerText(Unicode::toLower(text));
-			unsigned int findStartPosition = 0;
+			Unicode::String::size_type findStartPosition = 0;
 
 			for (;;)
 			{
@@ -137,7 +137,7 @@ void TextManagerNamespace::getAppropriateWord(Unicode::String &text)
 						continue;
 					}
 
-					unsigned int index = lowerText.find(cussWord, findStartPosition);
+					Unicode::String::size_type const index = lowerText.find(cussWord, findStartPosition);
 
 					if (index != Unicode::String::npos)
 					{
@@ -296,7 +296,10 @@ Unicode::String TextManager::filterText(Unicode::String const &text)
 {
 	Unicode::String result(text);
 	Unicode::String::const_iterator iterText = text.begin();
-	int startIndex = Unicode::String::npos;
+	// Unicode::String::npos is 64-bit on x64; keep the index as size_t so the
+	// "no word started" sentinel compares correctly (it was an int cast to
+	// unsigned, which never equals the 64-bit npos).
+	Unicode::String::size_type startIndex = Unicode::String::npos;
 	int currentIndex = 0;
 
 	{
@@ -308,15 +311,15 @@ Unicode::String TextManager::filterText(Unicode::String const &text)
 		{
 			Unicode::unicode_char_t const character = (*iterText);
 
-			if (   (static_cast<unsigned>(startIndex) == Unicode::String::npos)
+			if (   (startIndex == Unicode::String::npos)
 			    && isAlpha(character))
 			{
 				startIndex = currentIndex;
 			}
-			else if (   (static_cast<unsigned>(startIndex) != Unicode::String::npos)
+			else if (   (startIndex != Unicode::String::npos)
 				     && !isAlpha(character))
 			{
-				checkText(result, startIndex, currentIndex);
+				checkText(result, static_cast<int>(startIndex), currentIndex);
 
 				startIndex = Unicode::String::npos;
 			}
@@ -326,9 +329,9 @@ Unicode::String TextManager::filterText(Unicode::String const &text)
 
 		// Possibly check the last word
 
-		if (static_cast<unsigned>(startIndex) != Unicode::String::npos)
+		if (startIndex != Unicode::String::npos)
 		{
-			checkText(result, startIndex, currentIndex);
+			checkText(result, static_cast<int>(startIndex), currentIndex);
 		}
 	}
 
@@ -345,15 +348,15 @@ Unicode::String TextManager::filterText(Unicode::String const &text)
 		{
 			Unicode::unicode_char_t const character = (*iterText);
 
-			if (   (static_cast<unsigned>(startIndex) == Unicode::String::npos)
+			if (   (startIndex == Unicode::String::npos)
 			    && character != static_cast<Unicode::unicode_char_t>(' '))
 			{
 				startIndex = currentIndex;
 			}
-			else if (   (static_cast<unsigned>(startIndex) != Unicode::String::npos)
+			else if (   (startIndex != Unicode::String::npos)
 			         && character == static_cast<Unicode::unicode_char_t>(' '))
 			{
-				checkText(result, startIndex, currentIndex);
+				checkText(result, static_cast<int>(startIndex), currentIndex);
 
 				startIndex = Unicode::String::npos;
 			}
@@ -363,9 +366,9 @@ Unicode::String TextManager::filterText(Unicode::String const &text)
 
 		// Possibly check the last word
 
-		if (static_cast<unsigned>(startIndex) != Unicode::String::npos)
+		if (startIndex != Unicode::String::npos)
 		{
-			checkText(result, startIndex, currentIndex);
+			checkText(result, static_cast<int>(startIndex), currentIndex);
 		}
 	}
 

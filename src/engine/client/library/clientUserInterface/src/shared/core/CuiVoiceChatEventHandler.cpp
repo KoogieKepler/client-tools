@@ -71,7 +71,7 @@ namespace VivoxUtils
 		//@TODO: this should look up the name based on the vivox account
 		// and ask the server for the proper name if we don't know it already
 		speaker.displayName = participant.sAccount;
-		uint32 pos = speaker.displayName.find_last_of('.');
+		std::string::size_type pos = speaker.displayName.find_last_of('.');
 		if(pos != speaker.displayName.npos && pos + 1 < speaker.displayName.size())
 		{
 			speaker.displayName = speaker.displayName.substr(pos + 1);

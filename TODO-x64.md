@@ -66,12 +66,12 @@ Confirmed fixed in-game (x64 Debug, `rasterMajor=7`): loose override removed + s
 
 First end-to-end run of the x64 Debug client against the Docker server: login, galaxy selection and the character creation screen all work. Found while on the character creation screen:
 
-### 1. Character model renders as stretched spikes on the creation screen — ✅ cause found
+### 1. Character model renders as stretched spikes on the creation screen — ✅ fixed
 
 - **Symptom:** the preview avatar is a cluster of long stretched polygons (spikes) around the pedestal instead of a body. Changing species doesn't fix it. Static meshes (pedestal, backdrop) render correctly, so only skinned (animated) meshes seem affected.
 - **Cause:** the 64-bit commit `d09aecb6a` ported `sse_xf_matrix_3x4` (`sharedMath/src/shared/Transform.cpp`, the SSE implementation of `Transform::multiply`) from naked x86 asm to SSE intrinsics. The port broadcast the translation `left[i][3]` to **all four lanes** with `_mm_set1_ps`. The original asm (`movss` + `shufps 0x15`) added it to lane 3 only (`[0 0 0 L3]`). Every multiplied transform therefore had its row translation added into the rotation/scale columns. The skeleton builds each bone's `jointToRoot` and `bindPoseModelToRoot` by chained multiplies, so the error compounds down the bone hierarchy and skinned vertices are flung into spikes. `TRY_FOR_SSE` is `WIN32` here and `canDoSseMath()` is true, so the Win32 build has had this bug since `d09aecb6a` too.
 - **Ruled out:** the software skinning C++ fallback (`SoftwareBlendSkeletalShaderPrimitive.cpp`, used on x64 because its SSE asm is `_M_IX86`-only). The struct layouts (`SourceVertex` 36 bytes, `TransformData`, `Dot3Vector`) are pointer-free and identical on x86/x64, and the blend maths is correct. `SseMath`'s skinning/rotate functions (also ported to intrinsics) have no callers; only `canDoSseMath()` is used.
-- **Fix:** (uncommitted, 2026-12-28) `t = _mm_set_ps(L[3], 0, 0, 0)`. Builds clean; **needs an in-game test** of the character creation screen. `sharedMath` is shared, so mirror in the server repo. If anything still looks off, compare `sse_xf_matrix_3x4` with `xf_matrix_3x4` on random input in a debug check.
+- **Fix:** ✅ `7824afc04`: `t = _mm_set_ps(L[3], 0, 0, 0)`. Confirmed in-game: the avatar renders correctly. **Still to do:** mirror in the server repo (`sharedMath` is shared).
 
 ### 2. Crash: changing outfit on the character creation screen — ✅ cause found
 
@@ -91,6 +91,12 @@ First end-to-end run of the x64 Debug client against the Docker server: login, g
 - **Where they come from (this run):** startup data warnings, about 70 lines that the Win32 client also shows (`ship_components.tab` heron QA rows, commodities alias notes, missing mahjong/knowledgebase tables, duplicate expertise rows, invalid `undead` mood/socials, invalid StringIds), plus about 25 `Hairstyles: No PTMP form for 'object/creature/player/shared_<species>_<gender>.iff'` on the character creation screen, plus Bink/NPClient load failures.
 - **Action:** mostly data noise, not x64 bugs. Worth checking: the `Hairstyles: No PTMP form` warnings line up with the broken character-creation avatar (issue 1). Confirm whether the Win32 client prints them too. If it doesn't, the hairstyle/PTMP template reader is a 64-bit suspect. Optionally drop `RF_dialog` from the summary so exit doesn't block on a dialog.
 
+### 5. Crash: `std::out_of_range` ("invalid string position") on loading into the world — ✅ fixed (uncommitted)
+
+- **Symptom:** unhandled `std::out_of_range` from `u16string::substr` in `TextManagerNamespace::checkText` (`TextManager.cpp:221`) ← `TextManager::filterText` ← `CuiSpatialChatManager::processMessage` ← `PlayerCreatureController::handleMessage`. This was the first spatial chat message received in-world.
+- **Cause (64-bit `npos`):** `filterText` held its "no word started" sentinel as `int startIndex = npos` and tested `static_cast<unsigned>(startIndex) == npos`. On x64 `npos` is `0xFFFFFFFFFFFFFFFF`, but `unsigned(-1)` zero-extends to `0x00000000FFFFFFFF`, so the test was never true. At the first non-letter, `checkText(result, -1, …)` called `substr(-1)`. Any chat containing a space or punctuation crashed. The same file's profanity search stored `find()` in an `unsigned int`, so "not found" counted as found and `text[index + i]` would have written out of range.
+- **Fix:** `TextManager.cpp` (sharedGame) uses `Unicode::String::size_type` for `startIndex`, `findStartPosition` and `index`. The same pattern (`uint32 x = s.find(...); x != npos`) is fixed in `RemoteDebug.cpp` (sharedDebug, three `while` loops plus `baseIndex`/`oldRestIndex`), `CuiVoiceChatEventHandler.cpp` and `CuiVoiceChatManager.h`. Both shared libraries need mirroring in the server repo. **Not fixed:** `CoreWeaponExporterTool.cpp:420,1003` (a tool, not the client).
+
 ---
 
 ## Bug-Hunting Process (Memory & 64-bit Bugs)
@@ -104,6 +110,8 @@ The `AutoDeltaMap` crash was a use-after-free that the x86 build survived by luc
 2. **Full page heap (cheap fallback, needs the switch from step 1).** `gflags /p /enable SwgClient_d.exe /full` puts each allocation on its own page, so overruns and use-after-free fault immediately. No compiler changes; slower and memory-hungry.
 3. **Targeted 64-bit audits (sanitizers won't find these):**
    - **Serialization:** `Archive::put`/`get` and network messages using `size_t`, `long`, pointers or `time_t`. These changed size or meaning on x64 and must match the server byte-for-byte. Highest priority, because messages are shared with the server.
+   - **`npos` in 32-bit variables:** a `find()` result or `npos` sentinel stored in `unsigned`/`uint32`/`DWORD` (or cast to `unsigned`) never equals the 64-bit `npos` (issue 5). Plain `int` is fine, because `-1` sign-extends. Grep: `(unsigned|uint32|DWORD)\s+\w+\s*=.*\.find`, `static_cast<unsigned>(…) [!=]= …npos`. The obvious cases are fixed; MSVC `C4267` on a `find()` line is the tell for the rest.
+   - **Hand-ported asm → intrinsics:** `d09aecb6a` converted `sse_xf_matrix_3x4` and `SseMath` from x86 asm and got the translation lane wrong (issue 1). Review any other such port against the original asm line by line, or test it against the C++ fallback on random inputs.
    - **Pointer↔integer casts:** the `C4311`/`C4312`/`C4302` warnings (see Medium section below).
    - **x64-only code paths:** grep `_M_IX86`, `_WIN64`, `__asm`, `TRY_FOR_SSE`. Fallback branches that x86 never ran (e.g. software skinning, issue 1) are untested code.
 4. **Static analysis (lower priority, noisy):** MSVC `/analyze` with lifetime checks (`C26815`/`C26816` dangling pointers) per library, starting with `archive`, `sharedFoundation` and `clientGame`.

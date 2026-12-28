@@ -45,7 +45,7 @@ public:
 			:name(_name), displayName(_name), uri(_uri), password(_password), shortlistRemovable(_shortlistRemovable), hasModeratorPowers(_hasModeratorPowers)
 		{
 			//@TODO: the display name really aught to be passed down from the server properly
-			uint32 pos = displayName.find_last_of('.');
+			std::string::size_type pos = displayName.find_last_of('.');
 			if(pos != displayName.npos && pos + 1 < displayName.size())
 			{
 				displayName = displayName.substr(pos + 1);
