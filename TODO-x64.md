@@ -97,6 +97,14 @@ First end-to-end run of the x64 Debug client against the Docker server: login, g
 - **Cause (64-bit `npos`):** `filterText` held its "no word started" sentinel as `int startIndex = npos` and tested `static_cast<unsigned>(startIndex) == npos`. On x64 `npos` is `0xFFFFFFFFFFFFFFFF`, but `unsigned(-1)` zero-extends to `0x00000000FFFFFFFF`, so the test was never true. At the first non-letter, `checkText(result, -1, …)` called `substr(-1)`. Any chat containing a space or punctuation crashed. The same file's profanity search stored `find()` in an `unsigned int`, so "not found" counted as found and `text[index + i]` would have written out of range.
 - **Fix:** `TextManager.cpp` (sharedGame) uses `Unicode::String::size_type` for `startIndex`, `findStartPosition` and `index`. The same pattern (`uint32 x = s.find(...); x != npos`) is fixed in `RemoteDebug.cpp` (sharedDebug, three `while` loops plus `baseIndex`/`oldRestIndex`), `CuiVoiceChatEventHandler.cpp` and `CuiVoiceChatManager.h`. Both shared libraries need mirroring in the server repo. **Not fixed:** `CoreWeaponExporterTool.cpp:420,1003` (a tool, not the client).
 
+### 6. Crash: `vector subscript out of range` opening the quest journal in the tutorial — ✅ fixed (uncommitted)
+
+- **Symptom:** debug assertion in `vector::operator[]` from `UITextStyle::FindLocationFromCharacter` (`UITextStyle.cpp:1137`) ← `UIText::FindCaratPos` ← `SetCursorPoint` ← `UIText::CopyPropertiesFrom` ← `UIPage::DuplicateInto` while `CuiMediatorFactory` created `SwgCuiQuestJournal`. A server message opened the journal during the NPE tutorial.
+- **Cause (original SOE off-by-one, not 64-bit specific):** `LinePointers` has one entry per line plus a tail `s.end()` entry. `FindLocationFromCharacter` looped to `i < size()` and read `LinePointers[i + 1]`, one past the end, whenever the cursor index was beyond the text (`CopyPropertiesFrom` copies the template's cursor point). The sibling `FindCharacterFromLocation` correctly uses `size() - 1`. The old release STL didn't check indexes; the x64 Debug STL does.
+- **Fix:** loop over `size() - 1` lines (`src/external/3rd/library/ui/src/win32/UITextStyle.cpp`). Client-only.
+
+**Tutorial (NPE) note:** with the server's `newbieTutorialEnabled=1` and `startPlanet=tutorial` (set in the Docker container only), new characters load into `terrain/tutorial.trn` (the station hangar) on the x64 client.
+
 ---
 
 ## Bug-Hunting Process (Memory & 64-bit Bugs)

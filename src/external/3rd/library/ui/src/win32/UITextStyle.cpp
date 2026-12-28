@@ -1122,16 +1122,20 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 const UIPoint        UITextStyle::FindLocationFromCharacter ( Alignment align, const UIStringConstIteratorVector & LinePointers,
 	                                                    const std::vector<long> & LineWidths, const UIPoint & loc, const UISize & size, int indexToFind) const
 {	
-	long FirstLineIndex = 0;
-	size_t LastLineIndex  = LinePointers.size () + 1;
-	
+	// LinePointers holds one entry per line plus a terminating end entry, so
+	// there are size() - 1 lines and LinePointers[i + 1] must stay in range.
+	// The original bound (size() + 1, i.e. i < size()) read one past the end
+	// whenever indexToFind lay beyond the text, e.g. a stale cursor point
+	// copied by UIText::CopyPropertiesFrom.
+	size_t const lineCount = LinePointers.empty () ? 0 : LinePointers.size () - 1;
+
 	int ch_index = 0;
 
 	RenderLineData rld (0, align, loc, size.x, 0, 0, UIColor::white);
 	rld.truncateElipsis = false;
 	rld.selection       = false;
 
-	for (long i = FirstLineIndex; i < (LastLineIndex - 1) && ch_index < indexToFind; ++i)
+	for (size_t i = 0; i < lineCount && ch_index < indexToFind; ++i)
 	{
 		UIString::const_iterator CurrentChar = LinePointers[i];
 		UIString::const_iterator NextLine    = LinePointers[i+1];
