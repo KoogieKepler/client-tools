@@ -76,7 +76,37 @@ First end-to-end run of the x64 Debug client against the Docker server: login, g
 
 - **Symptom:** unhandled `std::length_error` from `std::string` copy-construction in `CreatureObject::commandsOnErase` (`CreatureObject.cpp:6333`). Call stack: `SwgCuiAvatarSimple::selectClothes` → `PlayerCreationManagerClient::setupPlayer` → `CreatureObject::clientRevokeSkill` → `clientRevokeCommand("private_artisan_novice")` → `AutoDeltaMap::erase`.
 - **Cause (use-after-free, not 64-bit specific):** `clientRevokeCommand` calls `m_commands.erase(found)`. The iterator overload in `src/external/ours/library/archive/src/shared/AutoDeltaMap.h` forwards `erase((*i).first)`, a **reference to the key stored in the map node**. `erase(const KeyType & key)` then calls `container.erase(f++)`, which frees the node, and only afterwards calls `onErase(key, c.value)` with the dangling reference. The callback copies a freed string and reads a garbage length. The x86 build was probably saved by the freed bytes happening to still hold the old string.
-- **Fix:** in `AutoDeltaMap::erase(const KeyType &)`, pass the copied key to the callback, `onErase(c.key, c.value)`, or copy the key before erasing. `archive` is shared with the server repo, so mirror the fix there; the server has the same latent bug.
+- **Fix:** ✅ `e32563245`: `AutoDeltaMap::erase(const KeyType &)` now passes the copied key, `onErase(c.key, c.value)`. This also fixes `clear()`. **Still to do:** mirror in the server repo (`archive` is shared). Retest the outfit change in-game.
+
+### 3. Crash on exit: access violation in `MemoryManager::~MemoryManager`
+
+- **Symptom:** after the normal shutdown output, `0xC0000005` writing `0x24` in `ntdll` from `_Mtxlock` ← `std::_Lockit` ← `_Iterator_base12::_Adopt` ← `vector<PixCounter::Counter*>::end()` ← `PixCounter::Counter::disable()` (`PixCounter.cpp:223`) ← `MemoryManager::~MemoryManager()` (`MemoryManager.cpp:646`) ← atexit destructor for `ms_memoryManagerInstance`.
+- **Cause (static destruction order):** `ms_memoryManagerInstance` uses `#pragma init_seg(compiler)` (`OsNewDel.cpp`), so it's constructed first and **destroyed last**. Its destructor calls `disable()` on its four `PixCounter::ResetInteger` counters (`PRODUCTION == 0` only). `disable()` searches the global `PixCounterNamespace::ms_counters` vector, which has already been destroyed, along with the debug STL's iterator lock (`_Lockit`). `PixCounterNamespace::remove()` (via `ExitChain`) already empties that vector at normal shutdown, so the counters are no longer registered by then.
+- **Fix options:** (a) in `~MemoryManager`, skip the `disable()` calls; the registry is already gone. (b) Make `PixCounter::Counter::disable()` a no-op once `PixCounterNamespace::remove()` has run (set a `ms_removed` flag). (b) is more robust, since any counter that outlives `PixCounter` is safe then. Both files are `shared*`, so mirror in the server repo.
+
+### 4. "110 warnings logged" at exit
+
+- **What it is:** not new warnings at exit. `SetupSharedFoundation.cpp:299` reports the total number of `WARNING` calls for the whole session (`GetNumberOfWarnings()`) with `RF_print | RF_log | RF_dialog`, so it may also pop up a dialog.
+- **Where they come from (this run):** startup data warnings, about 70 lines that the Win32 client also shows (`ship_components.tab` heron QA rows, commodities alias notes, missing mahjong/knowledgebase tables, duplicate expertise rows, invalid `undead` mood/socials, invalid StringIds), plus about 25 `Hairstyles: No PTMP form for 'object/creature/player/shared_<species>_<gender>.iff'` on the character creation screen, plus Bink/NPClient load failures.
+- **Action:** mostly data noise, not x64 bugs. Worth checking: the `Hairstyles: No PTMP form` warnings line up with the broken character-creation avatar (issue 1). Confirm whether the Win32 client prints them too. If it doesn't, the hairstyle/PTMP template reader is a 64-bit suspect. Optionally drop `RF_dialog` from the summary so exit doesn't block on a dialog.
+
+---
+
+## Bug-Hunting Process (Memory & 64-bit Bugs)
+
+The `AutoDeltaMap` crash was a use-after-free that the x86 build survived by luck. More are likely. SWG's own `MemoryManager` takes over all `new`/`delete` (`OsNewDel.cpp`), reuses freed blocks quickly and hides bad frees (`tryFree`), so dangling reads usually return plausible stale data. Standard Windows tools can't see inside its heap either. Do these in order:
+
+1. **AddressSanitizer build (highest value).** Add an x64 configuration with `/fsanitize=address`. It stops at the faulting access with full stacks for use-after-free, overflows and double frees.
+   - Needs a build switch that routes `new`/`delete` to the CRT (bypass the `OsNewDel.cpp` overrides and `MemoryManager`). Check whether the old `DISABLE_MEMORY_MANAGER` path still builds.
+   - ASan is incompatible with `/RTC1`, `/ZI` (edit-and-continue) and incremental linking, so make it a separate configuration, not a change to Debug.
+   - Expect a 2–3× slowdown, which is fine for login, character creation and in-world testing.
+2. **Full page heap (cheap fallback, needs the switch from step 1).** `gflags /p /enable SwgClient_d.exe /full` puts each allocation on its own page, so overruns and use-after-free fault immediately. No compiler changes; slower and memory-hungry.
+3. **Targeted 64-bit audits (sanitizers won't find these):**
+   - **Serialization:** `Archive::put`/`get` and network messages using `size_t`, `long`, pointers or `time_t`. These changed size or meaning on x64 and must match the server byte-for-byte. Highest priority, because messages are shared with the server.
+   - **Pointer↔integer casts:** the `C4311`/`C4312`/`C4302` warnings (see Medium section below).
+   - **x64-only code paths:** grep `_M_IX86`, `_WIN64`, `__asm`, `TRY_FOR_SSE`. Fallback branches that x86 never ran (e.g. software skinning, issue 1) are untested code.
+4. **Static analysis (lower priority, noisy):** MSVC `/analyze` with lifetime checks (`C26815`/`C26816` dangling pointers) per library, starting with `archive`, `sharedFoundation` and `clientGame`.
+5. **Playtest checklist:** dynamic tools only find bugs in code that runs. Keep a short repeatable script and run it under the ASan build after major changes: login → galaxy → character creation (every species, gender, outfit, hair, slider) → create → zone in → move/run/jump → chat → open the main UI windows → logout/exit.
 
 ---
 
