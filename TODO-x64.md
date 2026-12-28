@@ -6,23 +6,16 @@ Outstanding items from the x64 upgrade work. Fixed items have been removed; `git
 
 ## Open Runtime Issues
 
-### Crash: `cannot increment value-initialized map/set iterator` in combat — fixed (`79690b741`), needs retest
+### Stormtrooper fire animation is sometimes null (tutorial combat) — low priority
 
-- **Symptom:** debug assertion in `_Tree_const_iterator::operator++` from `CuiCombatManager::updateDeferredCombatActions` (`CuiCombatManager.cpp:2772`). A tutorial stormtrooper attacked the player and its combat fly-text expired (`validateCombatActionText() found text - that was never removed`).
-- **Cause (original SOE bug, not 64-bit specific):** once a `(attacker, defender)` key's action list was empty, the loop did `s_delayedDamageAction.erase(itr); ++itr;`, incrementing an erased iterator. The checked Debug STL catches it. Release would walk freed memory.
-- **Fix:** `itr = s_delayedDamageAction.erase(itr)`, else `++itr`. A source-wide grep for the same `erase(it); ++it;` pattern found one more case, `DataTableWriter::unquotify` (sharedUtility, a `std::string` iterator). Fixed the same way. `sharedUtility` is shared, so mirror it in the server repo.
-- **Why the action expired at all:** see "Stormtrooper fire animation is null" below.
+- **Log:** `tried to detach non-attached object/weapon/ranged/carbine/shared_carbine_e11.iff`, then `Got null animation for attacker's action from script [playback/fire_projectiles.pst]` and `FireSetupActionTemplate: failed to retrieve fire-related info`.
+- **Assessment:** happens while the trooper swaps weapons; most likely a timing glitch in the original game rather than an x64 bug. The combat action then expires after 10 seconds, which no longer crashes (`79690b741`).
+- **Check (if it bothers us):** whether the Win32 client shows the same warnings in the same fight.
 
-### Stormtrooper fire animation is null (tutorial combat)
+### Chat room with id 0 — fixed server-side, verify in game
 
-- **Log:** `appearance/hum_m.sat: tried to detach non-attached object/weapon/ranged/carbine/shared_carbine_e11.iff`, then `skeletal appearance had to report a container change back to object [shared_dressed_stormtrooper_m.iff]`, then `Got null animation for attacker's action from script [playback/fire_projectiles.pst]`, with an `AN:` dump that shows both animation channels `NULL` and `FireSetupActionTemplate: failed to retrieve fire-related info`.
-- **Effect:** no projectile, and the combat action is never completed, so it only clears on the 10-second expiry path that crashed above.
-- **Check:** whether the Win32 client shows the same warnings in the same tutorial fight. If it doesn't, suspect the x64 animation path: the skeletal animation controller or channel set-up, or the weapon attach/container-change notification.
-
-### Chat room with id 0
-
-- **Log:** `Inserted a room with zero id: 0, SWG.swg.system` (twice), then `received ChatOnEnteredRoom but room [0] doesn't exist on client`.
-- **Check:** whether this is a server or stationapi config issue (no system room id assigned), or a client-side deserialisation problem. The client and server must agree on the `ChatRoomData` layout byte for byte (see the serialisation audit below).
+- **Log:** `Inserted a room with zero id: 0, SWG.swg.system`, then `received ChatOnEnteredRoom but room [0] doesn't exist on client`.
+- **Fix:** stationapi `6d1833b`, rebuilt in the container. Confirm the warnings are gone on the next login.
 
 ### "110 warnings logged" at exit
 
@@ -33,9 +26,9 @@ Outstanding items from the x64 upgrade work. Fixed items have been removed; `git
 
 ### Retests
 
-- **Clean exit** after the `PixCounter` fix (`996c6604c`).
-- **Quest journal** in the tutorial (`5fd5cfb1f`).
-- **Tutorial combat** after the `CuiCombatManager` fix.
+- **Container deltas** after the archive count fix (`d76442a40`): the space jump is confirmed. Still worth a pass over inventory, buffs, skills, waypoints and quests, since every container count path changed.
+- **Wire timestamps:** buff builder (Entertainer buffs), image designer and the chat log request now send and read 32-bit start times, as the server does. They read 8 bytes before, which broke those messages.
+- **Hardpoint animation events:** footstep and hit effects now get a real hardpoint name. Watch for effects appearing on the right hand, weapon or feet.
 
 ---
 
@@ -48,6 +41,11 @@ These files are also built by the server (`swg-main/src`), so the same fixes nee
 - `sharedMath/Transform.cpp`: SSE `multiply` translation lane (`7824afc04`).
 - `sharedGame/TextManager.cpp` and `sharedDebug/RemoteDebug.cpp`: `npos` held in 32-bit variables (`a26f5d55d`).
 - `sharedUtility/DataTableWriter.cpp`: `erase()` iterator invalidation (`79690b741`).
+- `archive/AutoDeltaSet.h`: `setOnErase`/`setOnInsert` stored the inherited `owner` member instead of the parameter (`d76442a40`). Check whether the server copy has the same rename.
+
+Optional, log text only: the printf format fixes in the shared files `SetupSharedFoundation.cpp`, `DataLint.cpp`, `MatchMakingId.cpp` and `LocalizedStringTableReaderWriter.cpp` (the last one also logged the wrong id for a duplicate name).
+
+The server's `archive` library has diverged from this one: it already writes counts with its own `ArchiveCount::fromSize`. So the `size_t` count fix in `d76442a40` doesn't need copying, and the other archive fixes above have to be merged by hand rather than copied file for file.
 
 Then bump the `src` submodule in `swg-main`.
 
@@ -75,7 +73,7 @@ Then bump the `src` submodule in `swg-main`.
 
 ## Bug-Hunting Process (Memory & 64-bit Bugs)
 
-So far several original SOE bugs have surfaced, exposed by the checked Debug STL: a use-after-free (`AutoDeltaMap`), off-by-one indexing (`UITextStyle`) and an erased iterator (`CuiCombatManager`). Two real 64-bit bugs have also turned up: `npos` truncation and a hand-ported SSE translation lane. More are likely. SWG's `MemoryManager` takes over all `new`/`delete` (`OsNewDel.cpp`), reuses freed blocks quickly and hides bad frees (`tryFree`), so dangling reads usually return plausible stale data. Do these in order:
+So far several original SOE bugs have surfaced, exposed by the checked Debug STL: a use-after-free (`AutoDeltaMap`), off-by-one indexing (`UITextStyle`), an erased iterator (`CuiCombatManager`) and a `CrcLowerString` built from itself (`GameAnimationMessageCallback`, found by the format audit). Three real 64-bit bugs have also turned up: `npos` truncation, a hand-ported SSE translation lane, and a `size_t` archive overload that also matched `uint64` on Win64 and read 64-bit network fields as 4 bytes (the space crash). More are likely. SWG's `MemoryManager` takes over all `new`/`delete` (`OsNewDel.cpp`), reuses freed blocks quickly and hides bad frees (`tryFree`), so dangling reads usually return plausible stale data. Do these in order:
 
 1. **AddressSanitizer build (highest value).** Add an x64 configuration with `/fsanitize=address`.
    - Needs a build switch that routes `new`/`delete` to the CRT, bypassing the `OsNewDel.cpp` overrides and `MemoryManager`. Check whether the old `DISABLE_MEMORY_MANAGER` path still builds.
@@ -83,28 +81,20 @@ So far several original SOE bugs have surfaced, exposed by the checked Debug STL
    - Expect a 2–3× slowdown.
 2. **Full page heap (fallback, needs the switch from step 1):** `gflags /p /enable SwgClient_d.exe /full`.
 3. **Targeted audits (sanitizers won't find these):**
-   - **Serialisation:** `Archive::put`/`get` and network messages that use `size_t`, `long`, pointers or `time_t`. They must match the server byte for byte. Highest priority.
+   - **Serialisation (done 2026-12-29):** compared every shared message and archive library with the server.
+     - `long` is 4 bytes on Win64 and matches the server's `int32_t`/`uint32_t`. Nothing archives a pointer.
+     - `time_t` was the one mismatch (buff builder, image designer, chat log). It now goes through `NetworkMessageTimestamp`, as on the server.
+     - The `size_t` overloads are gone; use `putSize`/`getSize` for 32-bit counts. New message fields must use fixed-width types.
+     - A `GameNetworkConnection` parse failure logs the message name and a hex dump.
    - **`npos` in 32-bit variables:** search for `(unsigned|uint32|DWORD)\s+\w+\s*=.*\.find` and for `static_cast<unsigned>(…) [!=]= …npos`. A `C4267` warning on a `find()` line is the tell. Not fixed: `CoreWeaponExporterTool.cpp:420,1003` (a tool, not the client).
    - **Container erase in loops:** `erase(it)` followed by a use of `it`. The single-line `erase(it); ++it;` form is fixed everywhere. Variants where the increment is in a `for` header or further down the loop body have not been searched.
    - **Hand-ported asm → intrinsics:** compare any other port from `d09aecb6a` against the original asm, or test it against the C++ fallback.
-   - **Pointer↔integer casts:** `C4311`/`C4312`/`C4302` (see Medium below).
+   - **Pointer↔integer casts:** none left in the client build. Watch for new `C4311`/`C4312`/`C4302` warnings.
    - **x64-only code paths:** search for `_M_IX86`, `_WIN64`, `__asm` and `TRY_FOR_SSE`. Fallbacks that x86 never ran are untested.
 4. **Static analysis:** MSVC `/analyze` lifetime checks (`C26815`/`C26816`) per library, starting with `archive`, `sharedFoundation` and `clientGame`.
 5. **Playtest checklist:** login → galaxy → character creation (every species, gender, outfit, hair, slider) → create → tutorial (quest journal, combat) → move/run/jump → chat → open the main UI windows → logout/exit.
 
 ---
-
-## Medium — Pointer Truncation & Format Warnings (x64 Debug build, 2026-12-26)
-
-Warning totals: C4267 ×679, C4244 ×361, C4456 ×217, LNK4272 ×133, C4005 ×81, C4311 ×53, C4477 ×33, C4840 ×28, C4312 ×13. Most are noise. These are real x64 hazards that break once addresses exceed 4 GB:
-
-- **libxml:** ~50× C4311/C4312 casts between `xmlChar*`/`void*` and `long`, which is 32-bit on Win64. Locations: `valid.c`, `tree.c:3115,3420`, `xmlIO.c:297,312,325,1989,2044`, `SAX.c:1239`, `xmlmemory.c:349`. Use `intptr_t`, or replace the vendored libxml.
-- **dpvs:** `dpvsMemory.cpp:148,149,274,275` cast `UINT32*` to `UINT32` in debug guard code.
-- **Bink:** `BinkTreeFileIO.cpp:37,43,56,66` store an `AbstractFile*` in an `unsigned int`. (Bink itself is x86-only.)
-- **`VoidBindSecond.h:48`:** C4312 `int` → pointer cast.
-- **printf formats (C4477/C4840/C4313):** for example, `SetupSharedFoundation.cpp:63` prints a `PVOID` with `%x`. Use `%p`, `%zu` or `%llx`. Passing a non-POD argument through varargs (C4840) is UB.
-- **LNK4281:** DLL base address `0x62A00000` is below 4 GB. Move it above 4 GB or remove fixed bases.
-- **LNK4217:** `xmlFree` is imported by `sharedXml` but defined in the static `libxml2.lib`. Fix the `LIBXML_STATIC`/dllimport mismatch.
 
 ---
 
@@ -125,27 +115,6 @@ Warning totals: C4267 ×679, C4244 ×361, C4456 ×217, LNK4272 ×133, C4005 ×81
 
 ---
 
-## Dead Entries — Safe to Remove from `AdditionalDependencies`
+## Dead Library Entries in Tool Projects
 
-These libraries raise `LNK4272` on x64, and nothing in the x64 build references them:
-
-- **Alienbrain:** `NxN_alienbrain_XDK_110_D.lib`, `NxN_alienbrain_XDK_122.lib`, `NxN_alienbrain_XDK_123_D.lib`
-- **ATI Compress:** `AtiDXTC.lib`, `ATI_Compress.lib`
-- **ATL/MFC VS2005:** `atldload.lib`, `atlsd.lib`, `eafxisd.lib`, `atl.lib`, `EAFXISD.lib`, `MFCM80D.lib`, `MFCM80UD.lib`, `MFCS80D.lib`, `MFCS80UD.lib`, `NafxcWD.lib`, `NAFXISD.lib`, `UafxcWD.lib`, `mfc80d.lib`, `mfc80ud.lib`, `mfcdload.lib`, `mfcs80d.lib`, `mfcs80ud.lib`, `nafxcwd.lib`, `nafxisd.lib`, `uafxcwd.lib`
-- **Bink:** `binkw32.lib`
-- **Deja Insight:** `DejaDLL.Win32.lib`, `DejaLib.Win32.lib`
-- **lgLcd (Logitech):** `lgLcd.lib`
-- **libMozilla:** `nspr4.lib`, `plc4.lib`, `profdirserviceprovider_s.lib`, `xpcom.lib`, `xul.lib`
-- **libxml2:** `libxml2-win32-debug.lib`, `libxml2-win32-release.lib`
-- **Maya SDK:** `Foundation.lib`, `Image.lib`, `libMDtAPI.lib`, `libMocap.lib`, `OpenMaya.lib`, `OpenMayaAnim.lib`, `OpenMayaFX.lib`, `OpenMayaRender.lib`, `OpenMayaUI.lib`, `libMDtApi.lib`, `libmocap.lib`, `cg.lib`, `cgGL.lib`, `Cloth.lib`, `IMF.lib`, `libfbxfilesdk.lib`, `libHalf.lib`, `libIex.lib`, `libIlmImf.lib`, `libImath.lib`
-- **NvTriStrip:** `NvTriStrip.lib`
-- **PCRE:** `libpcre.a`
-- **Perforce:** `libclient.lib`, `librpc.lib`, `libsupp.lib`
-- **Qt 3.3.4 + 4.1.0:** `qt-mt334.lib`, `qtmain.lib`, `qui.lib`, and all ~90 Qt plugin libs
-- **SOE Platform:** `Base.lib`, `Base_vchat.lib`, `ChatAPI.lib`, `ChatMono.lib`, `CommodityAPI.lib`, `dbgutil.lib`, `monapi.lib`, `Network.lib`, `rdp.lib`, `TcpLibrary.lib`, `VChatAPI.lib`
-- **StationAPI:** `989crypt.lib`
-- **TinyXML:** `tinyxmld.lib`, `tinyxmld_STL.lib`
-- **unicows:** `unicows.lib`
-- **Video Capture:** already removed from `SwgClient` x64. Check other projects.
-- **Vivox:** `vivoxsdk.lib`, `vivoxplatform.lib`, `libsndfile-1.lib` (the SDK is loaded dynamically)
-- **zlib (external win32):** `src/external/3rd/library/zlib/lib/win32/zlib.lib` (the x64 build in `src/compile/x64/zlib/` is used instead)
+The x86-only and unused libraries (Alienbrain, ATI, ATL/MFC 8, Bink, Deja, lgLcd, libMozilla, Maya, NvTriStrip, Perforce, Qt 3/4, SOE Platform, StationAPI, TinyXML, unicows, Vivox SDK) and their library folders are gone from the `SwgClient` x64 configurations. The tool projects (editors, exporters, `SwgGodClient` and so on) still carry the same copied list in every configuration. Clean them up only if a tool is ever ported to x64; some, such as `MayaExporter` and the Qt editors, really do use part of it.
