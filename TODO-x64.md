@@ -66,11 +66,12 @@ Confirmed fixed in-game (x64 Debug, `rasterMajor=7`): loose override removed + s
 
 First end-to-end run of the x64 Debug client against the Docker server: login, galaxy selection and the character creation screen all work. Found while on the character creation screen:
 
-### 1. Character model renders as stretched spikes on the creation screen
+### 1. Character model renders as stretched spikes on the creation screen — ✅ cause found
 
 - **Symptom:** the preview avatar is a cluster of long stretched polygons (spikes) around the pedestal instead of a body. Changing species doesn't fix it. Static meshes (pedestal, backdrop) render correctly, so only skinned (animated) meshes seem affected.
-- **Lead:** software skinning in `clientSkeletalAnimation/src/shared/appearance/SoftwareBlendSkeletalShaderPrimitive.cpp` uses the SSE path only under `_M_IX86` (`TRY_FOR_SSE`, line ~62). On x64 it falls back to the plain C++ blend path, which the x86 client practically never ran, so a latent bug there is likely. Also check the skinning vertex/transform structs (`SourceVertex`, `TransformData`, `Dot3Vector`) and mesh/skeleton loaders for 32-bit size or alignment assumptions. Then rule out the `#pragma def` stripping in `sanitizeHlslSource()` (see Rendering above) for the skinned-mesh shaders.
-- **Next:** compare the blend output of one vertex between Win32 and x64, or temporarily port the SSE path to SSE intrinsics (valid on x64) and see whether the mesh fixes itself.
+- **Cause:** the 64-bit commit `d09aecb6a` ported `sse_xf_matrix_3x4` (`sharedMath/src/shared/Transform.cpp`, the SSE implementation of `Transform::multiply`) from naked x86 asm to SSE intrinsics. The port broadcast the translation `left[i][3]` to **all four lanes** with `_mm_set1_ps`. The original asm (`movss` + `shufps 0x15`) added it to lane 3 only (`[0 0 0 L3]`). Every multiplied transform therefore had its row translation added into the rotation/scale columns. The skeleton builds each bone's `jointToRoot` and `bindPoseModelToRoot` by chained multiplies, so the error compounds down the bone hierarchy and skinned vertices are flung into spikes. `TRY_FOR_SSE` is `WIN32` here and `canDoSseMath()` is true, so the Win32 build has had this bug since `d09aecb6a` too.
+- **Ruled out:** the software skinning C++ fallback (`SoftwareBlendSkeletalShaderPrimitive.cpp`, used on x64 because its SSE asm is `_M_IX86`-only). The struct layouts (`SourceVertex` 36 bytes, `TransformData`, `Dot3Vector`) are pointer-free and identical on x86/x64, and the blend maths is correct. `SseMath`'s skinning/rotate functions (also ported to intrinsics) have no callers; only `canDoSseMath()` is used.
+- **Fix:** (uncommitted, 2026-12-28) `t = _mm_set_ps(L[3], 0, 0, 0)`. Builds clean; **needs an in-game test** of the character creation screen. `sharedMath` is shared, so mirror in the server repo. If anything still looks off, compare `sse_xf_matrix_3x4` with `xf_matrix_3x4` on random input in a debug check.
 
 ### 2. Crash: changing outfit on the character creation screen — ✅ cause found
 

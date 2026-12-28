@@ -287,7 +287,11 @@ inline void sse_xf_matrix_3x4(float* out, const float* left, const float* right)
 		const __m128 a0 = _mm_set1_ps(L[0]);
 		const __m128 a1 = _mm_set1_ps(L[1]);
 		const __m128 a2 = _mm_set1_ps(L[2]);
-		const __m128 t = _mm_set1_ps(L[3]);
+		// Translation goes in lane 3 only ([0 0 0 L3]), as the original asm's
+		// movss + shufps 0x15 did. Broadcasting it to every lane added the
+		// translation into the rotation/scale columns and skewed every
+		// multiplied transform (e.g. stretched skinned meshes).
+		const __m128 t = _mm_set_ps(L[3], 0.0f, 0.0f, 0.0f);
 
 		__m128 v = _mm_mul_ps(r0, a0);
 		v = _mm_add_ps(v, _mm_mul_ps(r1, a1));
