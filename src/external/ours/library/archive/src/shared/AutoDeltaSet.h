@@ -297,8 +297,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::pack(ByteStream &target) const
 {
 	using Archive::put;
 
-	put(target, m_set.size());
-	put(target, m_baselineCommandCount);
+	Archive::putSize(target, m_set.size());
+	Archive::putSize(target, m_baselineCommandCount);
 	for (typename SetType::const_iterator i = m_set.begin(); i != m_set.end(); ++i)
 		put(target, *i);
 }
@@ -310,8 +310,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::pack(ByteStream &target, std::s
 {
 	using Archive::put;
 
-	put(target, data.size());
-	put(target, static_cast<size_t>(0)); // baselineCommandCount
+	Archive::putSize(target, data.size());
+	Archive::putSize(target, static_cast<size_t>(0)); // baselineCommandCount
 	for (typename std::set<ValueType>::const_iterator i = data.begin(); i != data.end(); ++i)
 		put(target, *i);
 }
@@ -323,8 +323,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::packDelta(ByteStream &target) c
 {
 	using Archive::put;
 
-	put(target, m_commands.size());
-	put(target, m_baselineCommandCount);
+	Archive::putSize(target, m_commands.size());
+	Archive::putSize(target, m_baselineCommandCount);
 	for (typename std::vector<Command>::iterator i = m_commands.begin(); i != m_commands.end(); ++i)
 	{
 		Command const &c = *i;
@@ -376,7 +376,7 @@ inline void AutoDeltaSet<ValueType, ObjectType>::setOnErase(ObjectType *ownerObj
 {
 	delete m_onEraseCallback;
 	m_onEraseCallback = new std::pair<ObjectType *, void (ObjectType::*)(ValueType const &)>;
-	m_onEraseCallback->first = owner;
+	m_onEraseCallback->first = ownerObj;
 	m_onEraseCallback->second = cb;
 }
 
@@ -387,7 +387,7 @@ inline void AutoDeltaSet<ValueType, ObjectType>::setOnInsert(ObjectType *ownerOb
 {
 	delete m_onInsertCallback;
 	m_onInsertCallback = new std::pair<ObjectType *, void (ObjectType::*)(ValueType const &)>;
-	m_onInsertCallback->first = owner;
+	m_onInsertCallback->first = ownerObj;
 	m_onInsertCallback->second = cb;
 }
 
@@ -420,8 +420,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::unpack(ReadIterator &source)
 	size_t commandCount;
 	ValueType value;
 
-	get(source, commandCount);
-	get(source, m_baselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, m_baselineCommandCount);
 
 	for (size_t i = 0; i < commandCount; ++i)
 	{
@@ -442,8 +442,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::unpack(ReadIterator &source, st
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	c.cmd = Command::INSERT;
 	for (size_t i = 0; i < commandCount; ++i)
@@ -463,8 +463,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::unpackDelta(ReadIterator &sourc
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	for (size_t i = 0 ; i < commandCount; ++i)
 	{
@@ -495,8 +495,8 @@ inline void AutoDeltaSet<ValueType, ObjectType>::unpackDelta(ReadIterator &sourc
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	// if (commandCount+baselineCommandCount) < targetBaselineCommandCount, it
 	// means that we have missed some changes and are behind; when this happens,

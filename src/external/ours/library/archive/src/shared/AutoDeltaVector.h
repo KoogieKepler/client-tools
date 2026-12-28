@@ -369,8 +369,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::pack(ByteStream & target) co
 {
 	using Archive::put;
 
-	put(target, v.size());
-	put(target, baselineCommandCount);
+	Archive::putSize(target, v.size());
+	Archive::putSize(target, baselineCommandCount);
 	typename std::vector<ValueType>::const_iterator i;
 	for (i = v.begin(); i != v.end(); ++i)
 	{
@@ -385,8 +385,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::pack(ByteStream & target, co
 {
 	using Archive::put;
 
-	put(target, data.size());
-	put(target, static_cast<size_t>(0)); // baselineCommandCount
+	Archive::putSize(target, data.size());
+	Archive::putSize(target, static_cast<size_t>(0)); // baselineCommandCount
 	typename std::vector<ValueType>::const_iterator i;
 	for (i = data.begin(); i != data.end(); ++i)
 	{
@@ -401,8 +401,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::packDelta(ByteStream & targe
 {
 	using Archive::put;
 
-	put(target, commands.size());
-	put(target, baselineCommandCount);
+	Archive::putSize(target, commands.size());
+	Archive::putSize(target, baselineCommandCount);
 	typename std::vector<Command>::iterator i;
 
 	for (i = commands.begin(); i != commands.end(); ++i)
@@ -633,8 +633,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::unpack(ReadIterator & source
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, baselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, baselineCommandCount);
 
 	for (size_t i = 0; i < commandCount; ++i)
 	{
@@ -657,8 +657,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::unpack(ReadIterator & source
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, bcc);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, bcc);
 
 	for (size_t i = 0; i < commandCount; ++i)
 	{
@@ -680,8 +680,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::unpackDelta(ReadIterator & s
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	for (size_t i=0 ; i < commandCount; ++i)
 	{
@@ -721,8 +721,8 @@ inline void AutoDeltaVector<ValueType, ObjectType>::unpackDelta(ReadIterator & s
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	skipCount = commandCount+baselineCommandCount-targetBaselineCommandCount;
 

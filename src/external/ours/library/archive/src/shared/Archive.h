@@ -86,11 +86,16 @@ inline void get(ReadIterator & source, signed char & target)
 
 //---------------------------------------------------------------------
 
-inline void get(ReadIterator& source, size_t& target)
+// Container counts and sizes go over the wire as 32 bits. Use getSize/putSize
+// for them rather than an overload on size_t: on Win64 size_t is the same type
+// as uint64, so a size_t overload would also capture genuine 64-bit fields
+// (such as CreatureObject::m_states) and read or write only 4 of their 8 bytes.
+template <typename T>
+inline void getSize(ReadIterator & source, T & target)
 {
 	unsigned int v;
 	get(source, v);
-	target = static_cast<size_t>(v);
+	target = static_cast<T>(v);
 }
 
 //---------------------------------------------------------------------
@@ -304,14 +309,6 @@ inline void putSize(ByteStream& target, const size_t source)
 {
 	const unsigned int v = static_cast<unsigned int>(source);
 	put(target, v);
-}
-
-//---------------------------------------------------------------------
-
-inline void put(ByteStream & target, const size_t & source)
-{
-	const unsigned int v = static_cast<unsigned int>(source);
-	target.put(&v, 4);
 }
 
 //---------------------------------------------------------------------

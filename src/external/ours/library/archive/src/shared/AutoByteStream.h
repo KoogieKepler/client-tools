@@ -462,7 +462,7 @@ inline void AutoArray<ValueType>::pack(Archive::ByteStream & target) const
 	using Archive::put;
 
 	size_t arraySize = array.size();
-	put(target, arraySize);
+	Archive::putSize(target, arraySize);
 
 	typename std::vector<ValueType>::const_iterator i;
 	for(i = array.begin(); i != array.end(); ++i)
@@ -639,7 +639,7 @@ inline void AutoList<ValueType>::pack(Archive::ByteStream & target) const
 {
 	using Archive::put;
 	size_t arraySize = theList.size();
-	put(target, arraySize);
+	Archive::putSize(target, arraySize);
 
 	typename std::list<ValueType>::const_iterator i;
 	for(i = theList.begin(); i != theList.end(); ++i)

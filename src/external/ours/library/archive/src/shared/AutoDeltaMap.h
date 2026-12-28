@@ -526,8 +526,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::unpack(ReadIterator & 
 	Command c;
 	size_t commandCount;
 
-	get(source, commandCount);
-	get(source, baselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, baselineCommandCount);
 
 	for (size_t i = 0; i < commandCount; ++i)
 	{
@@ -562,8 +562,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::unpack(ReadIterator & 
 	size_t commandCount;
 	size_t baselineCommandCount;
 
-	get(source, commandCount);
-	get(source, baselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, baselineCommandCount);
 
 	for (size_t i = 0; i < commandCount; ++i)
 	{
@@ -587,8 +587,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::unpackDelta(ReadIterat
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	// if (commandCount+baselineCommandCount) < targetBaselineCommandCount, it
 	// means that we have missed some changes and are behind; when this happens,
@@ -664,8 +664,8 @@ inline void AutoDeltaMap<KeyType, ValueType, ObjectType>::unpackDelta(ReadIterat
 
 	using Archive::get;
 
-	get(source, commandCount);
-	get(source, targetBaselineCommandCount);
+	Archive::getSize(source, commandCount);
+	Archive::getSize(source, targetBaselineCommandCount);
 
 	for (size_t i=0 ; i < commandCount; ++i)
 	{

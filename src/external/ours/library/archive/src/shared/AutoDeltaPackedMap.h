@@ -131,8 +131,8 @@ namespace Archive
 		size_t commandCount;
 		size_t baselineCommandCount;
 
-		Archive::get(source, commandCount);
-		Archive::get(source, baselineCommandCount);
+		Archive::getSize(source, commandCount);
+		Archive::getSize(source, baselineCommandCount);
 
 		if (commandCount==0)
 		{
