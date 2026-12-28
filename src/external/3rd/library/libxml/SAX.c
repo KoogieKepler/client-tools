@@ -1236,7 +1236,7 @@ startElement(void *ctx, const xmlChar *fullname, const xmlChar **atts)
     ctxt->nodemem = -1;
     if (ctxt->linenumbers) {
 	if (ctxt->input != NULL)
-	    ret->content = (void *) (long) ctxt->input->line;
+	    ret->content = (void *) (ptrdiff_t) ctxt->input->line;
     }
 
     /*

@@ -370,7 +370,7 @@ LocalizedString *             LocalizedStringTableRW::addString  (LocalizedStrin
 			const std::string       old_str    = old_locstr ? Unicode::wideToNarrow (old_locstr->getString ()) : std::string ();
 			
 			sprintf (buf, 
-				"LocalizedStringTableRW::addString failed inserting duplicate id [%d]\n"
+				"LocalizedStringTableRW::addString failed inserting duplicate id [%zu]\n"
 				"Existing string name=[%s], str=[%s]\n",
 				id, 
 				old_name ? old_name->c_str () : "",
@@ -391,9 +391,9 @@ LocalizedString *             LocalizedStringTableRW::addString  (LocalizedStrin
 			
 			sprintf (buf, 
 				"LocalizedStringTableRW::addString failed inserting duplicate name [%s]\n"
-				"Existing string id=[%d] name=[%s], str=[%s]\n",
+				"Existing string id=[%zu] name=[%s], str=[%s]\n",
 				name.c_str (),
-				id, 
+				old_id, 
 				old_name ? old_name->c_str () : "",
 				old_str.c_str ());
 			resultStr += buf;

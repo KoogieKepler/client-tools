@@ -6044,7 +6044,7 @@ void CreatureObject::setCoverVisibility(bool const visible, bool const islocal)
 						}
 						else
 						{
-							DEBUG_WARNING(true, ("Creature Object: Creature ID [%s] has a lightsabre weapon but not a lightsabre appearance!\nDebug Info:\n", this->getNetworkId().getValueString()));
+							DEBUG_WARNING(true, ("Creature Object: Creature ID [%s] has a lightsabre weapon but not a lightsabre appearance!\nDebug Info:\n", this->getNetworkId().getValueString().c_str()));
 							DEBUG_WARNING(true, ("Creature Object Template Name: [%s]", this->getObjectTemplateName()));
 							DEBUG_WARNING(true, ("Creature Object Appearance Name: [%s]", getAppearance()->getAppearanceTemplateName()));
 							DEBUG_WARNING(true, ("Creature Current Weapon Template Name: [%s]", getCurrentWeapon()->getObjectTemplateName()));
@@ -6071,7 +6071,7 @@ void CreatureObject::setCoverVisibility(bool const visible, bool const islocal)
 						}
 						else
 						{
-							DEBUG_WARNING(true, ("Creature Object: Creature ID [%s] has a lightsabre weapon but not a lightsabre appearance!\nDebug Info:\n", this->getNetworkId().getValueString()));
+							DEBUG_WARNING(true, ("Creature Object: Creature ID [%s] has a lightsabre weapon but not a lightsabre appearance!\nDebug Info:\n", this->getNetworkId().getValueString().c_str()));
 							DEBUG_WARNING(true, ("Creature Object Template Name: [%s]", this->getObjectTemplateName()));
 							DEBUG_WARNING(true, ("Creature Object Appearance Name: [%s]", getAppearance()->getAppearanceTemplateName()));
 							DEBUG_WARNING(true, ("Creature Current Weapon Template Name: [%s]", getCurrentWeapon()->getObjectTemplateName()));

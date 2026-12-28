@@ -809,7 +809,7 @@ RangedWeaponEffectData const & CombatEffectsManagerNamespace::getRangedWeaponEff
 		rangedItr = s_idToRangedEffectDataMap.find(weaponMapKey);
 		if (rangedItr == s_idToRangedEffectDataMap.end())
 		{
-			DEBUG_WARNING(true, ("getRangedWeaponEffect: invalid weapon specified (%s) [type (%s)]", weaponTemplateName, weaponMapKey.c_str()));
+			DEBUG_WARNING(true, ("getRangedWeaponEffect: invalid weapon specified (%s) [type (%s)]", weaponTemplateName.c_str(), weaponMapKey.c_str()));
 			return s_unknownRangedWeaponEffect;
 		}
 	}

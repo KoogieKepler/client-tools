@@ -449,7 +449,7 @@ void EditableAnimationState::removeChildState(EditableAnimationState *child)
 void EditableAnimationState::removeAllChildStates()
 {
 	//-- Reset each child's parent.  If this isn't done, the child will explicitly remove itself from the parent, inefficient.
-	std::for_each(m_childStates.begin(), m_childStates.end(), VoidBindSecond(VoidMemberFunction(&EditableAnimationState::setParentState), 0));
+	std::for_each(m_childStates.begin(), m_childStates.end(), VoidBindSecond(VoidMemberFunction(&EditableAnimationState::setParentState), static_cast<EditableAnimationState *>(0)));
 
 	//-- Delete each child.
 	std::for_each(m_childStates.begin(), m_childStates.end(), PointerDeleter());

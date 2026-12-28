@@ -1053,7 +1053,7 @@ void SwgCuiTicketPurchase::showPlanet (const std::string& planetName)
 				{
 					mapWidthInMeters = cs_defaultPlanetWidth;
 					DEBUG_WARNING(true, ("Missing entry in '%s' for planet '%s' assuming default width of '%f'",
-						cs_PlanetWidthDataTable, planetName, cs_defaultPlanetWidth));
+						cs_PlanetWidthDataTable, planetName.c_str(), cs_defaultPlanetWidth));
 				}
 			}
 

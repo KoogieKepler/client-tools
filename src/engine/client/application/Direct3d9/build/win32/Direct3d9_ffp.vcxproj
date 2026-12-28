@@ -240,7 +240,6 @@
       <DelayLoadDLLs>DllExport.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Debug/gl06_d.pdb</ProgramDatabaseFile>
-      <BaseAddress>0x62A00000</BaseAddress>
       <ImportLibrary>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Debug/gl06_d.lib</ImportLibrary>
       <AdditionalOptions>%(AdditionalOptions)</AdditionalOptions>
     </Link>
@@ -351,7 +350,6 @@
       <DelayLoadDLLs>DllExport.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Optimized/gl06_o.pdb</ProgramDatabaseFile>
-      <BaseAddress>0x62A00000</BaseAddress>
       <ImportLibrary>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Optimized/gl06_o.lib</ImportLibrary>
       <AdditionalOptions>%(AdditionalOptions)</AdditionalOptions>
     </Link>
@@ -468,7 +466,6 @@
       <DelayLoadDLLs>DllExport.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Release/gl06_r.pdb</ProgramDatabaseFile>
-      <BaseAddress>0x62A00000</BaseAddress>
       <ImportLibrary>.\..\..\..\..\..\..\compile\x64\Direct3d9_ffp\Release/gl06_r.lib</ImportLibrary>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>

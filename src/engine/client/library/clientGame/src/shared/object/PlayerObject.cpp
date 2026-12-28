@@ -1972,16 +1972,16 @@ void PlayerObject::getObjectInfo(std::map<std::string, std::map<std::string, Uni
 		int timeUntil = static_cast<int>(m_gcwRatingActualCalcTimeClientEpoch - ::time(NULL));
 		if (timeUntil >= 0)
 		{
-			snprintf(buffer, sizeof(buffer)-1, "%ld (%s) (%s) (%s)", m_gcwRatingActualCalcTimeClientEpoch, CalendarTime::convertSecondsToDHMS(static_cast<unsigned int>(timeUntil)).c_str(), CalendarTime::convertEpochToTimeStringGMT(m_gcwRatingActualCalcTimeClientEpoch).c_str(), CalendarTime::convertEpochToTimeStringLocal(m_gcwRatingActualCalcTimeClientEpoch).c_str());
+			snprintf(buffer, sizeof(buffer)-1, "%lld (%s) (%s) (%s)", static_cast<long long>(m_gcwRatingActualCalcTimeClientEpoch), CalendarTime::convertSecondsToDHMS(static_cast<unsigned int>(timeUntil)).c_str(), CalendarTime::convertEpochToTimeStringGMT(m_gcwRatingActualCalcTimeClientEpoch).c_str(), CalendarTime::convertEpochToTimeStringLocal(m_gcwRatingActualCalcTimeClientEpoch).c_str());
 		}
 		else
 		{
-			snprintf(buffer, sizeof(buffer)-1, "%ld (-%s) (%s) (%s)", m_gcwRatingActualCalcTimeClientEpoch, CalendarTime::convertSecondsToDHMS(static_cast<unsigned int>(-timeUntil)).c_str(), CalendarTime::convertEpochToTimeStringGMT(m_gcwRatingActualCalcTimeClientEpoch).c_str(), CalendarTime::convertEpochToTimeStringLocal(m_gcwRatingActualCalcTimeClientEpoch).c_str());
+			snprintf(buffer, sizeof(buffer)-1, "%lld (-%s) (%s) (%s)", static_cast<long long>(m_gcwRatingActualCalcTimeClientEpoch), CalendarTime::convertSecondsToDHMS(static_cast<unsigned int>(-timeUntil)).c_str(), CalendarTime::convertEpochToTimeStringGMT(m_gcwRatingActualCalcTimeClientEpoch).c_str(), CalendarTime::convertEpochToTimeStringLocal(m_gcwRatingActualCalcTimeClientEpoch).c_str());
 		}
 	}
 	else
 	{
-		snprintf(buffer, sizeof(buffer)-1, "%ld", m_gcwRatingActualCalcTimeClientEpoch);
+		snprintf(buffer, sizeof(buffer)-1, "%lld", static_cast<long long>(m_gcwRatingActualCalcTimeClientEpoch));
 	}
 
 	buffer[sizeof(buffer)-1] = '\0';

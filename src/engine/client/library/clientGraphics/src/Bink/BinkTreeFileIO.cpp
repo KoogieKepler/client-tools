@@ -17,6 +17,8 @@
 #include "sharedFoundation/PerThreadData.h"
 #include "sharedSynchronization/RecursiveMutex.h"
 
+#include <vector>
+
 // ======================================================================
 
 namespace BinkTreeFileIONamespace
@@ -24,23 +26,70 @@ namespace BinkTreeFileIONamespace
 	static const U32 s_u32neg1 = U32(-1);
 
 	// ----------------------------------------------------------------------
+	// Bink's IO layer keeps file handles in 32-bit fields, which cannot hold
+	// a 64-bit AbstractFile pointer. Hand Bink a 1-based slot index instead.
 
+	RecursiveMutex &getOpenFilesMutex()
+	{
+		static RecursiveMutex s_mutex;
+		return s_mutex;
+	}
+
+	std::vector<AbstractFile *> &getOpenFiles()
+	{
+		static std::vector<AbstractFile *> s_openFiles;
+		return s_openFiles;
+	}
+
+	U32 addOpenFile(AbstractFile *file)
+	{
+		getOpenFilesMutex().enter();
+		std::vector<AbstractFile *> &openFiles = getOpenFiles();
+		size_t slot = 0;
+		while (slot < openFiles.size() && openFiles[slot])
+			++slot;
+		if (slot == openFiles.size())
+			openFiles.push_back(file);
+		else
+			openFiles[slot] = file;
+		getOpenFilesMutex().leave();
+		return static_cast<U32>(slot + 1);
+	}
+
+	AbstractFile *getOpenFile(U32 fileHandle)
+	{
+		getOpenFilesMutex().enter();
+		AbstractFile *const file = getOpenFiles()[fileHandle - 1];
+		getOpenFilesMutex().leave();
+		return file;
+	}
+
+	AbstractFile *removeOpenFile(U32 fileHandle)
+	{
+		getOpenFilesMutex().enter();
+		AbstractFile *const file = getOpenFiles()[fileHandle - 1];
+		getOpenFiles()[fileHandle - 1] = 0;
+		getOpenFilesMutex().leave();
+		return file;
+	}
+
+	// ----------------------------------------------------------------------
 
 	U32 radopen(const char *name)
 	{
 		AbstractFile *result = TreeFile::open(name, AbstractFile::PriorityAudioVideo, true);
-		return (result) ? static_cast<U32>(reinterpret_cast<UINT_PTR>(result)) : U32(-1);
+		return (result) ? addOpenFile(result) : U32(-1);
 	}
 
 	void radseekbegin(U32 fileHandle, int offset)
 	{
-		AbstractFile *f = (AbstractFile *)fileHandle;
+		AbstractFile *f = getOpenFile(fileHandle);
 		f->seek(AbstractFile::SeekBegin, offset);
 	}
 
 	U32 radseekcur(U32 fileHandle, int offset)
 	{
-		AbstractFile *f = (AbstractFile *)fileHandle;
+		AbstractFile *f = getOpenFile(fileHandle);
 		if (f->seek(AbstractFile::SeekCurrent, offset))
 		{
 			return U32(f->tell());
@@ -53,7 +102,7 @@ namespace BinkTreeFileIONamespace
 
 	void radread(U32 fileHandle, void *dest, size_t size, unsigned *numRead)
 	{
-		AbstractFile *f = (AbstractFile *)fileHandle;
+		AbstractFile *f = getOpenFile(fileHandle);
 		int count = f->read(dest, size);
 		if (numRead)
 		{
@@ -63,7 +112,7 @@ namespace BinkTreeFileIONamespace
 
 	void radclose(U32 fileHandle)
 	{
-		AbstractFile *f = (AbstractFile *)fileHandle;
+		AbstractFile *f = removeOpenFile(fileHandle);
 		f->close();
 		delete f;
 	}
