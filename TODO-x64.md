@@ -62,6 +62,24 @@ Confirmed fixed in-game (x64 Debug, `rasterMajor=7`): loose override removed + s
 
 ---
 
+## Runtime Issues Found In Testing (2026-12-28)
+
+First end-to-end run of the x64 Debug client against the Docker server: login, galaxy selection and the character creation screen all work. Found while on the character creation screen:
+
+### 1. Character model renders as stretched spikes on the creation screen
+
+- **Symptom:** the preview avatar is a cluster of long stretched polygons (spikes) around the pedestal instead of a body. Changing species doesn't fix it. Static meshes (pedestal, backdrop) render correctly, so only skinned (animated) meshes seem affected.
+- **Lead:** software skinning in `clientSkeletalAnimation/src/shared/appearance/SoftwareBlendSkeletalShaderPrimitive.cpp` uses the SSE path only under `_M_IX86` (`TRY_FOR_SSE`, line ~62). On x64 it falls back to the plain C++ blend path, which the x86 client practically never ran, so a latent bug there is likely. Also check the skinning vertex/transform structs (`SourceVertex`, `TransformData`, `Dot3Vector`) and mesh/skeleton loaders for 32-bit size or alignment assumptions. Then rule out the `#pragma def` stripping in `sanitizeHlslSource()` (see Rendering above) for the skinned-mesh shaders.
+- **Next:** compare the blend output of one vertex between Win32 and x64, or temporarily port the SSE path to SSE intrinsics (valid on x64) and see whether the mesh fixes itself.
+
+### 2. Crash: changing outfit on the character creation screen — ✅ cause found
+
+- **Symptom:** unhandled `std::length_error` from `std::string` copy-construction in `CreatureObject::commandsOnErase` (`CreatureObject.cpp:6333`). Call stack: `SwgCuiAvatarSimple::selectClothes` → `PlayerCreationManagerClient::setupPlayer` → `CreatureObject::clientRevokeSkill` → `clientRevokeCommand("private_artisan_novice")` → `AutoDeltaMap::erase`.
+- **Cause (use-after-free, not 64-bit specific):** `clientRevokeCommand` calls `m_commands.erase(found)`. The iterator overload in `src/external/ours/library/archive/src/shared/AutoDeltaMap.h` forwards `erase((*i).first)`, a **reference to the key stored in the map node**. `erase(const KeyType & key)` then calls `container.erase(f++)`, which frees the node, and only afterwards calls `onErase(key, c.value)` with the dangling reference. The callback copies a freed string and reads a garbage length. The x86 build was probably saved by the freed bytes happening to still hold the old string.
+- **Fix:** in `AutoDeltaMap::erase(const KeyType &)`, pass the copied key to the callback, `onErase(c.key, c.value)`, or copy the key before erasing. `archive` is shared with the server repo, so mirror the fix there; the server has the same latent bug.
+
+---
+
 ## Medium — Pointer Truncation & Format Warnings (x64 Debug build, 2026-12-26)
 
 Warning totals: C4267 ×679, C4244 ×361, C4456 ×217, LNK4272 ×133, C4005 ×81, C4311 ×53, C4477 ×33, C4840 ×28, C4312 ×13. Most are noise; these are real x64 hazards (break once addresses exceed 4 GB — more likely under ASLR / high-entropy VA):
@@ -89,14 +107,14 @@ Warning totals: C4267 ×679, C4244 ×361, C4456 ×217, LNK4272 ×133, C4005 ×81
 
 - **File:** `src/engine/shared/library/sharedMemoryManager/src/shared/MemoryManager.cpp`, triggered from `ZlibCompressor::install` → `std::vector<void*>::_Emplace_reallocate` → `std::allocator::deallocate`
 - **Issue:** `allocatedBlock->getPrevious()->getNext() != allocatedBlock` — the backward chain of a `std::vector<void*>` backing-buffer block is corrupted before the vector grows and frees the old buffer. The `tryFree` guard now catches this, but the root overrun is unfound.
-- **Fix:** Run with guard bands enabled and reproduce to find which adjacent allocation overwrites the header of the `std::vector<void*>` buffer.
+- **Fix:** Guard bands are already on (`DO_GUARDS 1`). Every delete goes through `tryFree()` (`OsNewDel.cpp`), which used to drop in-heap pointers that failed the chain check **silently**, leaking them and hiding whether this still happens. As of 2026-12-27, `tryFree()` reports each rejection (Win32/x64 only) to the debugger output and to `memory_rejected_free.log` in the working directory. Each report gives the reason (`nextLinkMismatch` = old Bad free 1, `prevLinkMismatch` = Bad free 2, `alreadyFree`, interior pointer), whether the pointer is a real block start or interior to another block, the guard-band state of the owning and previous blocks, and a module+offset call stack. Next: run to login, read the log, and classify. A corrupt neighbour guard band means a caller overrun; intact guards with broken links point at an allocator split/merge bug. Two unrelated sites failing the same check makes an allocator bug plausible.
 - **Risk:** Medium — the backward-link corruption may indicate a real buffer overrun affecting other allocations.
 
 ### MemoryManager: ConfigFile "Bad free (1)" root cause
 
 - **File:** `src/engine/shared/library/sharedFoundation/src/shared/ConfigFile.cpp` around line 518
 - **Issue:** `delete[] value` triggered "Bad free (1)" (block-chain check failure). Masked by `tryFree`, root cause not found.
-- **Fix:** Run with guard bands / heap checker. Start with `int valueLength = endValue - beginValue` — `ptrdiff_t` → `int` truncation on x64.
+- **Fix:** Use the `memory_rejected_free.log` diagnostics described above. The earlier lead (`int valueLength = endValue - beginValue` truncation) is unlikely: it is the length of a single config value, and the buffer is sized and terminated correctly. "Bad free (1)" means the *following* block's header doesn't link back, so look at the next block or at the allocator rather than at this buffer.
 - **Risk:** Medium — silent corruption if overrun is real and affects non-debug builds.
 
 ### dpvsMemory: `MALLOC` truncates `size_t` to `int`

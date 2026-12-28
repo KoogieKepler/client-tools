@@ -25,6 +25,8 @@
 #ifdef _WIN32
 #include <io.h>
 #include <crtdbg.h>
+#include <cstdarg>
+#include <cstring>
 #else
 #include <sys/mman.h>
 #endif
@@ -1624,6 +1626,239 @@ int MemoryManagerNamespace::authoritativeIsValidPointerFromHeap(void const * use
 }
 
 // ----------------------------------------------------------------------
+// Rejected-free diagnostics (x64 "Bad free" investigation, see TODO-x64.md).
+//
+// operator delete (OsNewDel.cpp) routes every free through tryFree().  When
+// tryFree() rejects a pointer that lies inside our heap, the delete is
+// silently dropped.  That hid the old "Bad free (1)/(2)" fatals.  These
+// helpers report each such rejection: which check failed, whether the pointer
+// is a real block start (=> header corruption) or an interior pointer,
+// the state of nearby guard bands, and a raw call stack (module+offset).
+//
+// Output goes to LogMessage (OutputDebugString by default) and to
+// memory_rejected_free.log in the working directory.  Called with
+// ms_criticalSection held; nothing here allocates.
+
+#ifdef _WIN32
+
+namespace RejectedFreeNamespace
+{
+	enum Reason
+	{
+		R_blockBaseOutOfRange,  // header would sit outside our heap: interior pointer near a heap start
+		R_linksOutOfRange,      // header prev/next point outside our heap: not a block start, or header trashed
+		R_nextLinkMismatch,     // next->previous != block  (old "Bad free (1)")
+		R_prevLinkMismatch,     // previous->next != block  (old "Bad free (2)")
+		R_alreadyFree,          // block is marked free: double delete
+		R_count
+	};
+
+	char const * const cs_reasonNames[R_count] =
+	{
+		"blockBaseOutOfRange",
+		"linksOutOfRange",
+		"nextLinkMismatch (Bad free 1)",
+		"prevLinkMismatch (Bad free 2)",
+		"alreadyFree (double delete)"
+	};
+
+	int const cs_detailedReportsPerReason = 16;
+	int const cs_summaryInterval          = 1000;
+
+	int    ms_rejections[R_count];
+	int    ms_totalRejections;
+	HANDLE ms_logFile = INVALID_HANDLE_VALUE;
+	bool   ms_logFileOpenAttempted;
+	thread_local bool ts_inReport;
+
+	void append(char *& cursor, char * const end, char const * format, ...)
+	{
+		if (cursor >= end - 1)
+			return;
+		va_list args;
+		va_start(args, format);
+		int const written = _vsnprintf_s(cursor, static_cast<size_t>(end - cursor), _TRUNCATE, format, args);
+		va_end(args);
+		cursor = (written < 0) ? end - 1 : cursor + written;
+	}
+
+	void output(char const * text, size_t length)
+	{
+		LogMessage(text);
+
+		if (!ms_logFileOpenAttempted)
+		{
+			ms_logFileOpenAttempted = true;
+			ms_logFile = CreateFileA("memory_rejected_free.log", GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+		}
+		if (ms_logFile != INVALID_HANDLE_VALUE)
+		{
+			DWORD written = 0;
+			WriteFile(ms_logFile, text, static_cast<DWORD>(length), &written, nullptr);
+			FlushFileBuffers(ms_logFile);
+		}
+	}
+
+	SystemAllocation * findSystemAllocation(byte const * p)
+	{
+		for (SystemAllocation * sa = ms_firstSystemAllocation; sa; sa = sa->getNext())
+		{
+			byte const * const base = reinterpret_cast<byte const *>(sa);
+			if (p >= base && p < base + sa->getSize())
+				return sa;
+		}
+		return nullptr;
+	}
+
+	// Number of guard bytes that no longer hold the fill pattern, or -1 if the
+	// block is free / cannot be checked safely.
+	int countCorruptGuardBytes(Block const * block, byte const * saEnd)
+	{
+#if DO_GUARDS
+		if (!block || block->isFree())
+			return -1;
+		AllocatedBlock const * const allocated = static_cast<AllocatedBlock const *>(block);
+		byte const * guard = reinterpret_cast<byte const *>(block) + cms_allocatedBlockSize;
+		size_t const requested = static_cast<size_t>(allocated->getRequestedSize());
+		if (guard + 2 * cms_guardBandSize + requested > saEnd)
+			return -1;
+		int corrupt = 0;
+		for (size_t i = 0; i < cms_guardBandSize; ++i)
+			if (guard[i] != cms_guardFillPattern)
+				++corrupt;
+		guard += cms_guardBandSize + requested;
+		for (size_t i = 0; i < cms_guardBandSize; ++i)
+			if (guard[i] != cms_guardFillPattern)
+				++corrupt;
+		return corrupt;
+#else
+		UNREF(block);
+		UNREF(saEnd);
+		return -1;
+#endif
+	}
+
+	// Walk the physical block chain of the SystemAllocation holding p and find
+	// the block whose span contains p.  Stops at the first inconsistent link.
+	void describeOwningBlock(char *& c, char * const e, SystemAllocation * sa, byte const * p, byte const * blockBase)
+	{
+		byte const * const saBase = reinterpret_cast<byte const *>(sa);
+		byte const * const saEnd  = saBase + sa->getSize();
+		Block const * const sentinel = sa->getFirstMemoryBlock();
+		Block const * previous = sentinel;
+		Block const * const last = sa->getLastMemoryBlock();
+		Block const * block = previous->getNext();
+		int steps = 0;
+
+		while (block && block != last)
+		{
+			byte const * const bp = reinterpret_cast<byte const *>(block);
+			byte const * const np = reinterpret_cast<byte const *>(block->getNext());
+			if (bp <= reinterpret_cast<byte const *>(previous) || bp >= saEnd || np <= bp || np > saEnd || block->getPrevious() != previous)
+			{
+				append(c, e, "  chain: BROKEN at block %p after %d blocks (block->prev=%p expected %p, block->next=%p); ptr is %+lld bytes from it\n",
+					block, steps, block->getPrevious(), previous, block->getNext(), static_cast<long long>(p - bp));
+				append(c, e, "  guards: block before break %p corrupt bytes=%d\n", previous, countCorruptGuardBytes(previous == sentinel ? nullptr : previous, saEnd));
+				return;
+			}
+
+			if (p >= bp && p < np)
+			{
+				if (bp == blockBase)
+					append(c, e, "  owner: ptr is the START of block %p (size %zu, free=%d) -> its header links are corrupt\n", block, block->getSize(), block->isFree() ? 1 : 0);
+				else
+					append(c, e, "  owner: ptr is INTERIOR to block %p (+%lld, size %zu, free=%d) -> not an allocation start\n", block, static_cast<long long>(p - bp), block->getSize(), block->isFree() ? 1 : 0);
+				append(c, e, "  guards: owner block corrupt bytes=%d; physical previous block %p corrupt bytes=%d\n",
+					countCorruptGuardBytes(block, saEnd), previous, countCorruptGuardBytes(previous == sentinel ? nullptr : previous, saEnd));
+				return;
+			}
+
+			previous = block;
+			block = block->getNext();
+			++steps;
+		}
+
+		append(c, e, "  owner: no block in the chain contains ptr (walked %d blocks)\n", steps);
+	}
+
+	void appendCallStack(char *& c, char * const e)
+	{
+		void * frames[24];
+		USHORT const count = RtlCaptureStackBackTrace(3, 24, frames, nullptr);
+		append(c, e, "  stack (module+offset):\n");
+		for (USHORT i = 0; i < count; ++i)
+		{
+			HMODULE module = nullptr;
+			char path[MAX_PATH] = "?";
+			if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, static_cast<LPCSTR>(frames[i]), &module) && module)
+				GetModuleFileNameA(module, path, MAX_PATH);
+			char const * const slash = strrchr(path, '\\');
+			char const * const name = slash ? slash + 1 : path;
+			unsigned long long const offset = module ? static_cast<unsigned long long>(static_cast<byte const *>(frames[i]) - reinterpret_cast<byte const *>(module)) : 0ull;
+			append(c, e, "    #%2u %p %s+0x%llx\n", static_cast<unsigned>(i), frames[i], name, offset);
+		}
+	}
+
+	void report(Reason reason, byte const * p, byte const * blockBase, bool array, bool headerReadable)
+	{
+		if (ts_inReport)
+			return;
+		ts_inReport = true;
+
+		int const reasonCount = ++ms_rejections[reason];
+		int const total = ++ms_totalRejections;
+
+		char buffer[6144];
+		char * c = buffer;
+		char * const e = buffer + sizeof(buffer);
+
+		if (reasonCount <= cs_detailedReportsPerReason)
+		{
+			append(c, e, "[MemoryManager] rejected free #%d (%s #%d): ptr=%p array=%d\n", total, cs_reasonNames[reason], reasonCount, p, array ? 1 : 0);
+
+			if (headerReadable)
+			{
+				Block const * const header = reinterpret_cast<Block const *>(blockBase);
+				append(c, e, "  header @%p: prev=%p next=%p\n",
+					blockBase, *reinterpret_cast<void * const *>(blockBase), *reinterpret_cast<void * const *>(blockBase + sizeof(Block *)));
+				if (reason >= R_nextLinkMismatch)
+					append(c, e, "  header: free=%d next->prev=%p prev->next=%p\n",
+						header->isFree() ? 1 : 0, header->getNext()->getPrevious(), header->getPrevious()->getNext());
+			}
+
+			SystemAllocation * const sa = findSystemAllocation(p);
+			if (sa)
+				describeOwningBlock(c, e, sa, p, blockBase);
+
+			appendCallStack(c, e);
+
+			if (reasonCount == cs_detailedReportsPerReason)
+				append(c, e, "  (further '%s' rejections are only counted)\n", cs_reasonNames[reason]);
+		}
+		else if ((total % cs_summaryInterval) == 0)
+		{
+			append(c, e, "[MemoryManager] rejected free summary: total=%d", total);
+			for (int i = 0; i < R_count; ++i)
+				append(c, e, " %s=%d", cs_reasonNames[i], ms_rejections[i]);
+			append(c, e, "\n");
+		}
+
+		if (c != buffer)
+			output(buffer, static_cast<size_t>(c - buffer));
+
+		ts_inReport = false;
+	}
+}
+
+#define REPORT_REJECTED_FREE(reason, headerReadable) RejectedFreeNamespace::report(RejectedFreeNamespace::reason, p, blockBase, array, headerReadable)
+
+#else
+
+#define REPORT_REJECTED_FREE(reason, headerReadable) ((void)0)
+
+#endif // _WIN32
+
+// ----------------------------------------------------------------------
 
 bool MemoryManager::tryFree(void * ptr, bool array) noexcept
 {
@@ -1650,8 +1885,16 @@ bool MemoryManager::tryFree(void * ptr, bool array) noexcept
 		if (pInRange && blockBaseInRange) break;
 	}
 
-	if (!pInRange || !blockBaseInRange)
+	if (!pInRange)
 	{
+		// Not ours (CRT allocation): expected, caller routes it to ::free().
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	if (!blockBaseInRange)
+	{
+		REPORT_REJECTED_FREE(R_blockBaseOutOfRange, false);
 		ms_criticalSection->leave();
 		return false;
 	}
@@ -1680,6 +1923,7 @@ bool MemoryManager::tryFree(void * ptr, bool array) noexcept
 
 	if (!prevInRange || !nextInRange)
 	{
+		REPORT_REJECTED_FREE(R_linksOutOfRange, true);
 		ms_criticalSection->leave();
 		return false;
 	}
@@ -1691,10 +1935,23 @@ bool MemoryManager::tryFree(void * ptr, bool array) noexcept
 	AllocatedBlock * const allocBlock =
 		reinterpret_cast<AllocatedBlock *>(const_cast<byte *>(blockBase));
 
-	if (nextBlock->getPrevious() != allocBlock ||
-	    prevBlock->getNext()     != allocBlock ||
-	    allocBlock->isFree())
+	if (nextBlock->getPrevious() != allocBlock)
 	{
+		REPORT_REJECTED_FREE(R_nextLinkMismatch, true);
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	if (prevBlock->getNext() != allocBlock)
+	{
+		REPORT_REJECTED_FREE(R_prevLinkMismatch, true);
+		ms_criticalSection->leave();
+		return false;
+	}
+
+	if (allocBlock->isFree())
+	{
+		REPORT_REJECTED_FREE(R_alreadyFree, true);
 		ms_criticalSection->leave();
 		return false;
 	}
