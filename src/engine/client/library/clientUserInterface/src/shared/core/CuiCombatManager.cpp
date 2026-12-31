@@ -2763,13 +2763,10 @@ void CuiCombatManager::updateDeferredCombatActions(float deltaTime)
 		}
 
 		// if there are no more combat actions for this key, remove it
-		combatActions = (*itr).second;
-
-		if (combatActions.begin() == combatActions.end())
-		{
-			s_delayedDamageAction.erase(itr);
-		}
-		++itr;
+		if (combatActions.empty())
+			s_delayedDamageAction.erase(itr++);
+		else
+			++itr;
 	}
 }
 
