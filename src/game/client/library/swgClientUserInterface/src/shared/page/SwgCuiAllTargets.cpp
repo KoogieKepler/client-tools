@@ -31,6 +31,7 @@
 #include "sharedCollision/BoxExtent.h"
 #include "sharedFoundation/Crc.h"
 #include "sharedFoundation/ConfigFile.h"
+#include "sharedDebug/Profiler.h"
 #include "sharedDebug/Report.h"
 #include "sharedFoundation/Timer.h"
 #include "sharedFoundation/PlatformGlue.h"
@@ -136,6 +137,27 @@ namespace SwgCuiAllTargetsNamespace
 		{
 			IGNORE_RETURN(s_currentObjectSet.insert(id));
 		}
+	}
+
+	// The pages shown this frame, sorted by address.
+	typedef std::vector<SwgCuiStatusGround const *> ShownPages;
+	ShownPages s_shownPages;
+
+	// Whether the pages are already the parent's last children, nearest first,
+	// with only the renderer after them.
+	bool isInOrder(UIPage const & parent, UIBaseObject const & renderer)
+	{
+		UIBaseObject::UIObjectList const & children = parent.GetChildrenRef();
+		UIBaseObject::UIObjectList::const_reverse_iterator child = children.rbegin();
+		if (child != children.rend() && *child == &renderer)
+			++child;
+
+		for (DistanceMap::const_reverse_iterator it = s_distanceMap.rbegin(); it != s_distanceMap.rend(); ++it, ++child)
+		{
+			if (child == children.rend() || *child != &it->second->getPage())
+				return false;
+		}
+		return true;
 	}
 
 	long s_lastTextSize = -1;
@@ -346,9 +368,8 @@ SwgCuiStatusGround * SwgCuiAllTargets::addStatus(TangibleObject & tangible)
 
 		status->setTarget(id);
 		status->activate();
+		status->getPage().SetVisible(false);
 	}
-
-	status->getPage().SetVisible(false);
 
 	return status;
 } //lint !e550 //state not accessed (for debugging)
@@ -385,6 +406,8 @@ void SwgCuiAllTargets::updateStatusOpacity(CachedNetworkId const & id)
 
 void SwgCuiAllTargets::update(const Camera & camera)
 {
+	PROFILER_AUTO_BLOCK_DEFINE ("SwgCuiAllTargets::update");
+
 	// Remove unused pages.
 	removeUnusedStatusPages(false);
 
@@ -397,7 +420,10 @@ void SwgCuiAllTargets::update(const Camera & camera)
 
 	CreatureObject const * const player = Game::getPlayerCreature ();
 	if (!player)
+	{
+		hideStatusPages();
 		return;
+	}
 
 	CachedNetworkId const playerId(player->getNetworkId());
 	CachedNetworkId const & lookAtTarget = player->getLookAtTarget();
@@ -570,10 +596,13 @@ void SwgCuiAllTargets::update(const Camera & camera)
 		++it;
 	}
 
-	for (StatusMap::iterator itStat = m_statii->begin(); itStat != m_statii->end (); ++itStat)
-	{
-		CuiObjectTextManager::updateNameWidgetHeight(itStat->first, 0);
-	}
+	// Hiding and showing a page is slow, so only touch those that change.
+	for (DistanceMap::const_iterator shown = s_distanceMap.begin (); shown != s_distanceMap.end (); ++shown)
+		s_shownPages.push_back(shown->second);
+	std::sort(s_shownPages.begin(), s_shownPages.end());
+	hideStatusPages();
+
+	bool const inOrder = isInOrder(getPage(), *m_myRenderer);
 
 	for (DistanceMap::const_iterator dit = s_distanceMap.begin (); dit != s_distanceMap.end (); ++dit)
 	{
@@ -586,7 +615,8 @@ void SwgCuiAllTargets::update(const Camera & camera)
 			statusPage.SetVisible(true);
 			
 			// Depth sort.
-			IGNORE_RETURN(getPage().MoveChild(&statusPage, UIBaseObject::Bottom));
+			if (!inOrder)
+				IGNORE_RETURN(getPage().MoveChild(&statusPage, UIBaseObject::Bottom));
 
 			// UI z depth. (this is not implemented yet)
 			statusPage.SetDepthOverride(true);
@@ -877,32 +907,32 @@ void SwgCuiAllTargets::removeUnusedStatusPages(bool const forceUpdate)
 					m_statii->erase(it++);
 				}
 				else
-				{
-					if (status)
-					{
-						status->getPage().SetVisible(false);
-					}
-
 					it++;
-				}
-			}
-		}
-		else
-		{
-			// Just hide for now.
-			for (StatusMap::iterator it = m_statii->begin(); it != m_statii->end (); ++it)
-			{
-				SwgCuiStatusGround * const status = it->second;
-				if (status)
-				{
-					status->getPage().SetVisible(false);
-				}
 			}
 		}
 	}
 
 	s_currentObjectSet.clear();
 	s_distanceMap.clear();
+	s_shownPages.clear();
+}
+
+//----------------------------------------------------------------------
+/**
+* Hide the pages that aren't in s_shownPages.
+*/
+void SwgCuiAllTargets::hideStatusPages()
+{
+	for (StatusMap::iterator it = m_statii->begin(); it != m_statii->end (); ++it)
+	{
+		SwgCuiStatusGround * const status = it->second;
+		if (!std::binary_search(s_shownPages.begin(), s_shownPages.end(), status))
+		{
+			CuiObjectTextManager::updateNameWidgetHeight(it->first, 0);
+			if (status)
+				status->getPage().SetVisible(false);
+		}
+	}
 }
 
 //----------------------------------------------------------------------
