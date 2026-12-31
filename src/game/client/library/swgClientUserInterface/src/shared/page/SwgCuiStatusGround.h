@@ -75,6 +75,9 @@ public:
 	void setShowRange(bool b);
 	void update(float deltaTimeSecs);
 	void update(ClientMfdStatusUpdateMessage const & msg);
+
+	// Whether the contents may have changed since the last call.
+	bool takeContentsChanged();
 	
 	void setDisplayStates(bool stats, bool states, bool posture);
 	
@@ -204,6 +207,9 @@ private:
 	UIWidget * m_effectorCombatTarget;
 
 	StatusType m_statusType;
+
+	float m_timeToRefresh;
+	bool m_contentsChanged;
 
 	Vector m_lastKnownPosition;
 	float m_lastKnownDistance;

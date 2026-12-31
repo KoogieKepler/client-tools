@@ -78,9 +78,11 @@ namespace CuiObjectTextManagerNamespace
 		bool   canSee;
 		bool   canSeeChecked;
 		float  canSeeTimeFactor;
+		bool   inSight;
+		float  nextSightTime; // when to check inSight again
 
-		HeadFramePair (Vector _pos, float _t) : pos (_pos), time (_t), offset (0), lastFrameOffset (0), maxY (100000), lastFrameMaxY (100000), canSee (false), canSeeChecked (false), canSeeTimeFactor (1.0f) {}
-		HeadFramePair () : pos (), time (0.0f), offset (0), lastFrameOffset (0), maxY (100000), lastFrameMaxY (100000), canSee (false), canSeeChecked (false), canSeeTimeFactor (1.0f) {}
+		HeadFramePair (Vector _pos, float _t) : pos (_pos), time (_t), offset (0), lastFrameOffset (0), maxY (100000), lastFrameMaxY (100000), canSee (false), canSeeChecked (false), canSeeTimeFactor (1.0f), inSight (false), nextSightTime (0.0f) {}
+		HeadFramePair () : pos (), time (0.0f), offset (0), lastFrameOffset (0), maxY (100000), lastFrameMaxY (100000), canSee (false), canSeeChecked (false), canSeeTimeFactor (1.0f), inSight (false), nextSightTime (0.0f) {}
 	};
 
 	typedef std::map<CachedNetworkId, HeadFramePair> HeadMap;
@@ -133,9 +135,9 @@ namespace CuiObjectTextManagerNamespace
 
 	//---------------------------------------------------------------------- 
 	
-	bool canSeeInternal (const Vector & sourcePos, const CellProperty * sourceCell, const Object & targetObject, float & timeFactor)
+	bool canSeeInternal (const Vector & sourcePos, const CellProperty * sourceCell, const Object & targetObject, HeadFramePair & hfp)
 	{
-		timeFactor = 1.0f;
+		hfp.canSeeTimeFactor = 1.0f;
 		const Appearance * const app = targetObject.getAppearance ();
 		if (!app)
 			return false;
@@ -155,6 +157,16 @@ namespace CuiObjectTextManagerNamespace
 				
 		// see if the objects can see each other
 		
+		// Casting a ray for everyone in a crowd is slow, so only cast a few in each
+		// frame. The time varies, to spread them out over the frames.
+		float const curTime = Game::getElapsedTime ();
+		if (curTime < hfp.nextSightTime)
+			return hfp.inSight;
+
+		static int s_turn = 0;
+		s_turn = (s_turn + 1) % 5;
+		hfp.nextSightTime = curTime + 0.08f + 0.01f * static_cast<float>(s_turn);
+
 		CollisionInfo result;
 
 		const uint16 flags = 
@@ -166,13 +178,8 @@ namespace CuiObjectTextManagerNamespace
 		collideParameters.setQuality(CollideParameters::Q_high);
 		collideParameters.setType(CollideParameters::T_opaqueSolid);
 
-		if (!ClientWorld::collide(sourceCell, sourcePos, targetPos, collideParameters, result, flags) || result.getObject () == &targetObject)
-		{
-			timeFactor = 1.0f;
-			return true;
-		}
-		
-		return false;
+		hfp.inSight = !ClientWorld::collide(sourceCell, sourcePos, targetPos, collideParameters, result, flags) || result.getObject () == &targetObject;
+		return hfp.inSight;
 	}
 	
 	//----------------------------------------------------------------------
@@ -952,7 +959,7 @@ bool CuiObjectTextManager::canSee(const Vector & sourcePos, const CellProperty *
 	HeadFramePair & hfp = (*it).second;
 	if (!hfp.canSeeChecked)
 	{
-		hfp.canSee = canSeeInternal (sourcePos, sourceCell, targetObject, hfp.canSeeTimeFactor);
+		hfp.canSee = canSeeInternal (sourcePos, sourceCell, targetObject, hfp);
 		hfp.canSeeChecked = true;
 	}
 	

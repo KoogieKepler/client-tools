@@ -499,6 +499,8 @@ m_effectorBlink(0),
 m_effectorCombat(0),
 m_effectorCombatTarget(0),
 m_statusType(statusType),
+m_timeToRefresh(0.0f),
+m_contentsChanged(true),
 m_lastKnownPosition(),
 m_lastKnownDistance(-1.0f),
 m_textLevel(0),
@@ -1169,6 +1171,21 @@ void SwgCuiStatusGround::setRoleIconInternal(int roleIconChoice)
 
 void SwgCuiStatusGround::update(float deltaTimeSecs)
 {
+	// There can be a hundred of these overhead, and their contents rarely change,
+	// so only refresh a few of them in each frame.
+	if (m_statusType == ST_target && !m_isLookAtTarget && !m_isHoverTarget && !m_lastClientMfdStatusUpdateMessage)
+	{
+		m_timeToRefresh -= deltaTimeSecs;
+		if (m_timeToRefresh > 0.0f)
+			return;
+
+		// Vary the time, so that they spread out over the frames.
+		static int s_turn = 0;
+		s_turn = (s_turn + 1) % 5;
+		m_timeToRefresh = 0.08f + 0.01f * static_cast<float>(s_turn);
+	}
+	m_contentsChanged = true;
+
 	CuiMediator::update(deltaTimeSecs);
 
 	if(m_lastClientMfdStatusUpdateMessage)
@@ -2513,8 +2530,19 @@ void SwgCuiStatusGround::onNewTarget()
 
 //------------------------------------------------------------------------
 
+bool SwgCuiStatusGround::takeContentsChanged()
+{
+	bool const changed = m_contentsChanged;
+	m_contentsChanged = false;
+	return changed;
+}
+
+//------------------------------------------------------------------------
+
 void SwgCuiStatusGround::setLookAtTarget(bool const isLookAt)
 {
+	if (!boolEqual(m_isLookAtTarget, isLookAt))
+		m_timeToRefresh = 0.0f;
 	m_isLookAtTarget = isLookAt;
 }
 
@@ -2522,6 +2550,8 @@ void SwgCuiStatusGround::setLookAtTarget(bool const isLookAt)
 
 void SwgCuiStatusGround::setIsHoverTarget(bool const isHover)
 {
+	if (!boolEqual(m_isHoverTarget, isHover))
+		m_timeToRefresh = 0.0f;
 	m_isHoverTarget = isHover;
 }
 

@@ -505,8 +505,14 @@ void SwgCuiAllTargets::update(const Camera & camera)
 
 				UIPage & statusPage = status->getPage();
 				{
+					// Both of these go through every child.
+					bool const contentsChanged = status->takeContentsChanged();
+					if (contentsChanged)
+						statusPage.SetTextStyle(style, false);
+
 					statusPage.PackIfDirty();
-					statusPage.WrapChildren();
+					if (contentsChanged)
+						statusPage.WrapChildren();
 
 					if (!Game::isSpace() && Game::getPlayerContainingShip() != NULL)
 					{
@@ -553,8 +559,6 @@ void SwgCuiAllTargets::update(const Camera & camera)
 						statusPage.SetOpacity(1.0f);
 					}
 
-					statusPage.SetTextStyle(style, false);
-
 					status->setDisplayNameOnly(false);
 					status->setResizeTargetName(true);
 					status->setPulseNameOnCombat(true);
@@ -574,7 +578,7 @@ void SwgCuiAllTargets::update(const Camera & camera)
 					
 					status->showDebugInformation(drawNetworkIds > 0);
 					
-					if (drawNetworkIds && tangible)
+					if (drawNetworkIds && contentsChanged)
 					{
 						static char buffer[128];
 						int64 const value = tangible->getNetworkId().getValue();
