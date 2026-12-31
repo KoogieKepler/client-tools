@@ -1681,6 +1681,7 @@
     <ClInclude Include="..\..\src\shared\camera\DebugPortalCamera.h" />
     <ClInclude Include="..\..\src\shared\camera\FlyByCamera.h" />
     <ClInclude Include="..\..\src\shared\camera\FreeCamera.h" />
+    <ClInclude Include="..\..\src\shared\camera\CameraTransition.h" />
     <ClInclude Include="..\..\src\shared\camera\FreeChaseCamera.h" />
     <ClInclude Include="..\..\src\shared\camera\ShipTurretCamera.h" />
     <ClInclude Include="..\..\src\shared\camera\StructurePlacementCamera.h" />
