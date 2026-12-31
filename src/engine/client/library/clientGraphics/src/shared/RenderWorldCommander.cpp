@@ -63,8 +63,9 @@ namespace RenderWorldCommanderNamespace
 	int                       ms_scissorRectOffsetY;
 
 
+	NP_PROFILER_BLOCK_DEFINE(ms_reportingProfilerBlock, "reporting");
+
 #if PRODUCTION == 0
-	ProfilerBlock             ms_reportingProfilerBlock("reporting");
 	bool                      ms_profileInstanceImmediateReport;
 	bool                      ms_profileInstanceVisible;
 	bool                      ms_profileInstanceVisibleRenderCall;
