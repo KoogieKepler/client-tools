@@ -233,7 +233,8 @@ inline typename AutoDeltaMap<KeyType, ValueType, ObjectType>::const_iterator Aut
 		++baselineCommandCount;
 		container.erase(f++);
 		touch();
-		onErase(key, c.value);
+		// key may refer to the node erased above.
+		onErase(c.key, c.value);
 	}
 	return f;
 }
