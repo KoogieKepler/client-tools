@@ -66,6 +66,7 @@ private:
 	virtual bool        isWaypointVisible (Vector & effectiveWaypointPosition_o, Camera const & camera, Appearance const * appearance) const =0;
 
 	void removeUnusedStatusPages(bool const forceUpdate);
+	void hideStatusPages();
 private:
 	typedef stdvector<UISmartPointer<UIText> >::fwd         TextVector;
 	typedef stdvector<UIPage *>::fwd                        PageVector;

@@ -2616,12 +2616,11 @@ UIScalar SwgCuiStatusGround::getRenderHeight() const
 	
 	if (m_compositePage) 
 	{
-		UIBaseObject::UIObjectList children;
-		m_compositePage->GetChildren(children);
+		UIBaseObject::UIObjectList const & children = m_compositePage->GetChildrenRef();
 		
 		// Stretch a rect around the children.
 		int pageCount = 0;
-		for (UIBaseObject::UIObjectList::iterator itChild = children.begin(); itChild != children.end(); ++itChild)
+		for (UIBaseObject::UIObjectList::const_iterator itChild = children.begin(); itChild != children.end(); ++itChild)
 		{
 			UIBaseObject * const object = *itChild;
 			UIWidget * const widget = UI_ASOBJECT(UIWidget, object);

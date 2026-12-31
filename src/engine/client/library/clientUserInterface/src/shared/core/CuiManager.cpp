@@ -833,17 +833,26 @@ void CuiManager::render ()
 	bool wasDropShadowEnabled = UITextStyle::GetGlobalDropShadowEnabled();
 	UITextStyle::SetGlobalDropShadowEnabled (s_textDropShadow);
 
-	CuiTextManager::render (*ms_uiCanvas);
-	CuiTextManager::resetQueue ();
+	{
+		PROFILER_AUTO_BLOCK_DEFINE ("CuiTextManager::render");
+		CuiTextManager::render (*ms_uiCanvas);
+		CuiTextManager::resetQueue ();
+	}
 
 	const Camera * const camera = Game::getCamera ();
 	if (camera)
+	{
+		PROFILER_AUTO_BLOCK_DEFINE ("CuiChatBubbleManager::render");
 		CuiChatBubbleManager::render (*ms_uiCanvas, *camera);
+	}
 
 	UITextStyle::SetGlobalDropShadowEnabled(wasDropShadowEnabled);
 
-	UIManager::gUIManager ().Render (*ms_uiCanvas);
-	CuiLayerRenderer::flushRenderQueue ();
+	{
+		PROFILER_AUTO_BLOCK_DEFINE ("UIManager::Render");
+		UIManager::gUIManager ().Render (*ms_uiCanvas);
+		CuiLayerRenderer::flushRenderQueue ();
+	}
 
 	Graphics::setFillMode (oldFillMode);
 

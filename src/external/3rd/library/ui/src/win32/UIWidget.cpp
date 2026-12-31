@@ -4557,11 +4557,15 @@ bool UIWidget::GetChildRectForShrinkWrap(UIRect & childRect) const
 	
 	bool hasValidChildren = false;
 
-	UIBaseObject::UIObjectList children;
-	GetChildren(children);
+	// Pages do this every frame, so don't copy their lists.
+	UIObjectList copy;
+	bool const isPage = IsA(TUIPage);
+	if (!isPage)
+		GetChildren(copy);
+	UIObjectList const & children = isPage ? static_cast<UIPage const *>(this)->GetChildrenRef() : copy;
 	
 	// Stretch a rect around the children.
-	for (UIObjectList::iterator itChild = children.begin(); itChild != children.end(); ++itChild)
+	for (UIObjectList::const_iterator itChild = children.begin(); itChild != children.end(); ++itChild)
 	{
 		UIBaseObject * const object = *itChild;
 		UIWidget * const widget = UI_ASOBJECT(UIWidget, object);
