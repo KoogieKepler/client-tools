@@ -12,7 +12,7 @@
 #include "clientUserInterface/CuiMediator.h"
 #include "clientUserInterface/CuiWorkspace.h"
 
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 #include "libMozilla/libMozilla.h"
 #endif // _DEBUG
 
@@ -56,7 +56,7 @@ using namespace SwgCuiWebBrowserManagerNamespace;
 
 void SwgCuiWebBrowserManager::install()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	DEBUG_FATAL(s_installed, ("SwgCuiWebBrowserManager already installed.\n"));
 	
 	s_installed = true;
@@ -73,7 +73,7 @@ void SwgCuiWebBrowserManager::install()
 
 void SwgCuiWebBrowserManager::remove()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	DEBUG_FATAL(!s_installed, ("SwgCuiWebBrowserManager not installed. Failed Remove.\n"));
 	s_installed = false;
 
@@ -95,7 +95,7 @@ void SwgCuiWebBrowserManager::remove()
 
 void SwgCuiWebBrowserManager::update(float deltaTimeSecs)
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	// Update Mozilla
 	libMozilla::update();
 
@@ -137,7 +137,7 @@ void SwgCuiWebBrowserManager::update(float deltaTimeSecs)
 
 void SwgCuiWebBrowserManager::createWebBrowserPage(bool useHomePage)
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	bool isValidPage = Game::isSpace() ? (s_type == WBT_Space) : (s_type == WBT_Ground);
 	
 	if(s_Window && isValidPage)
@@ -257,7 +257,7 @@ void SwgCuiWebBrowserManager::createWebBrowserPage(bool useHomePage)
 
 void SwgCuiWebBrowserManager::debugOutput()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	if(s_Widget)
 		s_Widget->debugOutput();
 #endif
@@ -265,7 +265,7 @@ void SwgCuiWebBrowserManager::debugOutput()
 
 void SwgCuiWebBrowserManager::setURL(std::string url, bool clearCachedURL, char const * postData, int postDataLength)
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
         if(s_URL.empty() || clearCachedURL ) 
 		{
 		s_URL = url;
@@ -283,7 +283,7 @@ void SwgCuiWebBrowserManager::setURL(std::string url, bool clearCachedURL, char 
 
 void SwgCuiWebBrowserManager::navigateForward()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	if(s_Widget)
 		s_Widget->NavigateForward();
 #endif
@@ -291,7 +291,7 @@ void SwgCuiWebBrowserManager::navigateForward()
 
 void SwgCuiWebBrowserManager::navigateBack()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	if(s_Widget)
 		s_Widget->NavigateBack();
 #endif
@@ -299,7 +299,7 @@ void SwgCuiWebBrowserManager::navigateBack()
 
 void SwgCuiWebBrowserManager::navigateStop()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	if(s_Widget)
 		s_Widget->NavigateStop();
 #endif
@@ -307,7 +307,7 @@ void SwgCuiWebBrowserManager::navigateStop()
 
 void SwgCuiWebBrowserManager::refreshPage()
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	if(s_Widget)
 		s_Widget->RefreshPage();
 #endif
@@ -315,7 +315,7 @@ void SwgCuiWebBrowserManager::refreshPage()
 
 void SwgCuiWebBrowserManager::setHomePage(std::string const & home)
 {
-#ifndef _DEBUG
+#if !defined(_DEBUG) && !defined(_WIN64)
 	s_homePage = home;
 #endif
 }
