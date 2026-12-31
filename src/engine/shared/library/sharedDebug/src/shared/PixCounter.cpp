@@ -44,7 +44,20 @@ namespace PixCounterNamespace
 	SetCounterInt ms_setCounterInt;
 	SetCounterInt64 ms_setCounterInt64;
 	SetCounterString ms_setCounterString;
-	Counters ms_counters;
+
+	// Counters with static storage can outlive the list. The flag has no
+	// destructor, so it stays readable after the list is gone.
+	bool ms_countersDestroyed;
+
+	struct CounterRegistry
+	{
+		Counters counters;
+		~CounterRegistry() { ms_countersDestroyed = true; }
+	};
+
+	CounterRegistry ms_counterRegistry;
+	Counters & ms_counters = ms_counterRegistry.counters;
+
 	bool ms_enabled;
 	bool ms_connectedToPixProfiler;
 }
@@ -92,7 +105,8 @@ void PixCounterNamespace::remove()
 	ms_setCounterString = NULL;
 
 	// Make sure the counter memory gets freed at this point
-	Counters().swap(ms_counters);
+	if (!ms_countersDestroyed)
+		Counters().swap(ms_counters);
 }
 
 // ----------------------------------------------------------------------
@@ -164,6 +178,9 @@ void PixCounter::bindToCounter(char const * name, char const * const * value)
 
 void PixCounter::resetAllCounters()
 {
+	if (ms_countersDestroyed)
+		return;
+
 	Counters::iterator const iEnd = ms_counters.end();
 	for (Counters::iterator i = ms_counters.begin(); i != iEnd; ++i)
 		(*i)->reset();
@@ -181,7 +198,7 @@ void PixCounter::update()
 
 void STDCALL PixCounterNamespace::poll()
 {
-	if (ms_enabled)
+	if (ms_enabled && !ms_countersDestroyed)
 	{
 		Counters::iterator const iEnd = ms_counters.end();
 		for (Counters::iterator i = ms_counters.begin(); i != iEnd; ++i)
@@ -206,6 +223,9 @@ PixCounter::Counter::~Counter()
 
 void PixCounter::Counter::enable()
 {
+	if (ms_countersDestroyed)
+		return;
+
 	ms_counters.push_back(this);
 }
 
@@ -213,6 +233,9 @@ void PixCounter::Counter::enable()
 
 void PixCounter::Counter::disable()
 {
+	if (ms_countersDestroyed)
+		return;
+
 	Counters::iterator i = std::find(ms_counters.begin(), ms_counters.end(), this);
 	if (i != ms_counters.end())
 		ms_counters.erase(i);
