@@ -1122,8 +1122,8 @@ void UITextStyle::RenderPrewrappedSelection  ( Alignment align, const UIStringCo
 const UIPoint        UITextStyle::FindLocationFromCharacter ( Alignment align, const UIStringConstIteratorVector & LinePointers,
 	                                                    const std::vector<long> & LineWidths, const UIPoint & loc, const UISize & size, int indexToFind) const
 {	
-	long FirstLineIndex = 0;
-	long LastLineIndex  = LinePointers.size () + 1;
+	// The last entry only marks the end of the last line.
+	long const lineCount = static_cast<long>(LinePointers.size ()) - 1;
 	
 	int ch_index = 0;
 
@@ -1131,7 +1131,7 @@ const UIPoint        UITextStyle::FindLocationFromCharacter ( Alignment align, c
 	rld.truncateElipsis = false;
 	rld.selection       = false;
 
-	for (long i = FirstLineIndex; i < (LastLineIndex - 1) && ch_index < indexToFind; ++i)
+	for (long i = 0; i < lineCount && ch_index < indexToFind; ++i)
 	{
 		UIString::const_iterator CurrentChar = LinePointers[i];
 		UIString::const_iterator NextLine    = LinePointers[i+1];
