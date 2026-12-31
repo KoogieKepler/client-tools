@@ -762,8 +762,9 @@ ClientProceduralTerrainAppearance::ClientChunk *ClientProceduralTerrainAppearanc
 		0.0f,
 		static_cast<float> (z) * chunkWidthInMeters - static_cast<float>(originOffset) * distanceBetweenPoles);
 
+	// The terrain worker can outlive the owner's properties. The game thread sets
+	// the owner when accepting the chunk for insertion or replacement.
 	ClientChunk* chunk = new ClientChunk (*this);
-	chunk->setOwner(getOwner());
 
 	//-- setup data needed to create a chunk
 	ClientCreateChunkData createChunkData (&createChunkBuffer);
@@ -857,6 +858,7 @@ void ClientProceduralTerrainAppearance::createChunk (const int x, const int z, c
 
 	// build the chunk immediately
 	ClientChunk* chunk = createClientChunk(x, z, chunkSize, hasLargerNeighborFlags);
+	chunk->setOwner (getOwner ());
 	createFlora (chunk);
 
 	// add it to the terrain
