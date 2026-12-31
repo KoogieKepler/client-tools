@@ -949,6 +949,13 @@ void ClientProceduralTerrainAppearance::calculateLod () const
 
 			//-- m_levelOfDetailFillComplete indicates that all potentially viewable terrain, from the camera position, has been filled in
 			m_levelOfDetailFillComplete = const_cast<ClientProceduralTerrainAppearance*> (this)->selectActualLevelOfDetail (ms_referenceCamera, referenceObject, &m_worldFrustum);
+
+			//-- Static flora only looks at terrain that's selected for rendering. That can be a frame after
+			//-- the terrain was created and marked dirty, and flora doesn't look again until the
+			//-- player moves. Any region makes it retry the places where it found no terrain.
+			Rectangle2d const nowhere (0.f, 0.f, 0.f, 0.f);
+			if (m_staticNonCollidableFloraManager)
+				m_staticNonCollidableFloraManager->markRegionDirty (nowhere);
 		}
 	}
 }
