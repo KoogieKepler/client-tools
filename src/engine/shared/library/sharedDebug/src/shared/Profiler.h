@@ -207,7 +207,7 @@ inline void ProfilerAutoBlockCheck::transfer(char const *name)
 
 // ======================================================================
 
-#if defined(_DEBUG) || defined(PLATFORM_LINUX)
+#if defined(_DEBUG) || defined(PLATFORM_LINUX) || defined(PROFILER_IN_RELEASE)
 
 	#define PROFILER_BLOCK_DEFINE(a, b)               ProfilerBlock a ( b )
 	#define PROFILER_BLOCK_ENTER(a)                   a.enter()
@@ -245,9 +245,10 @@ inline void ProfilerAutoBlockCheck::transfer(char const *name)
 // ======================================================================
 // Macro functions that stick around for all non-production builds. 
 // [NP = no/non-production]
+// Define PROFILER_IN_RELEASE for the whole build to keep every block in Release.
 // ======================================================================
 
-#if (PRODUCTION == 0)
+#if (PRODUCTION == 0) || defined(PROFILER_IN_RELEASE)
 
 	#define NP_PROFILER_BLOCK_DEFINE(a, b)               ProfilerBlock a ( b )
 	#define NP_PROFILER_BLOCK_ENTER(a)                   a.enter()

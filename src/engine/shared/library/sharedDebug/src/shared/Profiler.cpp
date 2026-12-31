@@ -767,6 +767,10 @@ void ProfilerNamespace::enterWithTime(char const *name, ProfilerTimer::Type time
 
 void ProfilerNamespace::leaveWithTime(char const *name, ProfilerTimer::Type time)
 {
+	// Count this even when disabled, or the profiler never sees the next frame start and can't be enabled again.
+	if (ms_stackDepth > 0)
+		--ms_stackDepth;
+
 	if (!ms_enabled)
 		return;
 
@@ -776,8 +780,7 @@ void ProfilerNamespace::leaveWithTime(char const *name, ProfilerTimer::Type time
 		WARNING(true, ("Profiler::leave stack underflow leaving %s", name));
 		return;
 	}
-	--ms_stackDepth;
-	
+
 	// pop the current entry off the stack
 	ProfilerEntry &entry= (*ms_profilerEntriesCurrent)[ms_profilerEntryStack.back()];
 	ms_profilerEntryStack.pop_back();
