@@ -338,6 +338,8 @@ PathSearch::~PathSearch()
 PathSearchNode * PathSearch::search ( void )
 {
 	PathSearchNode * startNode = new PathSearchNode(this,m_graph,m_start);
+	m_start->setMark( 3, (intptr_t)((void*)startNode) );
+	m_visitedNodes->push_back(m_start);
 
 	startNode->setCost(0.0f);
 	startNode->setPathIndex(0);
