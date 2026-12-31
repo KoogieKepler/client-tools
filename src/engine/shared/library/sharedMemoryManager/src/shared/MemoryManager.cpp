@@ -49,9 +49,18 @@
 
 #define DO_TRACK               0
 #define DO_SCALAR              0
+
+// Guard bands and fill patterns cost time on every allocation and free, so
+// only the Debug configuration uses them.
+#if DEBUG_LEVEL == DEBUG_LEVEL_DEBUG
 #define DO_GUARDS              1
 #define DO_INITIALIZE_FILLS    1
 #define DO_FREE_FILLS          1
+#else
+#define DO_GUARDS              0
+#define DO_INITIALIZE_FILLS    0
+#define DO_FREE_FILLS          0
+#endif
 
 #ifdef PLATFORM_LINUX
 	#undef DO_TRACK
@@ -1215,7 +1224,13 @@ void * MemoryManager::allocate(size_t size, uintptr_t owner, bool array, bool le
 	ms_criticalSection->enter();
 
 		// get the size of the allocation
-		size_t allocSize = (cms_allocatedBlockSize + cms_guardBandSize + (size ? static_cast<int>(size) : 1) + cms_guardBandSize + 15) & ~15;
+		size_t allocSize = (cms_allocatedBlockSize + cms_guardBandSize + (size ? size : 1) + cms_guardBandSize + 15) & ~static_cast<size_t>(15);
+
+		// The block must be able to hold a FreeBlock once it is freed. Without guard
+		// bands, a small x64 allocation (48 bytes) is smaller than that (64 bytes),
+		// and freeing it would write over the next block's header.
+		if (allocSize < static_cast<size_t>(cms_freeBlockSize))
+			allocSize = cms_freeBlockSize;
 
 		FreeBlock * bestFreeBlock = NULL;
 		for (int tries = 0; !bestFreeBlock && tries < 2; ++tries)
