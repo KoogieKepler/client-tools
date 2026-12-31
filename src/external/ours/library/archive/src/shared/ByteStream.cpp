@@ -227,16 +227,12 @@ ByteStream &ByteStream::operator=(ByteStream const &rhs)
 */
 void ByteStream::get(void *target, ReadIterator &readIterator, const unsigned long int targetSize) const
 {
-	if (data && readIterator.getReadPosition() + targetSize <= allocatedSize)
-	{
-		memcpy(target, &data->buffer[readIterator.getReadPosition()], targetSize);
-	}
-	else
-	{
-		static const char * const desc = "Archive::ByteStream - read beyond end of buffer";
-		ReadException ex(desc);
-		throw (ex);
-	}
+	// Check against the bytes written, not the (larger) allocation.
+	unsigned int const position = readIterator.getReadPosition();
+	if (position > size || targetSize > size - position)
+		throw ReadException("Archive::ByteStream - read beyond end of buffer");
+	if (targetSize)
+		memcpy(target, data->buffer + position, targetSize);
 }
 
 //---------------------------------------------------------------------
@@ -264,7 +260,8 @@ void ByteStream::put(void const * const source, const unsigned int sourceSize)
 		unsigned char const * const tmp = data->buffer;
 		data->deref();
 		data = Data::getNewData();
-		if (data->size < sourceSize)
+		// The existing contents are copied in below, so a pooled buffer has to hold those.
+		if (data->size < size)
 		{
 			delete[] data->buffer;
 

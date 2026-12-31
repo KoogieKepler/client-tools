@@ -20,13 +20,13 @@ namespace Archive
 		unsigned int size = 0;
 		Archive::get (source, size);
 		
-		const unsigned char * const buf            = source.getBuffer();
-		const Unicode::unicode_char_t * const ubuf = reinterpret_cast<const Unicode::unicode_char_t *>(buf);
-		
-		target.assign (ubuf, ubuf + size);
-		
-		const unsigned int readSize                = size * sizeof (Unicode::unicode_char_t);
-		source.advance(readSize);
+		if (size > source.getSize() / sizeof (Unicode::unicode_char_t))
+			throw ReadException("Archive::get(Unicode::String) - payload exceeds remaining buffer");
+
+		// Copy the bytes: the packet data may not be aligned for unicode_char_t.
+		target.resize (size);
+		if (size)
+			source.get (&target[0], size * static_cast<unsigned int>(sizeof (Unicode::unicode_char_t)));
 	}
 	
 	//-----------------------------------------------------------------------

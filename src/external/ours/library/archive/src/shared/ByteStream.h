@@ -271,7 +271,11 @@ inline void ReadIterator::get(void * target, const unsigned long int readSize)
 inline const unsigned int ReadIterator::getSize() const
 {
 	if(stream)
+	{
+		if (readPtr > stream->getSize())
+			throw ReadException("Archive::ReadIterator - position beyond end of buffer");
 		return stream->getSize() - readPtr;
+	}
 	return 0;
 }
 
@@ -295,6 +299,8 @@ inline const ReadIterator ByteStream::end() const
 
 inline void ReadIterator::advance(const unsigned int distance)
 {
+	if ((!stream && distance) || (stream && distance > getSize()))
+		throw ReadException("Archive::ReadIterator - advance beyond end of buffer");
 	readPtr += distance;
 }
 
@@ -309,8 +315,12 @@ inline const unsigned int ReadIterator::getReadPosition() const
 
 inline const unsigned char * const ReadIterator::getBuffer() const
 {
-	if(stream && stream->data)
-		return &stream->data->buffer[readPtr];
+	if (stream)
+	{
+		getSize(); // throws if the stream was cleared after this iterator advanced
+		if (stream->data && stream->data->buffer)
+			return &stream->data->buffer[readPtr];
+	}
 
 	return 0;
 }
