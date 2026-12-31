@@ -315,22 +315,8 @@ Texture::~Texture(void)
 
 // ----------------------------------------------------------------------
 
-void Texture::fetch() const
-{
-	++m_referenceCount;
-}
-
-// ----------------------------------------------------------------------
-
-void Texture::release() const
-{
-	if (--m_referenceCount < 1)
-	{
-		FATAL(m_referenceCount < 0, ("Texture reference count has gone negative"));
-		TextureList::removeFromList(this);
-		delete const_cast<Texture*>(this);
-	}
-}
+// Texture::fetch() and Texture::release() are in TextureList.cpp, where they
+// share the texture list's lock.
 
 // ----------------------------------------------------------------------
 

@@ -53,6 +53,19 @@ namespace TextureListNamespace
 	bool               ms_installed;
 	bool               ms_buildingAsynchronousLoaderData;
 	Mutex              ms_criticalSection;
+
+	// The asynchronous loader can fetch a texture by name while the game thread
+	// drops its last reference. The reference count and the named entry have to
+	// change together, under this lock.
+	class TextureLock
+	{
+	public:
+		TextureLock() { ms_criticalSection.enter(); }
+		~TextureLock() { ms_criticalSection.leave(); }
+		TextureLock(TextureLock const &) = delete;
+		TextureLock &operator=(TextureLock const &) = delete;
+	};
+
 	NamedContainer    *ms_namedTextures;
 
 	typedef std::vector<TextureList::CleanupCallbackFunction> CleanupCallbackFunctionList;
@@ -280,41 +293,36 @@ Texture const * TextureList::fetch(CrcString const & filename, bool const create
 
 Texture const * TextureList::create(CrcString const & filename, bool const createTexture)
 {
-	ms_criticalSection.enter();
+	TextureLock lock;
+
+	NamedContainer::iterator it = ms_namedTextures->find(&filename);
+	if (it == ms_namedTextures->end() && !createTexture)
+		return NULL;
 
 #ifdef _DEBUG
-		DataLint::pushAsset(filename.getString());
+	DataLint::pushAsset(filename.getString());
 #endif // _DEBUG
 
-		NamedContainer::iterator it = ms_namedTextures->find(&filename);
-		if (it == ms_namedTextures->end())
-		{
-			if (!createTexture)
-			{
-				ms_criticalSection.leave();
-				return NULL;
-			}
+	if (it == ms_namedTextures->end())
+	{
+		// need to create
+		Texture *const newTexture = new Texture(filename);
 
-			// need to create
-			Texture *const newTexture = new Texture(filename);
+		// add to list
+		NamedContainer::value_type newValue(&(newTexture->getCrcString()), newTexture);
+		std::pair<NamedContainer::iterator, bool> insertResult = ms_namedTextures->insert(newValue);
+		DEBUG_FATAL(!insertResult.second, ("both find and insert failed for [%s]", filename.getString()));
 
-			// add to list
-			NamedContainer::value_type newValue(&(newTexture->getCrcString()), newTexture);
-			std::pair<NamedContainer::iterator, bool> insertResult = ms_namedTextures->insert(newValue);
-			DEBUG_FATAL(!insertResult.second, ("both find and insert failed for [%s]", filename.getString()));
+		// set iterator
+		it = insertResult.first;
+	}
 
-			// set iterator
-			it = insertResult.first;
-		}
-		
-		Texture *const texture = it->second;
-		texture->fetch();
+	Texture *const texture = it->second;
+	++texture->m_referenceCount;
 
 #ifdef _DEBUG
-		DataLint::popAsset();
+	DataLint::popAsset();
 #endif // _DEBUG
-
-	ms_criticalSection.leave();
 
 	return texture;
 }
@@ -412,6 +420,33 @@ Texture *TextureList::fetch(int textureCreationFlags, int width, int height, int
 
 // ----------------------------------------------------------------------
 
+void Texture::fetch() const
+{
+	TextureLock lock;
+	++m_referenceCount;
+}
+
+// ----------------------------------------------------------------------
+
+void Texture::release() const
+{
+	{
+		TextureLock lock;
+		FATAL(m_referenceCount <= 0, ("Texture released without a live reference"));
+		if (--m_referenceCount != 0)
+			return;
+
+		TextureList::removeFromList(this);
+	}
+
+	// The list can no longer hand this texture to the loader, so the graphics
+	// resources can be released outside the lock.
+	delete const_cast<Texture *>(this);
+}
+
+// ----------------------------------------------------------------------
+
+// Called only by Texture::release(), with the texture list locked.
 void TextureList::removeFromList(const Texture *texture)
 {
 	DEBUG_FATAL(!ms_installed, ("TextureList not installed"));
@@ -425,17 +460,13 @@ void TextureList::removeFromList(const Texture *texture)
 		return;
 	}
 
-	ms_criticalSection.enter();
-
-		NamedContainer::iterator it = ms_namedTextures->find(&crcString);
-		if (it != ms_namedTextures->end())
-			ms_namedTextures->erase(it);
-		else
-		{
-			DEBUG_FATAL(it != ms_namedTextures->end(), ("named texture [%s] not in named texture map", crcString.getString()));
-		}
-
-	ms_criticalSection.leave();
+	NamedContainer::iterator it = ms_namedTextures->find(&crcString);
+	if (it != ms_namedTextures->end() && it->second == texture)
+		ms_namedTextures->erase(it);
+	else
+	{
+		DEBUG_FATAL(true, ("named texture [%s] missing or replaced in the named texture map", crcString.getString()));
+	}
 }
 
 // ----------------------------------------------------------------------
