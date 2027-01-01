@@ -9,6 +9,7 @@
 
 #include "sharedFile/FirstSharedFile.h"
 #include "sharedFile/TreeFile.h"
+#include "sharedFile/MemoryFile.h"
 #include "sharedFile/TreeFile_SearchNode.h"
 
 #include "sharedDebug/DebugFlags.h"
@@ -964,7 +965,15 @@ int TreeFile::cacheFile(char const * const fileName)
 AbstractFile* TreeFile::TreeFileFactory::createFile(const char *filename, const char *open_type)
 {
 	UNREF(open_type);
-	return open(filename, AbstractFile::PriorityData, true);
+
+	// Its users read a few bytes at a time. Unless the file is compressed, each of
+	// those reads would wait for the file streamer's thread.
+	AbstractFile * const file = open(filename, AbstractFile::PriorityData, true);
+	if (!file)
+		return NULL;
+	AbstractFile * const wholeFile = new MemoryFile(file);
+	delete file;
+	return wholeFile;
 }
 
 // ======================================================================
