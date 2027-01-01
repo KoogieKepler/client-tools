@@ -113,6 +113,7 @@ namespace WorldSnapshotNamespace
 	int  ms_numberOfObjectTemplates;
 
 	const float ms_closeToOriginDistance = 10.f;
+	const float cs_deleteDistance = 128.f;
 	float const cms_callbackTime = 1.f;
 
 	CellProperty const * ms_lastCellProperty;
@@ -909,6 +910,9 @@ void WorldSnapshot::update(CellProperty const * const cellProperty, Vector const
 
 		//-- create all pending creates
 		{
+			for (size_t i = 0; i < ms_pendingCreateList.size (); ++i)
+				ms_pendingCreateList [i]->computeDistanceSquaredTo (position_w);
+
 			std::sort (ms_pendingCreateList.begin (), ms_pendingCreateList.end (), compareNodesForCreate);
 
 			size_t const n = std::min(ms_pendingCreateList.size(), static_cast<size_t>(ms_maximumNumberOfCreatesPerFrame));
@@ -1015,16 +1019,32 @@ void WorldSnapshot::update(CellProperty const * const cellProperty, Vector const
 
 		//-- delete all pending deletes
 		{
+			//-- keep those that are less than 128 meters outside their radius, and those that have non-client cached objects within them
+			{
+				size_t numberOfDeletes = 0;
+				for (size_t i = 0; i < ms_pendingDeleteList.size (); ++i)
+				{
+					const WorldSnapshotReaderWriter::Node* const node = ms_pendingDeleteList [i];
+					float const deleteRadius = node->getSphere ().getRadius () + cs_deleteDistance;
+					if (node->getTransform_p ().getPosition_p ().magnitudeBetweenSquared (position_w) < sqr (deleteRadius))
+						continue;
+
+					Object const * const object = NetworkIdManager::getObjectById (NetworkId (static_cast<NetworkId::NetworkIdType> (node->getNetworkIdInt ())));
+					if (object && !ContainerInterface::isClientCachedOnly (*safe_cast<ClientObject const *> (object)))
+						continue;
+
+					node->computeDistanceSquaredTo (position_w);
+					ms_pendingDeleteList [numberOfDeletes++] = node;
+				}
+				ms_pendingDeleteList.resize (numberOfDeletes);
+			}
+
 			std::sort (ms_pendingDeleteList.begin (), ms_pendingDeleteList.end (), compareNodesForDelete);
 
 			size_t const n = std::min(ms_pendingDeleteList.size(), static_cast<size_t>(ms_maximumNumberOfDeletesPerFrame));
 			for (size_t i = 0; i < n; ++i)
 			{
 				const WorldSnapshotReaderWriter::Node* const node = ms_pendingDeleteList [i];
-
-				//-- Enlarge the radius at which an object will be deleted by 128 meters of it
-				if (node->getDistanceSquaredTo() < sqr(node->getRadius()) + 128.f)
-					continue;
 
 				node->removeFromWorld ();
 
@@ -1034,16 +1054,12 @@ void WorldSnapshot::update(CellProperty const * const cellProperty, Vector const
 				//-- destroy the object
 				if (object)
 				{
-					//-- prevent objects that have non-client cached objects within them from being deleted
-					if (ContainerInterface::isClientCachedOnly (*safe_cast<ClientObject*> (object)))
-					{
-						if (object->isInWorld ())
-							object->removeFromWorld ();
-						else
-							DEBUG_WARNING (true, ("WorldSnapshot::update - deleting client cached object %i which is not in the world\n", node->getNetworkIdInt ()));
+					if (object->isInWorld ())
+						object->removeFromWorld ();
+					else
+						DEBUG_WARNING (true, ("WorldSnapshot::update - deleting client cached object %i which is not in the world\n", node->getNetworkIdInt ()));
 
-						delete object;
-					}
+					delete object;
 				}
 				else
 					DEBUG_WARNING (true, ("WorldSnapshot::update - attempted to delete client cached object %i which does not exist\n", node->getNetworkIdInt ()));
@@ -1195,7 +1211,7 @@ void WorldSnapshot::detailLevelChanged ()
 		uint i;
 		for (i = 0; i < saveList.size (); ++i)
 		{
-			const WorldSnapshotReaderWriter::Node* const node = ms_reader.getNode (i);
+			const WorldSnapshotReaderWriter::Node* const node = saveList [i];
 			node->setSpatialSubdivisionHandle (ms_sphereTree.addObject (node));
 		}
 
