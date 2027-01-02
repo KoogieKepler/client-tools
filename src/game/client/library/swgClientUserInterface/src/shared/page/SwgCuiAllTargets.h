@@ -66,13 +66,18 @@ private:
 	virtual bool        isWaypointVisible (Vector & effectiveWaypointPosition_o, Camera const & camera, Appearance const * appearance) const =0;
 
 	void removeUnusedStatusPages(bool const forceUpdate);
+	void retireStatusPage(SwgCuiStatusGround & status);
 	void hideStatusPages();
 private:
 	typedef stdvector<UISmartPointer<UIText> >::fwd         TextVector;
 	typedef stdvector<UIPage *>::fwd                        PageVector;
 	typedef stdmap<CachedNetworkId, UISmartPointer<SwgCuiStatusGround> >::fwd StatusMap;
 
+	typedef stdvector<UISmartPointer<SwgCuiStatusGround> >::fwd StatusVector;
+
 	StatusMap *         m_statii;
+	StatusVector *      m_spareStatii; // for the next objects that need one
+	bool                m_copiedStatus; // in this frame
 
 	UIPage *            m_sampleStatus;
 

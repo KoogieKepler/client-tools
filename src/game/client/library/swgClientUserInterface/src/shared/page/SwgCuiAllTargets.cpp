@@ -164,6 +164,9 @@ namespace SwgCuiAllTargetsNamespace
 
 	// Do not clean up pages every frame.
 	Timer s_targetPageCleanupTimer(0.25f);
+
+	// More pages than this are seldom out of use at once.
+	size_t const s_maximumSpareStatii = 64;
 }
 
 using namespace SwgCuiAllTargetsNamespace;
@@ -173,6 +176,8 @@ using namespace SwgCuiAllTargetsNamespace;
 SwgCuiAllTargets::SwgCuiAllTargets(char const * const mediatorDebugName, UIPage & page) :
 CuiMediator             (mediatorDebugName, page),
 m_statii                (new StatusMap),
+m_spareStatii           (new StatusVector),
+m_copiedStatus          (false),
 m_sampleStatus          (0),
 m_sampleMinSize(),
 m_sampleSizeDelta(),
@@ -297,6 +302,9 @@ SwgCuiAllTargets::~SwgCuiAllTargets ()
 	delete m_statii;
 	m_statii = 0;
 
+	delete m_spareStatii;
+	m_spareStatii = 0;
+
 	m_sampleReticle = 0;
 	m_sampleStatus  = 0;
 
@@ -358,13 +366,30 @@ SwgCuiStatusGround * SwgCuiAllTargets::addStatus(TangibleObject & tangible)
 	}
 	else
 	{
-		UIPage * const page = safe_cast<UIPage *>(m_sampleStatus->DuplicateObject ());
-		getPage().AddChild(page);
-		page->Link();
+		// Copying the sample is slow, as it has dozens of parts. So use a page
+		// that another object no longer needs, or else copy one in each frame.
+		// Other objects then wait for the next.
+		if (!m_spareStatii->empty())
+		{
+			UISmartPointer<SwgCuiStatusGround> spare = m_spareStatii->back();
+			m_spareStatii->pop_back();
+			status = spare.pointer();
+			getPage().AddChild(&status->getPage());
+			IGNORE_RETURN(m_statii->insert(std::make_pair(id, status)));
+		}
+		else
+		{
+			if (m_copiedStatus)
+				return NULL;
+			m_copiedStatus = true;
 
-		status = new SwgCuiStatusGround(*page, SwgCuiStatusGround::ST_target);
+			UIPage * const page = safe_cast<UIPage *>(m_sampleStatus->DuplicateObject ());
+			getPage().AddChild(page);
+			page->Link();
 
-		IGNORE_RETURN(m_statii->insert(std::make_pair(id, status)));
+			status = new SwgCuiStatusGround(*page, SwgCuiStatusGround::ST_target);
+			IGNORE_RETURN(m_statii->insert(std::make_pair(id, status)));
+		}
 
 		status->setTarget(id);
 		status->activate();
@@ -410,6 +435,7 @@ void SwgCuiAllTargets::update(const Camera & camera)
 
 	// Remove unused pages.
 	removeUnusedStatusPages(false);
+	m_copiedStatus = false;
 
 	UIPoint screenCenter;
 	CuiManager::getIoWin().getScreenCenter(screenCenter);
@@ -891,6 +917,7 @@ void SwgCuiAllTargets::removeUnusedStatusPages(bool const forceUpdate)
 		}
 
 		m_statii->clear();
+		m_spareStatii->clear();
 	}
 	else
 	{
@@ -902,11 +929,7 @@ void SwgCuiAllTargets::removeUnusedStatusPages(bool const forceUpdate)
 				if (!status || (s_currentObjectSet.find(it->first) == s_currentObjectSet.end()) || !CuiObjectTextManager::canSee(it->first.getObject())) 
 				{					
 					if (status)
-					{
-						status->getPage().RemoveFromParent();
-						status->getPage().SetVisible(false);
-						status->deactivate();
-					}
+						retireStatusPage(*status);
 					
 					m_statii->erase(it++);
 				}
@@ -919,6 +942,21 @@ void SwgCuiAllTargets::removeUnusedStatusPages(bool const forceUpdate)
 	s_currentObjectSet.clear();
 	s_distanceMap.clear();
 	s_shownPages.clear();
+}
+
+//----------------------------------------------------------------------
+
+void SwgCuiAllTargets::retireStatusPage(SwgCuiStatusGround & status)
+{
+	status.getPage().RemoveFromParent();
+	status.getPage().SetVisible(false);
+	status.deactivate();
+
+	if (m_spareStatii->size() < s_maximumSpareStatii)
+	{
+		status.reset();
+		m_spareStatii->push_back(UISmartPointer<SwgCuiStatusGround>(&status));
+	}
 }
 
 //----------------------------------------------------------------------

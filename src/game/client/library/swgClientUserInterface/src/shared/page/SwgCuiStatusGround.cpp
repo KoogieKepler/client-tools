@@ -1619,6 +1619,41 @@ void SwgCuiStatusGround::clearTarget()
 	update(Clock::frameTime());
 }
 
+//------------------------------------------------------------------------
+
+void SwgCuiStatusGround::reset()
+{
+	delete m_lastClientMfdStatusUpdateMessage;
+	m_lastClientMfdStatusUpdateMessage = 0;
+
+	enableCombatEffector(false);
+	clearTarget();
+
+	// Not every kind of target has these, and the update leaves those it lacks.
+	UIText * const texts[] = { m_textDistance, m_textStatus, m_textTitle, m_textFaction, m_textGuild, m_textDebug };
+	for(size_t i = 0; i < sizeof(texts) / sizeof(texts[0]); ++i)
+	{
+		if(texts[i])
+		{
+			texts[i]->SetLocalText(Unicode::emptyString);
+			IGNORE_RETURN(pageSetVisible(texts[i], false));
+		}
+	}
+	if(m_textName)
+		m_textName->SetLocalText(Unicode::emptyString);
+	IGNORE_RETURN(pageSetVisible(m_iconFaction, false));
+	IGNORE_RETURN(pageSetVisible(m_speakingIcon, false));
+
+	m_objectName.clear();
+	m_targetNamePrefix.clear();
+	m_isLookAtTarget = false;
+	m_isHoverTarget = false;
+	m_outOfRange = false;
+	m_lastKnownPosition = Vector();
+	m_lastKnownDistance = -1.0f;
+	m_timeToRefresh = 0.0f;
+	m_contentsChanged = true;
+}
 
 //------------------------------------------------------------------------
 

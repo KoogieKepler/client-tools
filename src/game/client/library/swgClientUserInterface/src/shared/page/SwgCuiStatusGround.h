@@ -72,6 +72,10 @@ public:
 	void setTarget(TangibleObject * tangible);
 	void setTarget(const NetworkId & id);
 	void clearTarget();
+
+	// Forgets the target and all that was shown about it, so that the page is
+	// as good as new for another.
+	void reset();
 	void setShowRange(bool b);
 	void update(float deltaTimeSecs);
 	void update(ClientMfdStatusUpdateMessage const & msg);
