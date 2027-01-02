@@ -171,6 +171,9 @@
 #include "sharedUtility/CachedFileManager.h"
 #include "sharedUtility/FileName.h"
 #include "sharedUtility/LocalMachineOptionManager.h"
+
+#include "LocalizationManager.h"
+
 #include <cstdio>
 
 #ifdef _DEBUG
@@ -821,6 +824,13 @@ void GroundScene::init (const char* const terrainFilename, CreatureObject* const
 	CuiLoadingManager::setFullscreenLoadingEnabled (true);
 	CuiLoadingManager::setFullscreenBackButtonEnabled (false);
 	CuiLoadingManager::setFullscreenLoadingString (CuiStringIds::loading.localize ());
+
+	// These are large, and would otherwise load in the middle of a frame when
+	// something first needs a string from them. Once loaded, they stay.
+	char const * const stringTables[] = { "mob/creature_names", "static_item_n", "static_item_d", "cbt_spam" };
+	LocalizationManager & localizationManager = LocalizationManager::getManager ();
+	for (size_t i = 0; i < sizeof (stringTables) / sizeof (stringTables[0]); ++i)
+		localizationManager.releaseStringTable (localizationManager.fetchStringTable (stringTables[i]));
 
 	loadInputMap();
 

@@ -50,6 +50,7 @@ namespace AsynchronousLoaderNamespace
 	};
 	typedef stdvector<ExtensionFunctions>::fwd ExtensionFunctionsList;
 
+	// A file's name follows its record, and runs past the end of the array.
 	struct FileRecord
 	{
 	public:
@@ -90,6 +91,7 @@ namespace AsynchronousLoaderNamespace
 	typedef stddeque<Request *>::fwd  Requests;
 
 	void remove();
+	FileRecordList *addFile(const char *fileName);
 	void submitRequest(Request *request);
 	void threadRoutine();
 
@@ -114,7 +116,7 @@ namespace AsynchronousLoaderNamespace
 #endif
 	int                                         ms_numberOfCachedBytes;
 	int                                         ms_numberOfPostponedRequests;
-	int const                                   cms_postponeThreshold = 8 * 1024 * 1024;
+	int const                                   cms_postponeThreshold = 32 * 1024 * 1024;
 	int                                         ms_enabled;
 	ThreadHandle                                ms_threadHandle;
 	Semaphore                                   ms_eventsPending;
@@ -122,6 +124,7 @@ namespace AsynchronousLoaderNamespace
 	Requests                                    ms_pendingRequests;
 	Requests                                    ms_completedRequests;
 	char                                       *ms_fileData;
+	stdvector<char *>::fwd                      ms_addedFileData;
 	FileMap                                     ms_fileMap;
 	ExtensionFunctionsList                      ms_extensionFunctionsList;
 	CachedFilesPool                             ms_cachedFilesPool;
@@ -258,6 +261,9 @@ void AsynchronousLoaderNamespace::remove()
 	ms_threadHandle->wait();
 
 	delete [] ms_fileData;
+	for (stdvector<char *>::fwd::iterator k = ms_addedFileData.begin(); k != ms_addedFileData.end(); ++k)
+		delete [] *k;
+	ms_addedFileData.clear();
 
 	const FileMap::iterator iEnd = ms_fileMap.end();
 	for (FileMap::iterator i = ms_fileMap.begin(); i != iEnd; ++i)
@@ -363,10 +369,11 @@ void AsynchronousLoader::add(const char *fileName, Callback callback, void *data
 	TreeFile::fixUpFileName(fileName, buffer);
 
 	const FileMap::const_iterator i = ms_fileMap.find(buffer);
-	if (i != ms_fileMap.end())
+	FileRecordList * const fileRecordList = i != ms_fileMap.end() ? i->second : addFile(buffer);
+	if (fileRecordList)
 	{
 		Request *request = reinterpret_cast<Request*>(ms_requestMemoryBlockManager->allocate());
-		request->fileRecordList = i->second;
+		request->fileRecordList = fileRecordList;
 		request->callback = callback;
 		request->data = data;
 		request->cachedFiles = NULL;
@@ -377,6 +384,41 @@ void AsynchronousLoader::add(const char *fileName, Callback callback, void *data
 		// couldn't find the file, can't asynchronously load it.
 		(*callback)(data);
 	}
+}
+
+// ----------------------------------------------------------------------
+/**
+ * Add a file that the data file doesn't list, such as one made since.
+ *
+ * Which others it needs isn't known, so those load during the callback.
+ *
+ * @return NULL if files of its kind can't be loaded asynchronously
+ */
+
+AsynchronousLoaderNamespace::FileRecordList *AsynchronousLoaderNamespace::addFile(const char *fileName)
+{
+	const char * const dot = strrchr(fileName, '.');
+	if (!dot)
+		return NULL;
+
+	size_t index = 0;
+	while (index < ms_extensionFunctionsList.size() && strcmp(ms_extensionFunctionsList[index].extension, dot + 1) != 0)
+		++index;
+	if (index == ms_extensionFunctionsList.size())
+		return NULL;
+
+	// laid out as in the data file
+	size_t const nameSize = strlen(fileName) + 1;
+	char * const data = new char[2 + nameSize];
+	data[0] = 0;
+	data[1] = static_cast<char>(index);
+	memcpy(data + 2, fileName, nameSize);
+	ms_addedFileData.push_back(data);
+
+	FileRecord * const fileRecord = reinterpret_cast<FileRecord *>(data);
+	FileRecordList * const fileRecordList = new FileRecordList(1, fileRecord);
+	IGNORE_RETURN(ms_fileMap.insert(FileMap::value_type(fileRecord->fileName, fileRecordList)));
+	return fileRecordList;
 }
 
 // ----------------------------------------------------------------------
@@ -488,18 +530,10 @@ void AsynchronousLoaderNamespace::threadRoutine()
 						AbstractFile *file = TreeFile::open(fileRecord->fileName, AbstractFile::PriorityLow, true);
 						if (file)
 						{
-							if (file->isZlibCompressed())
-							{
-								bytes += file->getZlibCompressedLength();
-								cachedFile.file = file;
-							}
-							else
-							{
-								bytes += file->length();
-								MemoryFile *memoryFile = new MemoryFile(file);
-								cachedFile.file = memoryFile;
-								delete file;
-							}
+							// This also decompresses it, which the main thread would otherwise have to do.
+							bytes += file->length();
+							cachedFile.file = new MemoryFile(file);
+							delete file;
 
 							// mark the file as already loaded
 							if (extensionFunctions.fetchFunction)
@@ -568,7 +602,7 @@ void AsynchronousLoaderNamespace::threadRoutine()
 
 // ----------------------------------------------------------------------
 
-void AsynchronousLoader::processCallbacks()
+void AsynchronousLoader::processCallbacks(int const maximumMilliseconds)
 {
 #if defined(_DEBUG) && defined(_WIN32)
 	if (ms_suspendThread != ms_threadIsSuspended)
@@ -587,6 +621,7 @@ void AsynchronousLoader::processCallbacks()
 #endif
 	{
 		int callbacksAllowed = ConfigSharedFile::getAsynchronousLoaderCallbacksPerFrame();
+		unsigned long const startTime = Clock::timeMs();
 
 		// look for completed requests to service
 		for (;;)
@@ -684,6 +719,9 @@ void AsynchronousLoader::processCallbacks()
 			ms_requestMemoryBlockManager->free(request);
 
 			if (callbacksAllowed && --callbacksAllowed == 0)
+				break;
+
+			if (maximumMilliseconds && Clock::timeMs() - startTime >= static_cast<unsigned long>(maximumMilliseconds))
 				break;
 		}
 	}

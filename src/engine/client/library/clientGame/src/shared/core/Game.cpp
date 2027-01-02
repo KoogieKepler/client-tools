@@ -1121,7 +1121,8 @@ void Game::runGameLoopOnce(bool presentToWindow, HWND hwnd, int width, int heigh
 		if (AsynchronousLoader::isInstalled())
 		{
 			NP_PROFILER_NAMED_AUTO_BLOCK_TRANSFER(profilerMainLoop, "AsynchronousLoader::processCallbacks");
-			AsynchronousLoader::processCallbacks();
+			// Each can take several milliseconds, so leave some for later frames.
+			AsynchronousLoader::processCallbacks(isSceneLoading() ? 0 : 4);
 		}
 
 		// ----------------------------------------------------------------------------------------------------

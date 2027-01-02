@@ -33,7 +33,8 @@ public:
 
 	static void add(const char *fileName, Callback callback, void *data);
 	static void remove(Callback callback, void *data);
-	static void processCallbacks();
+	// Runs callbacks until this much time has passed, or all of them if it's 0.
+	static void processCallbacks(int maximumMilliseconds = 0);
 };
 
 // ======================================================================
